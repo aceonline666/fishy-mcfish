@@ -305,7 +305,6 @@ Rules of thumb:
 
 ## TODOs
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Southern right whale (Eubalaena australis) — too low resolution (stretched 2x), outline too thick at its size (3.1x the cod's)
   - Orca (Orcinus orca) — realistic style, thin outline
   - Sperm whale (Physeter macrocephalus) — too low resolution (stretched 1.4x), outline far too thick at its size (4.4x the cod's)
   - Vampire squid (Vampyroteuthis infernalis) — odd pose (upright, facing the viewer)
