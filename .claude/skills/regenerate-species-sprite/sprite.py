@@ -90,6 +90,21 @@ def prompt(species_id: str) -> str:
 
 
 STYLE_REFERENCE = ROOT / "art_source" / "fish" / "species_style_side.png"
+# Attachments are shrunk to this box: ChatGPT's Free plan refused full-size uploads
+# ("Limit für Dateianhänge erreicht") while the same images at this size went through.
+ATTACH_BOX = (768, 512)
+
+
+def style_attachment() -> Path:
+    """The cod style reference, shrunk to ATTACH_BOX, in build/sprite_check."""
+    from PIL import Image
+
+    image = Image.open(STYLE_REFERENCE)
+    image.thumbnail(ATTACH_BOX)
+    CHECK.mkdir(parents=True, exist_ok=True)
+    out = CHECK / "style_reference.png"
+    image.save(out, optimize=True)
+    return out
 
 
 def old_sprite_reference(species_id: str) -> Path | None:
@@ -111,9 +126,10 @@ def old_sprite_reference(species_id: str) -> Path | None:
         sheet.alpha_composite(tail.crop((0, 0, tail.width, body.height)), (0, 0))
     sheet.alpha_composite(body, (shift, 0))
     sheet = sheet.crop(sheet.getbbox() or (0, 0, sheet.width, sheet.height)).transpose(Image.FLIP_LEFT_RIGHT)
+    sheet.thumbnail(ATTACH_BOX)
     CHECK.mkdir(parents=True, exist_ok=True)
     out = CHECK / f"reference_{species_id}.png"
-    sheet.save(out)
+    sheet.save(out, optimize=True)
     return out
 
 
@@ -127,7 +143,7 @@ def info(query: str) -> None:
         "has_view_image": (VIEWS / f"{row['id']}.png").exists(),
         "download_name": f"fishy_{row['id']}.png",
         "prompt": prompt(row["id"]),
-        "attach": [str(STYLE_REFERENCE)] + ([str(old)] if old else []),
+        "attach": [str(style_attachment())] + ([str(old)] if old else []),
     }, ensure_ascii=False, indent=1))
 
 

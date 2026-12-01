@@ -40,12 +40,18 @@ with `info`, `take`, `commit`, `discard` (see its docstring).
    (never click it): Image 1 is the cod from the side (the style), Image 2 the species' current
    sprite (its anatomy, so the drawing does not drift towards the cod). Zoom on the composer to
    see both thumbnails, the cod first. Without the cod the style drifts (thin outlines,
-   realistic): do not send.
+   realistic): do not send. The `attach` images are shrunk to at most 768 x 512 (full-size uploads
+   ran into "Limit für Dateianhänge erreicht", the small copies went through). If that banner still
+   appears, only part of the images were attached: clear the composer and stop the run. A
+   thumbnail can stay blank for a few seconds: wait and zoom again before sending.
 6. **Send** with `window.__send()` (a click on the arrow misses when the window size changed),
    then wait in a batch of 10 s waits (about 60 s) and check `window.__st()`: done when the stop
    button is gone and the list shows `Benutzeranhang` (the references) and a generated image.
    Still running: wait again. No image: read the page text (get_page_text). On
    "Limit für Bilder erreicht" / "image limit": stop the whole run and report the reset time.
+   Sometimes ChatGPT draws two images and asks "Welches Bild gefällt dir besser?": zoom on both,
+   pick the better one with its button, and download that one by its alt text (`Generiertes Bild 1`
+   or `2`), since `__dl` takes the last image.
 7. **Download**: `await window.__dl('fishy_<id>.png')`, then `sprite.py take <id>`. If the file
    does not arrive, Chrome blocks automatic downloads from chatgpt.com: ask the user to allow
    them (the icon in the address bar), do not change browser settings yourself.
