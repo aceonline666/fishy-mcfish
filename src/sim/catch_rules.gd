@@ -1,6 +1,6 @@
 class_name CatchRules
 extends RefCounted
-## Catch tuning derived from species data, so new species need no extra CSV columns.
+## Catch tuning derived from species data (size, rarity and group).
 
 ## Fish shorter than this are scooped instantly; longer ones struggle in the net.
 const INSTANT_BELOW_CM := 25.0
@@ -11,9 +11,6 @@ const MAX_STRUGGLE_AT_CM := 150.0
 const RARITY_STRUGGLE_BONUS := 0.15
 ## Extra swim speed per rarity tier.
 const RARITY_SPEED_BONUS := 0.12
-const SCHOOLING_BELOW_CM := 25.0
-## Big species that still come in groups (pods) and keep together.
-const POD_SPECIES: Array[String] = ["common_bottlenose_dolphin"]
 ## Ground units. The wader is about 190 px tall; only whales and giant squid get much longer.
 const MAX_BODY_LENGTH := 1500.0
 ## Above this real length the sea's giants grow in a straight line instead of the square root.
@@ -63,13 +60,25 @@ static func cruise_speed(def: SpeciesDef) -> float:
 	return speed * SPEED_FACTORS.get(def.id, 1.0)
 
 
-## Small fish arrive in schools, bigger ones alone.
+## How many arrive together this time: schools, pods and pairs as the species' `group` says.
 static func school_size(def: SpeciesDef, rng: RandomNumberGenerator) -> int:
-	return rng.randi_range(3, 5) if def.length_cm < SCHOOLING_BELOW_CM or swims_in_pods(def) else 1
+	return rng.randi_range(def.group_min, def.group_max)
 
 
-static func swims_in_pods(def: SpeciesDef) -> bool:
-	return def.id in POD_SPECIES
+## True for species that can come in groups (schools, pods, pairs): they keep together.
+static func swims_in_groups(def: SpeciesDef) -> bool:
+	return def.group_max > 1
+
+
+## Spawn weights per group from a zone's weights per fish (data/zones.csv): a zone's weights say
+## what share of its fish each species makes up, so a species that comes five at a time is picked
+## a fifth as often as a lone one with the same weight.
+static func group_weights(fish_weights: Dictionary[String, float]) -> Dictionary[String, float]:
+	var weights: Dictionary[String, float] = {}
+	for id in fish_weights:
+		var def := DataRegistry.species[id]
+		weights[id] = fish_weights[id] / ((def.group_min + def.group_max) * 0.5)
+	return weights
 
 
 ## Name shown when several fish are caught in quick succession. Empty for a single fish.

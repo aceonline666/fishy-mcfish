@@ -11,7 +11,7 @@ deep_sea,north_sea,Deep sea,6,5760,7680,6,5,humpback_anglerfish:40;atlantic_foot
 open_ocean,coral_reef,Open ocean,4,2880,4320,4,7,moon_jellyfish:35;yellowfin_tuna:30;green_sea_turtle:10;reef_manta_ray:4;blue_whale:1;whale_shark:1,chambered_nautilus:8
 twilight_zone,coral_reef,Twilight zone,5,4320,5760,5,6,skinnycheek_lanternfish:45;chambered_nautilus:25;bluntnose_sixgill_shark:3,
 trench,coral_reef,Trench,6,5760,7680,6,5,pacific_blackdragon:40;vampire_squid:20;west_indian_ocean_coelacanth:1,
-seagrass_bay,australia,Seagrass bay,1,0,960,1,10,australian_salmon:50;old_wife:30;southern_blue_ringed_octopus:10;weedy_seadragon:3,port_jackson_shark:4
+seagrass_bay,australia,Seagrass bay,1,0,960,1,10,australian_salmon:50;australian_pilchard:40;old_wife:30;southern_blue_ringed_octopus:10;weedy_seadragon:3,port_jackson_shark:4
 kelp_forest_au,australia,Kelp forest,2,960,1920,2,8,australian_salmon:30;blue_groper:30;smooth_stingray:15;port_jackson_shark:5,
 rocky_reef,australia,Rocky reef,3,1920,2880,3,6,blue_groper:30;smooth_stingray:20;loggerhead_turtle:6;leafy_seadragon:2,
 southern_ocean,australia,Southern Ocean,4,2880,4320,4,7,blubber_jellyfish:40;ocean_sunfish:6;great_white_shark:4;humpback_whale:1,
@@ -23,7 +23,7 @@ kuroshio,japan,Kuroshio current,3,1920,2880,3,6,japanese_amberjack:30;nomuras_je
 sagami_bay,japan,Sagami Bay,4,2880,4320,4,6,nomuras_jellyfish:30;japanese_spider_crab:10;ocean_sunfish:6;giant_pacific_octopus:3,
 deep_slope_jp,japan,Deep slope,5,4320,5760,5,6,giant_isopod:40;frilled_shark:5;goblin_shark:1,
 japan_trench,japan,Japan Trench,6,5760,7680,6,5,mariana_snailfish:40;giant_squid:3;giant_oarfish:1,
-cape_kelp,south_africa,Kelp forest,1,0,960,1,10,hottentot_seabream:50;common_octopus:20;knysna_seahorse:3,
+cape_kelp,south_africa,Kelp forest,1,0,960,1,10,hottentot_seabream:50;south_african_sardine:40;common_octopus:20;knysna_seahorse:3,
 sardine_run,south_africa,Sardine run,2,960,1920,2,10,south_african_sardine:60;galjoen:20;copper_shark:5,
 shark_alley,south_africa,Shark alley,3,1920,2880,3,6,galjoen:30;ragged_tooth_shark:10;copper_shark:10;giant_guitarfish:3,
 agulhas_current,south_africa,Agulhas current,4,2880,4320,4,7,portuguese_man_o_war:40;shortfin_mako:10;leatherback_turtle:4;southern_right_whale:1,cape_hake:12

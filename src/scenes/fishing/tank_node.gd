@@ -3,7 +3,6 @@ extends Node2D
 ## The tank on the beach: a painted glass tank that gets bigger with its level
 ## (assets/sprites/props), with some of its fish swimming inside. Its water rises with the space
 ## the fish take; once the tank is full it runs over the rim into a puddle and fish jump out.
-## A bar above it fills while the next young fish grows up.
 ## The tank covers cells of the layout grid (Grid), as many as its level's footprint in
 ## data/tanks.csv; its sprite fits them, standing in their south-east corner. The node sits at
 ## the centre of the footprint.
@@ -83,10 +82,6 @@ const JUMP_AIR_SHARE := 0.32
 const JUMP_HEIGHT := Vector2(25.0, 80.0)
 const JUMP_REACH := Vector2(60.0, 200.0)
 const SPILL_DROPS := 8
-const GROW_BAR_SIZE := Vector2(170.0, 14.0)
-const GROW_BAR_BACK := Color(0.05, 0.1, 0.2, 0.7)
-const GROW_BAR_FILL := Color(0.45, 0.9, 0.4)
-const GROWN_COLOR := Color(1.0, 0.85, 0.3)
 
 var tank: TankState
 ## The cells the tank covers.
@@ -96,8 +91,6 @@ var art_for: Callable
 
 ## Set while drones sit on the ground because there is no room left for their catch.
 var drones_resting := false
-## The least space any fish of this water needs: with less free space the tank is full.
-var smallest_fish_l := 1.0
 
 var _time := 0.0
 ## Used litres, recounted only when the number of fish changes.
@@ -138,10 +131,11 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-## True while nothing fits in any more (or the drones say so): the water runs over.
+## True while the tank is at or over its capacity, so nothing goes in any more (or the drones say
+## so): the water runs over.
 func is_full() -> bool:
 	_recount()
-	return drones_resting or Aquarium.capacity(tank) - _used < smallest_fish_l
+	return drones_resting or _used >= Aquarium.capacity(tank)
 
 
 ## Used litres, recounted only when the number of fish changes.
@@ -216,31 +210,8 @@ func _draw() -> void:
 
 	var text := "%s / %s L" % [NumberFormat.compact(_used), NumberFormat.compact(Aquarium.capacity(tank))]
 	IsoDraw.label(self, Vector2(middle, rect.position.y - 22.0), text, 26, FULL_COLOR if full else LABEL_COLOR)
-	var top := _draw_growth(Vector2(middle, rect.position.y - 52.0))
 	if drones_resting:
-		IsoDraw.label(self, Vector2(middle, top), tr("Full: drones resting"), 26, FULL_COLOR)
-
-
-## Above the tank: how many fish are grown, and a bar filling up while the next young fish grows,
-## with the time it still needs, from `at` up. Returns the height above it that is still free.
-func _draw_growth(at: Vector2) -> float:
-	var y := at.y
-	var grown := 0
-	for fish in tank.fish:
-		if fish.growth >= 1.0:
-			grown += 1
-	if grown > 0:
-		IsoDraw.label(self, Vector2(at.x, y), "★ " + tr("%d grown") % grown, 26, GROWN_COLOR)
-		y -= 36.0
-	var next := Aquarium.next_to_grow(tank)
-	if next == null:
-		return y
-	var bar := Rect2(Vector2(at.x - GROW_BAR_SIZE.x * 0.5, y - GROW_BAR_SIZE.y * 0.5), GROW_BAR_SIZE)
-	draw_rect(bar.grow(3.0), GROW_BAR_BACK)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * next.growth, bar.size.y)), GROW_BAR_FILL)
-	var seconds := ceili(Aquarium.seconds_to_grow(tank, next))
-	IsoDraw.label(self, Vector2(at.x, y - 28.0), tr("Grown in %s") % ("%d:%02d" % [seconds / 60, seconds % 60]), 24, LABEL_COLOR)
-	return y - 64.0
+		IsoDraw.label(self, Vector2(middle, rect.position.y - 52.0), tr("Full: drones resting"), 26, FULL_COLOR)
 
 
 ## The water inside the glass, up to the drawn level; a full tank bulges over the rim. The
@@ -299,7 +270,7 @@ func _draw_fish(box: Array, depth: float) -> void:
 	var swimmers: Array[Dictionary] = []
 	for fish in drawn_fish():
 		var art: FishArt = art_for.call(fish.species_id)
-		var length := fish_length(art.species, fish.growth)
+		var length := fish_length(art.species)
 		var seed := _seed(fish)
 		# Lane: a + b = across, where a runs towards the west corner and b towards the east one.
 		# Lanes away from the middle are shorter; a fish only takes one it fits in.
@@ -350,9 +321,9 @@ func drawn_fish() -> Array[TankFish]:
 	return picked
 
 
-## A fish's drawn length in the tank: a share of its size in the ocean, smaller while young.
-static func fish_length(species: SpeciesDef, growth: float) -> float:
-	return CatchRules.compact_length(species) * TANK_FISH_SCALE * (0.65 + 0.35 * growth)
+## A fish's drawn length in the tank: a share of its size in the ocean.
+static func fish_length(species: SpeciesDef) -> float:
+	return CatchRules.compact_length(species) * TANK_FISH_SCALE
 
 
 ## A number from 0 to 1 that stays the same for a fish as long as it lives in the tank.
@@ -382,7 +353,7 @@ func _covering_level() -> float:
 	var tallest := 0.0
 	for fish in drawn_fish():
 		var species: SpeciesDef = DataRegistry.species[fish.species_id]
-		tallest = maxf(tallest, fish_length(species, fish.growth) * species.body_aspect)
+		tallest = maxf(tallest, fish_length(species) * species.body_aspect)
 	var glass_height: float = _glass_box(_sprite_rect())[4]
 	return clampf((tallest + 2.0 * FISH_CLEARANCE) / glass_height, 0.0, 1.0) if tallest > 0.0 else 0.0
 
@@ -422,7 +393,7 @@ func _draw_jumpers(water: Rect2) -> void:
 		var direction := 1.0 if (cycle + j) % 2 == 0 else -1.0
 		var fish := tank.fish[(cycle * 5 + j * 3) % tank.fish.size()]
 		var art: FishArt = art_for.call(fish.species_id)
-		var length := fish_length(art.species, fish.growth)
+		var length := fish_length(art.species)
 		var height := clampf(length, JUMP_HEIGHT.x, JUMP_HEIGHT.y)
 		var reach := minf(clampf(length * 2.5, JUMP_REACH.x, JUMP_REACH.y), swim_width * 0.6)
 		var start_x := left + swim_width * (0.5 + 0.5 * direction * -0.5 + 0.12 * (j - 1))

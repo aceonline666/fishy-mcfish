@@ -6,7 +6,7 @@ enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
 enum Env { TEMPERATE, TROPICAL, POLAR, ABYSSAL }
 
 const NUMBER_COLUMNS: PackedStringArray = [
-	"base_value", "length_cm", "body_aspect", "space_l", "min_tank_l", "bioload", "growth_time_s",
+	"base_value", "length_cm", "body_aspect", "space_l", "min_tank_l", "bioload",
 ]
 
 var id: String
@@ -18,7 +18,7 @@ var length_cm: float
 ## Side-on body depth / length, exaggerated for a chunky comic look (eels are slender,
 ## lumpsuckers round).
 var body_aspect: float
-## Tank volume one adult fish occupies.
+## Tank volume one fish occupies.
 var space_l: float
 ## Smallest tank this species may live in.
 var min_tank_l: float
@@ -26,8 +26,10 @@ var min_tank_l: float
 var bioload: float
 var food_id: String
 var env: Env
-## Seconds from juvenile to fully grown (while fed and in clean water).
-var growth_time_s: float
+## How many arrive together (CSV column `group`: "1" alone, "1-2" alone or in pairs, "3-5" a
+## school). Groups keep together while they swim.
+var group_min := 1
+var group_max := 1
 ## Shape colour until real art exists.
 var placeholder_color: Color
 var fun_fact: String
@@ -67,6 +69,14 @@ static func from_row(row: Dictionary, errors: PackedStringArray, where: String) 
 			errors.append("%s: '%s' must be a positive number, got '%s'" % [where, column, text])
 			continue
 		def.set(column, text.to_float())
+
+	var group_text := str(row.get("group", ""))
+	var bounds := group_text.split("-")
+	if bounds.size() in [1, 2] and Array(bounds).all(func(b: String) -> bool: return b.is_valid_int() and b.to_int() >= 1) 			and bounds[0].to_int() <= bounds[-1].to_int():
+		def.group_min = bounds[0].to_int()
+		def.group_max = bounds[-1].to_int()
+	else:
+		errors.append("%s: 'group' must be a count like 1 or a range like 3-5, got '%s'" % [where, group_text])
 
 	var color_text := str(row.get("placeholder_color", ""))
 	if Color.html_is_valid(color_text):

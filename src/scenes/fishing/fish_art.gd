@@ -127,9 +127,9 @@ const UPRIGHT: Array[String] = [
 const JELLY_RATE := 0.15
 const JELLY_NARROW := 0.12
 const JELLY_STRETCH := 0.07
-const JELLY_SWAY := 0.07
-const JELLY_TENTACLE_BEATS := 3.0
-const JELLY_TENTACLE_WAVES := 1.2
+const JELLY_SWAY := 0.14
+const JELLY_TENTACLE_BEATS := 1.0
+const JELLY_TENTACLE_WAVES := 1.6
 const JELLY_TENTACLE_SPREAD := 7.0
 const JELLY_BELLS: Dictionary[String, Vector2] = {
 	"moon_jellyfish": Vector2(0.42, 0.45), "lions_mane_jellyfish": Vector2(0.5, 0.42),
@@ -144,7 +144,7 @@ const TENTACLES: Dictionary[String, Array] = {
 	"ammonite": [Vector2(0.42, 0.5), Vector2(0.08, 0.5), Vector2(0.7, 0.5), 0.1, 0.06, 0.25, 0.6],
 	"belemnite": [Vector2(0.35, 0.4), Vector2(0.07, 0.4), Vector2(0.7, 0.42), 0.05, 0.05, 0.3, 0.6],
 	"chambered_nautilus": [Vector2(0.55, 0.5), Vector2(0.92, 0.6), Vector2(0.3, 0.5), 0.2, 0.05, 0.2, 0.5],
-	"vampire_squid": [Vector2(0.38, 0.35), Vector2(0.95, 0.95), Vector2(0.2, 0.0), 0.3, 0.05, 0.0, 0.4],
+	"vampire_squid": [Vector2(0.45, 0.45), Vector2(0.08, 0.5), Vector2(0.85, 0.45), 0.1, 0.05, 0.3, 0.5],
 	"giant_squid": [Vector2(0.5, 0.42), Vector2(0.03, 0.5), Vector2(0.8, 0.4), 0.03, 0.03, 0.2, 0.6],
 	"colossal_squid": [Vector2(0.5, 0.45), Vector2(0.06, 0.42), Vector2(0.8, 0.45), 0.03, 0.035, 0.25, 0.5],
 	"japanese_flying_squid": [Vector2(0.5, 0.42), Vector2(0.05, 0.4), Vector2(0.8, 0.42), 0.03, 0.035, 0.25, 0.6],
@@ -155,8 +155,12 @@ const TENTACLES: Dictionary[String, Array] = {
 }
 const TENTACLES_DEFAULT: Array = [Vector2(0.4, 0.5), Vector2(0.05, 0.5), Vector2(0.8, 0.5), 0.1, 0.05, 0.2, 0.5]
 ## Waves along the arms, and how much neighbouring arms sway out of step (waves around the root).
-const TENTACLE_WAVES := 0.8
+const TENTACLE_WAVES := 1.3
 const TENTACLE_SPREAD := 5.0
+## The arms sway this many times as far as the species' TENTACLES entry says, and their cycle runs
+## this much slower: slow, wide waves like the sea's.
+const TENTACLE_SWAY_GAIN := 2.5
+const TENTACLE_SLOWDOWN := 0.5
 ## Grid the bent sprites are drawn as; paddling flippers bend on a finer one.
 const MESH_COLUMNS := 10
 const MESH_ROWS := 5
@@ -211,11 +215,17 @@ func lure_size() -> float:
 ## The lure in fish space (as in draw()) for a fish `length` long, moved by the body's wave like
 ## the sprite when drawn with the same `phase` and `swim`.
 func lure_point(length: float, phase: float = 0.0, swim: float = 0.0) -> Vector2:
+	return sprite_point(LURES[species.id], length, phase, swim)
+
+
+## Where a point of the body sprite (shares of its width and height, from its top left) is drawn
+## in fish space by draw() with the same arguments, following the body's wave.
+func sprite_point(share: Vector2, length: float, phase: float = 0.0, swim: float = 0.0) -> Vector2:
 	var units := length * BODY_SHARE / BODY_SPAN
 	var root_x := length * (0.5 - BODY_SHARE)
 	var body_size := body.get_size() * (BODY_CANVAS_WIDTH / body.get_width()) * units
 	var corner := Vector2(root_x - BODY_ROOT_X * units, -body_size.y * 0.5)
-	var point := corner + LURES[species.id] * body_size
+	var point := corner + share * body_size
 	if motion == Motion.WAVE and swim > 0.0:
 		point = _wave(point, length, phase * cycle_rate(), swim)
 	return point
@@ -298,7 +308,7 @@ func cycle_rate() -> float:
 		Motion.PADDLE:
 			return PADDLE_RATE
 		Motion.TENTACLES:
-			return TENTACLES.get(species.id, TENTACLES_DEFAULT)[6]
+			return TENTACLES.get(species.id, TENTACLES_DEFAULT)[6] * TENTACLE_SLOWDOWN
 	return JELLY_RATE if is_jellyfish else PULSE_RATE
 
 
@@ -371,7 +381,7 @@ func _tentacles(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vecto
 		return point
 	var angle := arms.angle_to(relative)
 	relative = relative.rotated(-angle * shape[5] * t * soft_squeeze(phase * 0.5) * swim)
-	var sway: float = sin(phase - t * TAU * TENTACLE_WAVES + angle * TENTACLE_SPREAD) * reach * shape[4] * t * sqrt(t) * swim
+	var sway: float = sin(phase - t * TAU * TENTACLE_WAVES + angle * TENTACLE_SPREAD) * reach * shape[4] * TENTACLE_SWAY_GAIN * t * sqrt(t) * swim
 	return root + relative + Vector2(-relative.y, relative.x).normalized() * sway
 
 

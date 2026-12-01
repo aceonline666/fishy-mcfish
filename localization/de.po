@@ -89,14 +89,8 @@ msgstr "%d verkauft\n+%s Münzen"
 msgid "Not enough coins"
 msgstr "Nicht genug Münzen"
 
-msgid "More selling space"
-msgstr "Mehr Verkaufsfläche"
-
 msgid "+1 seller"
 msgstr "+1 Verkäufer"
-
-msgid "More selling space!\nRoom for one more seller"
-msgstr "Mehr Verkaufsfläche!\nPlatz für einen weiteren Verkäufer"
 
 msgid "Tank full!"
 msgstr "Becken voll!"
@@ -195,8 +189,8 @@ msgstr "Zurück"
 msgid "Not discovered yet"
 msgstr "Noch nicht entdeckt"
 
-msgid "Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s to %s coins\n%s"
-msgstr "Bis zu %s · braucht ein Becken ab %d L\nBelegt %s L · wert %s bis %s Münzen\n%s"
+msgid "Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s"
+msgstr "Bis zu %s · braucht ein Becken ab %d L\nBelegt %s L · wert %s Münzen\n%s"
 
 msgid "Size next to a person"
 msgstr "Größe im Vergleich zu einem Menschen"
@@ -1309,24 +1303,6 @@ msgstr "Das schwerste wirbellose Tier der Erde, mit drehbaren Haken an den Tenta
 msgid "Full: drones resting"
 msgstr "Voll: Drohnen ruhen"
 
-msgid "Fish grow %s× as fast"
-msgstr "Fische wachsen %s× so schnell"
-
-msgid "Grown in %s"
-msgstr "Ausgewachsen in %s"
-
-msgid "%d grown"
-msgstr "%d ausgewachsen"
-
-msgid "No grown fish"
-msgstr "Kein Fisch ausgewachsen"
-
-msgid "No grown fish yet!\nLet them grow in the tank."
-msgstr "Noch keine großen Fische!\nLass sie im Becken wachsen."
-
-msgid "+%d sellers"
-msgstr "+%d Verkäufer"
-
 msgid "Seller 1"
 msgstr "Verkäufer 1"
 
@@ -1345,17 +1321,8 @@ msgstr "Verkäufer 4"
 
 
 
-msgid "More selling space!\nRoom for %d more sellers"
-msgstr "Mehr Verkaufsfläche!\nPlatz für %d weitere Verkäufer"
-
 msgid "Bigger shop"
 msgstr "Größerer Laden"
-
-msgid "Prices ×%s"
-msgstr "Preise ×%s"
-
-msgid "Bigger shop!\nPrices ×%s"
-msgstr "Größerer Laden!\nPreise ×%s"
 
 msgid "Needs a %s L tank"
 msgstr "Braucht ein %s-L-Becken"
@@ -1374,18 +1341,6 @@ msgstr "Wate ins Meer und fang Fische, bis dein Korb voll ist."
 
 msgid "Put the fish into the tank."
 msgstr "Bring die Fische ins Becken."
-
-msgid "Your fish are growing"
-msgstr "Deine Fische wachsen"
-
-msgid "Sell them at your booth once grown."
-msgstr "Verkaufe sie an deinem Stand, wenn sie ausgewachsen sind."
-
-msgid "A fish is grown!"
-msgstr "Ein Fisch ist ausgewachsen!"
-
-msgid "Sell it at your booth."
-msgstr "Verkaufe ihn an deinem Stand."
 
 msgid "You earned coins!"
 msgstr "Du hast Münzen verdient!"
@@ -1749,3 +1704,36 @@ msgstr "Ein Krokodil, das nur im Meer lebte: Statt Beinen hatte es Paddel, und s
 
 msgid "Chart it, then drones fish here"
 msgstr "Kartiere sie, dann fischen hier Drohnen"
+
+msgid "Seller 5"
+msgstr "Verkäufer 5"
+
+msgid "Seller 6"
+msgstr "Verkäufer 6"
+
+msgid "%d in the tank"
+msgstr "%d im Becken"
+
+msgid "The tank is empty!\nPut fish into the tank first."
+msgstr "Das Becken ist leer!\nSetz zuerst Fische ins Becken."
+
+msgid "Your fish are in the tank!"
+msgstr "Deine Fische sind im Becken!"
+
+msgid "Sell them at your booth."
+msgstr "Verkaufe sie an deinem Stand."
+
+msgid "Sellers %s× as fast"
+msgstr "Verkäufer %s× so schnell"
+
+msgid "Bigger shop!\nSellers %s× as fast"
+msgstr "Größerer Laden!\nVerkäufer %s× so schnell"
+
+msgid "Room for one more seller"
+msgstr "Platz für einen weiteren Verkäufer"
+
+msgid "Australian pilchard"
+msgstr "Australische Sardine"
+
+msgid "Pilchards are Australia's biggest catch by weight; most of them feed farmed tuna."
+msgstr "Sardinen sind Australiens größter Fang nach Gewicht; die meisten werden an Zuchtthunfische verfüttert."

@@ -94,7 +94,7 @@ func test_every_business_survives_json_round_trip() -> void:
 	var state := PlayerState.new_game()
 	var home := state.here()
 	home.tank.level = 2
-	home.tank.fish.append(TankFish.new("european_sprat", 0.25))
+	home.tank.fish.append(TankFish.new("european_sprat"))
 	home.backpack_level = 3
 	home.net_level = 2
 	home.shop_level = 2
@@ -107,7 +107,6 @@ func test_every_business_survives_json_round_trip() -> void:
 	var restored_home := restored.here()
 	assert_eq(restored_home.tank.level, 2)
 	assert_eq(restored_home.tank.fish[0].species_id, "european_sprat")
-	assert_eq(restored_home.tank.fish[0].growth, 0.25)
 	assert_eq(restored_home.backpack_level, 3)
 	assert_eq(restored_home.net_level, 2)
 	assert_eq(restored_home.shop_level, 2)
@@ -160,12 +159,12 @@ func test_sellers_that_no_longer_fit_are_paid_back() -> void:
 	data["sites"]["north_sea"]["seller_count"] = 7
 	data["sites"]["coral_reef"] = Site.create("coral_reef").to_dict()
 	data["sites"]["coral_reef"]["shop_level"] = 6
-	data["sites"]["coral_reef"]["seller_count"] = 5
+	data["sites"]["coral_reef"]["seller_count"] = 8
 	var state := PlayerState.from_dict(data)
-	assert_eq(state.site("north_sea").seller_count, 4)
-	assert_eq(state.site("coral_reef").seller_count, 4)
+	assert_eq(state.site("north_sea").seller_count, 6)
+	assert_eq(state.site("coral_reef").seller_count, 6)
 	var reef := DataRegistry.location("coral_reef")
-	assert_eq(state.money, 10.0 + 25000.0 + 40000.0 + 65000.0 + reef.price(25000.0), "sellers 5 to 7, and the reef's fifth")
+	assert_eq(state.money, 10.0 + 65000.0 + reef.price(65000.0) + reef.price(100000.0), "the seventh, and the reef's seventh and eighth")
 	assert_eq(state.total_earned, PlayerState.new_game().total_earned, "a refund is not earnings")
 
 

@@ -141,8 +141,8 @@ const TANK_CELL := Vector2i(2, -3)
 const STORE_CELL := Vector2i(3, -3)
 ## How close the wader comes to the tank's sides.
 const TANK_MARGIN := 40.0
-## The sales belt runs up the beach from the tank's back to the last booth's row, holding the grown
-## fish in the order they will be sold.
+## The sales belt runs up the beach from the tank's back to the last booth's row, holding the fish
+## in the order they will be sold.
 const BELT_COLUMN := TANK_CELL.x
 ## Sunken ships on the seabed per location: prop sprite (assets/sprites/seabed), ground position.
 const WRECKS: Dictionary[String, Array] = {
@@ -461,8 +461,9 @@ func _ready() -> void:
 	for zone in _zones:
 		var top := maxf(zone.depth_start + (ZONE_GAP if zone.order > 1 else 0.0), SHORE_Y + FISH_FREE_STRIP)
 		_zone_areas.append(PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
-		_zone_spawns.append(SpawnTable.new(zone.spawns))
-		_zone_night_spawns.append(SpawnTable.new(zone.spawns_at_night()))
+		# The zones' weights are shares of fish; groups are picked (CatchRules.group_weights).
+		_zone_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns)))
+		_zone_night_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns_at_night())))
 	var floor_path := "res://assets/sprites/seafloor/%s.png" % location.id
 	_floor_texture = load(floor_path) if ResourceLoader.exists(floor_path) else null
 	var sand_path := "res://assets/sprites/beach/%s.png" % location.id
@@ -613,6 +614,8 @@ func _spawn_fish_in(zone_index: int, species_id: String, at: Vector2, heading: f
 	fish.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 	if fish.can_leap():
 		fish.splashed.connect(_on_fish_splashed)
+	if fish.spouts():
+		fish.blew.connect(_on_fish_blew)
 	_entities.add_child(fish)
 	_fish.append(fish)
 	return fish
@@ -643,15 +646,28 @@ func _on_fish_splashed(fish: SwimmingFish) -> void:
 		Sfx.play(&"leap_splash", pitch, -1.0 if diving_in else -6.0)
 
 
+## A great whale blowing: a spout of mist over its blowhole, a small ripple and a breathy whoosh,
+## deeper for bigger whales.
+func _on_fish_blew(fish: SwimmingFish) -> void:
+	if not fish.visible:
+		return
+	var spout := Spout.new()
+	spout.setup(fish.spout_shape(), fish.spout_height(), fish.facing(), rng)
+	spout.position = fish.blowhole_position()
+	_effects.add_child(spout)
+	_ripple(fish.blowhole_position(), fish.body_length * 0.12)
+	Sfx.play(&"blow", rng.randf_range(0.9, 1.05) / sqrt(fish.leap_size()), -4.0)
+
+
 func fish_count() -> int:
 	return _fish.size()
 
 
-## The "Sell fish" pad is greyed out until a fish in the tank is grown: grow first, then sell.
+## The "Sell fish" pad is greyed out while the tank is empty: store fish first, then sell.
 func refresh_sell_pad() -> void:
-	var grown := Aquarium.adult_count(GameState.here())
-	_sell_square.disabled = grown == 0
-	_sell_square.subtitle = tr("No grown fish") if grown == 0 else tr("%d grown") % grown
+	var count := GameState.here().tank.fish.size()
+	_sell_square.disabled = count == 0
+	_sell_square.subtitle = tr("Empty") if count == 0 else tr("%d in the tank") % count
 
 
 func square(square_id: String) -> ActionSquare:
@@ -691,7 +707,6 @@ func _rebuild_from_state() -> void:
 		_tank_node.queue_free()
 	_tank_node = TankNode.new()
 	_tank_node.setup(site.tank, _tank_area(), _art_for)
-	_tank_node.smallest_fish_l = Aquarium.smallest_space(site.location().env)
 	Layers.put(_tank_node, Layers.BEHIND_PIER)
 	_entities.add_child(_tank_node)
 	live_well.capacity = Aquarium.backpack_capacity(site)
@@ -721,7 +736,7 @@ func _update_covers() -> void:
 ## Ground y of the walkable beach's north edge: the row of the next "Hire seller" pad, or of the
 ## last booth once every seller is hired.
 func _walk_top() -> float:
-	var last := int(DataRegistry.shop_levels[-1].capacity)
+	var last := DataRegistry.staff_levels.size()
 	return Grid.rect(_booth_cell(mini(_hire_index(), last - 1))).position.y
 
 
@@ -1039,7 +1054,7 @@ func _zone_fish_count(zone_index: int) -> int:
 	return _fish.filter(func(f: SwimmingFish) -> bool: return f.zone == zone).size()
 
 
-## Spawns a school (or a single big fish) in a zone. Beyond the left or right edge of the
+## Spawns a group (a school, a pod, a pair or a single fish; the species' `group`) in a zone. Beyond the left or right edge of the
 ## zone unless `inside` is set, so new fish swim in.
 func _spawn_group(zone_index: int, inside: bool) -> void:
 	var area := _zone_areas[zone_index]
@@ -1506,16 +1521,16 @@ func _on_fish_reached_tank() -> void:
 	Haptics.tick()
 
 
-## Sells one grown fish from the tank on the "Sell fish" pad to the buyer waiting first in line,
-## who walks off with it. Fish in the backpack are too young to sell: they must grow in the tank
-## first. Returns true if a fish was sold.
+## Sells one fish from the tank on the "Sell fish" pad to the buyer waiting first in line, who
+## walks off with it. Fish in the backpack go into the tank first. Returns true if a fish was
+## sold.
 func _sell_one(target: ActionSquare) -> bool:
-	if Aquarium.adult_count(GameState.here()) == 0:
+	if GameState.here().tank.fish.is_empty():
 		_finish_square_action()
 		if not _warned and _action_count == 0:
 			_warned = true
 			_announce(_world_to_scene(target.position + Vector2(0.0, -110.0)),
-					tr("No grown fish yet!\nLet them grow in the tank."), WARNING_COLOR, 1.2)
+					tr("The tank is empty!\nPut fish into the tank first."), WARNING_COLOR, 1.2)
 		return false
 	var buyer: Customer = _booths[0] if not _booths.is_empty() else null
 	if buyer == null or not buyer.is_waiting():
@@ -1589,7 +1604,6 @@ func _sync_shops() -> void:
 		_belt.queue_free()
 	_belt = SalesBelt.new()
 	_belt.setup(site.tank, _belt_area(), _art_for)
-	_belt.price_bonus = Selling.price_bonus(site)
 	Layers.put(_belt, Layers.BEHIND_PIER)
 	_entities.add_child(_belt)
 	if _boardwalk != null:
@@ -1978,12 +1992,8 @@ func _update_tutorial() -> void:
 					tr("Put the fish into the tank."))
 			_point_tutorial_at(Grid.rect(STORE_CELL).position)
 		Tutorial.Step.SELL:
-			if Aquarium.adult_count(GameState.here()) == 0:
-				tutorial.show_message(tr("Your fish are growing"),
-						tr("Sell them at your booth once grown."))
-			else:
-				tutorial.show_message(tr("A fish is grown!"),
-						tr("Sell it at your booth."))
+			tutorial.show_message(tr("Your fish are in the tank!"),
+					tr("Sell them at your booth."))
 			_point_tutorial_at(Grid.rect(_booth_cell(0) + Vector2i(-1, 0)).position)
 		Tutorial.Step.GEAR:
 			tutorial.show_message(tr("You earned coins!"),

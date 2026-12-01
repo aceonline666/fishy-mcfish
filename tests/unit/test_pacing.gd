@@ -17,10 +17,12 @@ func _minutes(key: String) -> float:
 	return _milestones.get(key, INF) / MINUTE
 
 
-## The bot buys a bigger tank once its tank is 70 % full: the glass tank lasts a while (seed 1:
-## 13 minutes), but not so long that it never fills.
-func test_the_first_tank_fills_up_after_a_while() -> void:
-	assert_between(_minutes("tank"), 5.0, 20.0, "first tank upgrade")
+## The bot buys a bigger tank once its tank is 70 % full or its seller booths are taken (each
+## tank level has a booth for one more seller): after the first seller, the second tank is the next
+## step (seed 1: 4 minutes).
+func test_the_second_tank_comes_after_the_first_seller() -> void:
+	assert_between(_minutes("tank"), 3.0, 20.0, "first tank upgrade")
+	assert_lt(_minutes("seller"), _minutes("tank"))
 
 
 func test_the_snorkel_is_affordable_after_a_short_while() -> void:

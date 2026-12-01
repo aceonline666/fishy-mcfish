@@ -1,5 +1,7 @@
 level,name,capacity,cost
-1,Seller 1,30,100
-2,Seller 2,30,5000
-3,Seller 3,30,9000
-4,Seller 4,30,15000
+1,Seller 1,10,100
+2,Seller 2,10,5000
+3,Seller 3,10,9000
+4,Seller 4,10,15000
+5,Seller 5,10,150000
+6,Seller 6,10,1000000

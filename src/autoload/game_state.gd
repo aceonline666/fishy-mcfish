@@ -1,12 +1,12 @@
 extends Node
 ## Holds the live PlayerState. Scenes read from it; player actions go through its command methods
 ## so the matching EventBus signals are always emitted. Purchases are for the business where the
-## player is. Every sim tick, at every location, fish grow, hired sellers sell grown
-## fish, and drones of the locations the player is not at (or of this one, while the player is
-## in the upgrade store) keep fishing; the same happens for the time the game was closed.
+## player is. Every sim tick, at every location, hired sellers sell fish from the tank, and
+## drones of the locations the player is not at (or of this one, while the player is in the
+## upgrade store) keep fishing; the same happens for the time the game was closed.
 
 ## Time away is played in steps of at least this many seconds, at most OFFLINE_MAX_STEPS of them,
-## so drones fish, fish grow and sellers sell over the whole time.
+## so drones fish and sellers sell over the whole time.
 const OFFLINE_MIN_STEP_S := 60.0
 const OFFLINE_MAX_STEPS := 24
 ## Catches before this hour of the night (local time) count for the "Night owl" goal.
@@ -84,7 +84,7 @@ func here() -> Site:
 
 ## Puts a caught fish into the tank here. Returns the tank, or null if it does not fit.
 func store_fish(species_id: String) -> TankState:
-	var tank := Aquarium.store(here(), species_id, Aquarium.catch_growth(_rng))
+	var tank := Aquarium.store(here(), species_id)
 	if tank != null:
 		EventBus.fish_stored.emit(species_id)
 	return tank
@@ -97,8 +97,8 @@ func sell_fish(species_id: String) -> float:
 	return price
 
 
-## Sells the grown fish from the tank here that grew up first. Returns [species id, price], or []
-## if there was nothing to sell.
+## Sells the fish that came into the tank here first. Returns [species id, price], or [] if there
+## was nothing to sell.
 func sell_from_tank() -> Array:
 	var sale := Selling.sell_next(state, here())
 	if not sale.is_empty():
@@ -165,7 +165,7 @@ func upgrade_shop() -> void:
 
 
 func hire_seller() -> void:
-	here().seller_count = mini(here().seller_count + 1, Selling.seller_slots(here()))
+	here().seller_count = mini(here().seller_count + 1, DataRegistry.staff_levels.size())
 
 
 ## The treasure chest where the player is was found: pays its coins (returned) and hides it for
@@ -189,7 +189,6 @@ func check_achievements() -> void:
 
 func _on_sim_tick(dt: float) -> void:
 	_count_discovery(dt)
-	Aquarium.advance(state, dt)
 	_run_sellers(dt)
 	_run_remote_drones(dt)
 	check_achievements()
@@ -211,7 +210,7 @@ func _count_discovery(dt: float) -> void:
 	state.day_offset_s = state.played_s - Time.get_unix_time_from_system()
 
 
-## The sellers of every location sell grown fish from the tank at their pace. Sales where the
+## The sellers of every location sell fish from the tank at their pace. Sales where the
 ## player is are announced so the scene can show them.
 func _run_sellers(dt: float) -> void:
 	for site: Site in state.sites.values():
@@ -248,12 +247,12 @@ func _run_remote_drones(dt: float) -> void:
 			if progress >= 1.0:
 				progress -= 1.0
 				var species_id := Automation.pick_drone_catch(state, zone, _rng)
-				if not species_id.is_empty() and Aquarium.store(site, species_id, Aquarium.catch_growth(_rng)) != null:
+				if not species_id.is_empty() and Aquarium.store(site, species_id) != null:
 					EventBus.fish_stored.emit(species_id)
 			_remote_drone_progress[key] = progress
 
 
-## While the player was away, drones kept filling the tanks, fish grew and sellers kept selling.
+## While the player was away, drones kept filling the tanks and sellers kept selling.
 func _on_offline_progress(seconds: float) -> void:
 	var rng := RandomNumberGenerator.new()
 	var steps := clampi(ceili(seconds / OFFLINE_MIN_STEP_S), 1, OFFLINE_MAX_STEPS)
@@ -261,7 +260,6 @@ func _on_offline_progress(seconds: float) -> void:
 	var earned := 0.0
 	for i in steps:
 		last_offline_stored += Automation.run_drones_offline(state, step, rng)
-		Aquarium.advance(state, step)
 		earned += Selling.run_sellers(state, step)
 	if earned > 0.0:
 		last_offline_earned += earned

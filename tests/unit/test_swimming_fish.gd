@@ -63,7 +63,8 @@ func test_orca_and_whales_breach_higher_but_not_by_their_whole_size() -> void:
 		var fish: SwimmingFish = autofree(SwimmingFish.new())
 		fish.setup(FishArt.for_species(DataRegistry.species[id]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
 		assert_true(fish.can_leap(), id)
-		var seen := _leaps(fish, SwimmingFish.LEAP_PAUSE_MAX * fish.leap_size() + fish.leap_seconds() + 0.5)
+		var rarity := SwimmingFish.BREACH_RARITY if fish.spouts() else 1.0
+		var seen := _leaps(fish, SwimmingFish.LEAP_PAUSE_MAX * fish.leap_size() * rarity + fish.leap_seconds() + 0.5)
 		assert_gte(seen.splashes, 2, "%s leaves the water and crashes back in" % id)
 		assert_gt(seen.peak, dolphin.leap_height(), "%s jumps higher than a dolphin" % id)
 		assert_lt(seen.peak, fish.body_length * 0.6, "%s stays partly in the water's reach" % id)
@@ -103,3 +104,48 @@ func test_fish_turn_with_their_heading() -> void:
 	var fish := _fish(0.0, Vector2.ZERO)
 	fish.heading = PI
 	assert_lt(fish._view_transform().x.x, 0.0, "mirrored when swimming left")
+
+
+func test_the_australian_pilchard_is_painted() -> void:
+	assert_true(FishArt.for_species(DataRegistry.species["australian_pilchard"]).has_sprite())
+
+
+func _whale(id: String) -> SwimmingFish:
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species[id]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	return fish
+
+
+## Blue whales and humpbacks breaching every few seconds felt wrong: the great whales breach much
+## more rarely than dolphins and orcas, and blow in between.
+func test_great_whales_breach_rarely_and_blow_in_between() -> void:
+	for id: String in ["common_bottlenose_dolphin", "orca"]:
+		assert_false(_whale(id).spouts(), "%s leaps often and does not blow" % id)
+	for id: String in ["humpback_whale", "southern_right_whale", "sperm_whale", "blue_whale"]:
+		var whale := _whale(id)
+		assert_true(whale.spouts(), id)
+		assert_gte(whale._next_leap_pause(), SwimmingFish.LEAP_PAUSE_MIN * SwimmingFish.BREACH_RARITY, "%s breaches rarely" % id)
+		var blows := [0]
+		whale.blew.connect(func(_fish: SwimmingFish) -> void: blows[0] += 1)
+		var school: Array[SwimmingFish] = []
+		for i in int(SwimmingFish.BLOW_PAUSE_MAX * 2.0 * 30.0):
+			whale.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+		assert_gte(blows[0], 1, "%s blows within %d s" % [id, SwimmingFish.BLOW_PAUSE_MAX * 2.0])
+		var head := whale.art.sprite_point(Vector2(0.9, 0.5), whale.body_length)
+		var blowhole := whale.art.sprite_point(SwimmingFish.SPOUTS[id][2], whale.body_length)
+		assert_lt(blowhole.y, -whale.body_height * 0.2, "%s blows from the top of its head" % id)
+		assert_gt(blowhole.x, whale.art.sprite_point(Vector2(0.5, 0.5), whale.body_length).x, "%s: in the front half" % id)
+		assert_lt(blowhole.x, head.x + whale.body_length * 0.05, "%s: not past the snout" % id)
+		assert_gt(whale.spout_height(), 0.0)
+
+
+func test_a_spout_fades_and_frees_itself() -> void:
+	var spout: Spout = Spout.new()
+	add_child(spout)
+	spout.setup(Spout.Shape.V, 120.0, -1.0, RandomNumberGenerator.new())
+	spout._process(Spout.DURATION * 0.5)
+	assert_false(spout.is_done())
+	spout._process(Spout.DURATION)
+	assert_true(spout.is_done())
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(spout), "gone once the mist has faded")

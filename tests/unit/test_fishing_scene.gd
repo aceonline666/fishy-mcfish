@@ -195,36 +195,36 @@ func test_the_backpack_stays_at_its_location_and_is_saved() -> void:
 
 func test_sell_square_does_not_sell_the_backpack() -> void:
 	await _catch(["european_sprat", "european_sprat"] as Array[String])
-	GameState.here().tank.fish.append(TankFish.new("atlantic_herring", 0.5))
-	GameState.here().tank.fish.append(TankFish.new("atlantic_herring", 1.0))
+	GameState.here().tank.fish.append(TankFish.new("atlantic_herring"))
 	await _buyers_waiting(3)
 	_stand_on("sell")
 	await wait_seconds(Scene.SELL_INTERVAL_S + 1.5)
 
-	assert_eq(_scene.live_well.count(), 2, "fish in the backpack are too young to sell")
-	assert_eq(GameState.state.money, 24.0, "only the grown herring")
-	assert_eq(GameState.here().tank.fish.size(), 1, "young fish stay in the tank to grow")
+	assert_eq(_scene.live_well.count(), 2, "fish in the backpack go into the tank first")
+	assert_almost_eq(GameState.state.money, 9.6, 0.001, "only the herring from the tank")
+	assert_true(GameState.here().tank.fish.is_empty())
 
 
-func test_sell_square_then_sells_the_grown_fish_from_the_tank() -> void:
+func test_sell_square_then_sells_the_fish_from_the_tank_first_in_first_out() -> void:
 	var tank := GameState.here().tank
 	for i in 3:
-		tank.fish.append(TankFish.new("atlantic_herring", 1.0))
-	tank.fish.append(TankFish.new("european_sprat", 0.0))
-	tank.fish.append(TankFish.new("european_sprat", 0.0))
-	tank.fish.append(TankFish.new("european_sprat", 0.0))
+		tank.fish.append(TankFish.new("atlantic_herring"))
+	for i in 3:
+		tank.fish.append(TankFish.new("european_sprat"))
 	await _buyers_waiting(5)
 	_stand_on("sell")
-	await wait_seconds(Scene.SELL_INTERVAL_S * 3.0 + 1.5)
+	await wait_until(func() -> bool: return tank.fish.size() <= 3, Scene.SELL_INTERVAL_S * 3.0 + 3.0)
 
-	assert_eq(tank.fish.size(), 3, "the grown herring are sold, the young sprats stay")
-	assert_eq(GameState.state.money, 72.0)
+	assert_eq(tank.fish.size(), 3)
+	assert_true(tank.fish.all(func(fish: TankFish) -> bool: return fish.species_id == "european_sprat"),
+			"the herring came in first and are sold first")
+	assert_almost_eq(GameState.state.money, 3.0 * 9.6, 0.001)
 
 
 func test_selling_by_hand_takes_one_buyer_at_a_time() -> void:
 	var tank := GameState.here().tank
 	for i in 9:
-		tank.fish.append(TankFish.new("european_sprat", 1.0))
+		tank.fish.append(TankFish.new("european_sprat"))
 	await _buyers_waiting(5)
 	_stand_on("sell")
 	await wait_seconds(1.5)
@@ -255,7 +255,7 @@ func test_each_further_seller_has_a_booth_and_the_line_feeds_the_next_free_one()
 
 
 func test_selling_waits_for_a_buyer_at_the_counter() -> void:
-	GameState.here().tank.fish.append(TankFish.new("european_sprat", 1.0))
+	GameState.here().tank.fish.append(TankFish.new("european_sprat"))
 	_stand_on("sell")
 	await wait_seconds(0.5)
 	assert_eq(GameState.here().tank.fish.size(), 1, "nobody has come yet")
@@ -269,7 +269,7 @@ func test_buyers_line_up_without_sellers() -> void:
 	await wait_seconds(8.0)
 	assert_gte(_scene._queue.size(), 2, "buyers come from the start")
 	var in_line: int = _scene._queue.size()
-	GameState.here().tank.fish.append(TankFish.new("atlantic_herring", 1.0))
+	GameState.here().tank.fish.append(TankFish.new("atlantic_herring"))
 	await wait_until(func() -> bool: return _scene._queue[0].is_waiting(), 10.0)
 	_stand_on("sell")
 	await wait_until(func() -> bool: return _scene._booths[0] != null, 3.0)
@@ -280,58 +280,56 @@ func test_buyers_line_up_without_sellers() -> void:
 	assert_gt(in_line, 0)
 
 
-func test_the_sell_pad_is_greyed_out_until_a_fish_is_grown() -> void:
+func test_the_sell_pad_is_greyed_out_while_the_tank_is_empty() -> void:
 	await wait_process_frames(1)
 	var pad: ActionSquare = _scene.square("sell")
-	assert_true(pad.disabled, "grow fish first")
-	assert_eq(pad.subtitle, "No grown fish")
-	GameState.here().tank.fish.append(TankFish.new("european_sprat", 0.5))
-	await wait_process_frames(1)
-	assert_true(pad.disabled, "young fish cannot be sold")
-	GameState.here().tank.fish[0].growth = 1.0
+	assert_true(pad.disabled, "store fish first")
+	assert_eq(pad.subtitle, "Empty")
+	GameState.here().tank.fish.append(TankFish.new("european_sprat"))
 	await wait_process_frames(1)
 	assert_false(pad.disabled)
-	assert_eq(pad.subtitle, "1 grown")
+	assert_eq(pad.subtitle, "1 in the tank")
 
 
-func test_upgrading_the_shop_makes_room_for_another_seller() -> void:
+func test_upgrading_the_tank_makes_room_for_another_seller() -> void:
 	GameState.here().seller_count = 1
 	GameState.replace_state(GameState.state)
 	await wait_process_frames(1)
-	assert_null(_scene.square("hire_seller"), "one seller at the fish stall")
-	GameState.upgrade_shop()
+	assert_null(_scene.square("hire_seller"), "one seller with the glass tank")
+	GameState.upgrade_tank()
 	_scene.return_from_store()
 	assert_not_null(_scene.square("hire_seller"))
 
 
-func test_a_hired_seller_sells_grown_fish_on_their_own() -> void:
+func test_a_hired_seller_sells_the_tanks_fish_on_their_own() -> void:
 	GameState.add_money(Selling.next_seller_cost(GameState.here()))
 	_stand_on("hire_seller")
 	await wait_seconds(3.0)
 	assert_eq(GameState.here().seller_count, 1)
-	assert_null(_scene.square("hire_seller"), "one seller booth at the fish stall")
+	assert_null(_scene.square("hire_seller"), "one seller booth with the glass tank")
 
 	var tank := GameState.here().tank
 	for i in 3:
-		tank.fish.append(TankFish.new("atlantic_herring", 1.0))
-	tank.fish.append(TankFish.new("european_sprat", 0.2))
+		tank.fish.append(TankFish.new("atlantic_herring"))
+	tank.fish.append(TankFish.new("european_sprat"))
 	var money := GameState.state.money
-	GameState._run_sellers(2.0)
-	assert_eq(tank.fish.size(), 3, "a seller sells one fish in 2 s")
-	assert_eq(GameState.state.money, money + 24.0, "the grown herring")
+	# The first seller sells 10 fish a minute at the fish stall: one every 6 s.
+	GameState._run_sellers(6.5)
+	assert_eq(tank.fish.size(), 3, "a seller sells one fish in 6 s")
+	assert_almost_eq(GameState.state.money, money + 9.6, 0.001, "the herring that came in first")
 	GameState._run_sellers(60.0)
-	assert_eq(tank.fish.size(), 1, "only the young sprat stays")
+	assert_true(tank.fish.is_empty())
 
 
 func test_the_shop_buys_fish_of_every_zone() -> void:
 	var tank := GameState.here().tank
-	tank.fish.append(TankFish.new("european_sprat", 1.0))
-	tank.fish.append(TankFish.new("european_plaice", 1.0))
+	tank.fish.append(TankFish.new("european_sprat"))
+	tank.fish.append(TankFish.new("european_plaice"))
 	await _buyers_waiting(2)
 	_stand_on("sell")
 	await wait_seconds(Scene.SELL_INTERVAL_S + 2.0)
 	assert_eq(tank.fish.size(), 0)
-	assert_eq(GameState.state.money, 75.0 * Economy.GROWN_VALUE_MULT)
+	assert_almost_eq(GameState.state.money, 75.0 * Economy.VALUE_MULT, 0.001)
 
 
 func test_better_gear_from_the_store_opens_the_next_zone() -> void:
@@ -592,17 +590,10 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 	_stand_on("store")
 	await wait_seconds(2.0)
 	assert_eq(state.tutorial_step, Tutorial.Step.SELL, "the catch is in the tank")
-	# Some fish come out of the net grown already.
-	for fish in GameState.here().tank.fish:
-		fish.growth = 0.0
 	await wait_process_frames(2)
-	assert_eq(guide.message_title(), "Your fish are growing")
+	assert_eq(guide.message_title(), "Your fish are in the tank!")
 	assert_almost_eq(guide._target, _scene.ground_to_scene(Grid.rect(Scene.PLAYER_BOOTH_CELL + Vector2i(-1, 0)).position),
 			Vector2.ONE * 2.0, "the arrow shows the way to the booth")
-
-	GameState.here().tank.fish.append(TankFish.new("european_sprat", 1.0))
-	await wait_process_frames(2)
-	assert_eq(guide.message_title(), "A fish is grown!")
 	await _buyers_waiting(2)
 	_stand_on("sell")
 	await wait_seconds(Scene.SELL_INTERVAL_S + 1.0)

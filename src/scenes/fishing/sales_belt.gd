@@ -1,8 +1,8 @@
 class_name SalesBelt
 extends Node2D
-## The conveyor belt from the tank up the beach to the booths: the grown fish ride on it in the
+## The conveyor belt from the tank up the beach to the booths: the tank's fish ride on it in the
 ## order they will be sold, the next one at the booths' end, each with its price above it. Fish
-## slide along when one is sold and come on at the tank end when they grow up, each in a fish
+## slide along when one is sold and come on at the tank end when they are stored, each in a fish
 ## glass. The belt covers cells of the layout grid (Grid) and runs north, up the beach. It is a
 ## painting (art_source/buildings/sales_belt_sprite_prompt.md) cut by tools/cut_belt.py into the tank end,
 ## a section that repeats and the booth end, so it is drawn at any length; the glasses are a
@@ -52,8 +52,6 @@ const MORE_COLOR := Color(1.0, 1.0, 1.0)
 var tank: TankState
 ## Returns the FishArt for a species id.
 var art_for: Callable
-## What the shop pays compared to the first shop level (Selling.price_bonus), for the price tags.
-var price_bonus := 1.0
 
 ## Half the belt's ground size, east-west by north-south.
 var _half := Vector2.ZERO
@@ -93,17 +91,13 @@ func slots() -> int:
 	return maxi(int(_half.y * 2.0 / SLOT), 1)
 
 
-## The grown fish in the order they will be sold (Selling.next_to_sell: the first grown first).
+## The tank's fish in the order they will be sold (Selling.next_to_sell: the first stored first).
 func queue() -> Array[TankFish]:
-	var grown: Array[TankFish] = []
-	for fish in tank.fish:
-		if fish.growth >= 1.0:
-			grown.append(fish)
-	return grown
+	return tank.fish
 
 
 func _price(fish: TankFish) -> float:
-	return Economy.sale_price(DataRegistry.species[fish.species_id], fish.growth) * price_bonus
+	return Economy.sale_price(DataRegistry.species[fish.species_id])
 
 
 func _process(delta: float) -> void:
@@ -173,7 +167,7 @@ func _draw_piece(piece: Texture2D, at: Vector2, shift: float) -> void:
 func _draw() -> void:
 	_draw_belt()
 
-	# Each grown fish in a glass on the belt, the next to be sold at the booths' end.
+	# Each fish in a glass on the belt, the next to be sold at the booths' end.
 	var bowl := BOWL_TEXTURE.get_size() * (BOWL_WIDTH / BOWL_TEXTURE.get_width())
 	var length := _half.y * 2.0
 	var shown := queue()

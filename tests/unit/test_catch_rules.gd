@@ -49,10 +49,24 @@ func test_jellyfish_and_crabs_move_slower_than_fish_of_their_size() -> void:
 	assert_lt(CatchRules.cruise_speed(jelly), CatchRules.cruise_speed(_species(30.0)) * 0.5)
 
 
-func test_only_small_fish_school() -> void:
+func test_groups_follow_the_species_group() -> void:
 	var rng := RandomNumberGenerator.new()
-	assert_between(CatchRules.school_size(_species(12.0), rng), 3, 5)
-	assert_eq(CatchRules.school_size(_species(60.0), rng), 1)
+	rng.seed = 3
+	var sprat: SpeciesDef = DataRegistry.species["european_sprat"]
+	var octopus: SpeciesDef = DataRegistry.species["southern_blue_ringed_octopus"]
+	for i in 20:
+		assert_between(CatchRules.school_size(sprat, rng), 3, 5)
+		assert_eq(CatchRules.school_size(octopus, rng), 1, "small, but alone")
+	assert_true(CatchRules.swims_in_groups(DataRegistry.species["atlantic_herring"]), "big enough, but a school")
+	assert_false(CatchRules.swims_in_groups(octopus))
+
+
+## A zone's weights are shares of its fish: a school of 3 to 5 is picked a quarter as often as a
+## lone fish with the same weight.
+func test_spawn_weights_count_fish_not_groups() -> void:
+	var weights := CatchRules.group_weights({"european_sprat": 40.0, "atlantic_cod": 40.0} as Dictionary[String, float])
+	assert_eq(weights["european_sprat"], 10.0)
+	assert_eq(weights["atlantic_cod"], 40.0)
 
 
 func test_combo_names() -> void:

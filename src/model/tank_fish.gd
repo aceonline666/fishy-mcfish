@@ -1,19 +1,18 @@
 class_name TankFish
 extends RefCounted
-## One fish living in a tank. Grows from juvenile (0) to adult (1).
+## One fish living in a tank, waiting to be sold.
 
 var species_id: String
-var growth := 0.0
 
 
-func _init(id: String = "", start_growth: float = 0.0) -> void:
+func _init(id: String = "") -> void:
 	species_id = id
-	growth = start_growth
 
 
 func to_dict() -> Dictionary:
-	return {"species": species_id, "growth": growth}
+	return {"species": species_id}
 
 
+## Older saves also stored how far each fish had grown; that is ignored now.
 static func from_dict(data: Dictionary) -> TankFish:
-	return TankFish.new(str(data.get("species", "")), clampf(float(data.get("growth", 0.0)), 0.0, 1.0))
+	return TankFish.new(str(data.get("species", "")))

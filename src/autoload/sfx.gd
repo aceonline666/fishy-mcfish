@@ -46,6 +46,7 @@ func _ready() -> void:
 	_sounds[&"splash"] = _splash()
 	_sounds[&"leap_splash"] = _water_splash(13, 0.75, 0.0)
 	_sounds[&"breach"] = _water_splash(17, 1.6, 1.0)
+	_sounds[&"blow"] = _blow()
 	_sounds[&"slosh"] = _slosh()
 	_sounds[&"sand"] = _sand()
 	_sounds[&"wood"] = _wood()
@@ -102,6 +103,29 @@ func hum(sound: StringName, level: float, delta: float, pitch: float = 1.0, volu
 	player.volume_db = linear_to_db(current) + volume_db + HEADROOM_DB
 	if not player.playing:
 		player.play()
+
+
+## A whale's blow: a breathy "pfffhhh", noise through a band that opens fast and closes slowly,
+## with a soft low rumble of the big lungs under it.
+static func _blow() -> AudioStreamWAV:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 23
+	var duration := 1.4
+	var samples := PackedFloat32Array()
+	var low := 0.0
+	var lower := 0.0
+	var rumble_phase := 0.0
+	for i in int(duration * MIX_RATE):
+		var t := float(i) / MIX_RATE
+		var noise := rng.randf_range(-1.0, 1.0)
+		# Band-pass: the difference of two low-passes, brighter at the start of the rush of air.
+		low += (noise - low) * lerpf(0.35, 0.12, t / duration)
+		lower += (noise - lower) * 0.02
+		var breath := (low - lower) * minf(t / 0.06, 1.0) * exp(-t * 2.6)
+		rumble_phase += TAU * lerpf(70.0, 45.0, t / duration) / MIX_RATE
+		var rumble := sin(rumble_phase) * 0.25 * minf(t / 0.04, 1.0) * exp(-t * 4.0)
+		samples.append((breath * 1.6 + rumble) * 0.8)
+	return _to_wav(samples)
 
 
 ## Bubble "bloop": a sine sweeping down with a fast decay.

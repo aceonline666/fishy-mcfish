@@ -24,8 +24,8 @@ Small fish go in at once; bigger ones (herring, mackerel) must stay in the net u
 ring fills. Catches in quick succession build a combo.
 
 A new game starts with a short tutorial: a card at the top says what to do next and a golden
-arrow shows where to walk: fill the basket, put the catch into the tank, sell a grown fish at
-your booth, then go into the gear shop, where a small arrow over each pad says what it is for
+arrow shows where to walk: fill the basket, put the catch into the tank, sell it at your
+booth, then go into the gear shop, where a small arrow over each pad says what it is for
 until you buy something or leave. Saves from before the tutorial skip it.
 
 Up on the beach, pads act while you stand on them (walking on sand is faster than wading). A
@@ -34,21 +34,24 @@ Left of it is the business, right of it the upgrades (net, diving gear, drones, 
 Each beach has **one tank and one shop**, which are upgraded instead of building more. The sales
 booths continue the pier in a line up the beach, buyers queueing on their east side. The tank is
 solid and grows from 1 × 1 west, then up the beach to 3 × 5 cells; a conveyor belt from its back
-up to the last booth carries the grown fish in the order they will be sold, each with its price.
+up to the last booth carries the tank's fish in the order they will be sold, each with its price.
 The shop is not a building: its level gives every booth its look:
-- **Put in tank**, in front of the tank, puts the catch into it (big species need a big tank). Caught fish are
-  partly grown already, one in ten fully. Fish grow in the tank, faster in bigger tanks; only grown fish can be sold, for three times their young value.
-  A bar above the tank counts down to the next grown fish. The tank shows how full it is: its
-  water rises with the fish in it and runs over at 100 %.
-- **Sell fish** in front of the shop is greyed out ("No grown fish") until a fish is grown, then
-  sells the grown fish from the tank, first grown first, to the buyers lining up there from the start. The shop buys
-  every fish; **More selling space** (gear shop) adds booths for more sellers (1, 2, 3 and
-  finally 4), and every shop level pays more for the fish (up to 1.4 times the price,
-  `price` in `data/shop_levels.csv`); the last two levels only raise the price. The first hired seller takes over your booth and the "Sell fish" pad. While you stand on the pad you
-  sell one fish every 2 s at your own booth; one line of buyers feeds the next free booth.
-- **Hire seller**: one seller per free booth, each as fast as you,
-  also while the game is closed. With bigger tanks you need more of them to keep up; the drones
-  refill the tank, so this is a steady income.
+- **Put in tank**, in front of the tank, puts the catch into it (big species need a big tank). Fish
+  do not grow: every fish can be sold right away, for 1.2 times its base value (`Economy.VALUE_MULT`).
+  The tank is the waiting room between catching and selling. It shows how full it is: its water
+  rises with the fish in it. A fish goes in as long as the tank is below its capacity, so the last
+  one overfills it (e.g. 127 / 120 L) and the water runs over; then nothing more goes in.
+- **Sell fish** in front of the shop is greyed out ("Empty") while the tank is empty, then sells
+  the tank's fish, first in first out, to the buyers lining up there from the start. The shop buys
+  every fish. Each **tank** level adds a booth for one more seller (up to 6, `data/staff.csv`), and
+  every **shop** level makes the sellers faster (up to 1.4 times, `capacity` in
+  `data/shop_levels.csv`). The first hired seller takes over your booth and the "Sell fish" pad.
+  While you stand on the pad you sell one fish every 2 s at your own booth; one line of buyers
+  feeds the next free booth.
+- **Hire seller**: one seller per free booth, each selling 10 fish a minute at the fish stall,
+  also while the game is closed. The tank's water level shows the balance: if it fills up, hire a
+  seller (or a bigger shop); if it runs empty, buy a drone. The drones refill the tank, so this is a
+  steady income.
 - **Bigger tank / Bigger backpack / Better net** take coins until paid (partial payments are
   kept). Better nets land big fish faster and are a little wider.
 - **Diving gear** (snorkel, scuba gear, rebreather, hard-hat suit, submersible) opens the
@@ -304,6 +307,10 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Improve turtle animation: The turtle flippers are not moved correctly and cause a dent into the belly.
+- Pick up the story of the bottles and continue / finish the story. The last message says you'll find me by a fire - so the last level could contain a fire and a dad? Or a skeleton? Maybe with achievement "Is that you Dad?" And in the last level we could lift some "invisible walls" for example you could walk past the tank and there is a fireplace where dad is sitting. When you find him, you get a short dialog. And maybe credits? This will require a new sprite and fire and smoke animation.
+- The tank sprite's edge lines seem to be much thicker than the rest of the game's sprites. Maybe we need to regenerate these sprites too with better instructions regarding line thickness. When regenerating the tank sprites consider line thickness in comparison to tank size and the water filling animation and transparency of the tank. You should be able to see the beach behind it. And the water filling should have clear corners where to draw the water lines. Also the poles need to be in front of the fish inside so maybe two sprites are necessary per tank.
+- Regenerate the shop sprite with one image. We can make a screenshot of the current plus a layout plan and a description in the prompt. The store should look more chaotic and filled up. When you bought everything it's basically an empty room. Also in the middle we should maybe have some random stuff lying around that you need to walk around. And what would be nice is also to travel back to the previous location.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Roundnose grenadier (Coryphaenoides rupestris) — outline too thin at its size (0.3x the cod's)
   - Rabbit fish (Chimaera monstrosa) — semi-realistic texture, thin outline
@@ -363,32 +370,31 @@ Rules of thumb:
   - Japanese flying squid (Todarodes pacificus) — cute-comic, but outline too thin at its small size (0.22x the cod's)
   - Red lionfish (Pterois volitans) — cute-comic, but outline too thin at its small size (0.38x the cod's)
 
-### Later 
-- Blowout animation for large whales. Make jumping much rarer for large whales or even cut it out, since it feels wrong for blue whales and humpbacks. For Orcas it's ok.
-- Think about adjusting the map and the number of cashiers again. Currently one cashier would be enough to finish the game in every level. More cashiers don't add much speed. We need to rebalance this. If four cashiers are enough we could again display them in a row instead of a column. That would mean regeneration of all sprites (booths, cashiers, buyers, belt?)
-- The tank sprite's edge lines seem to be much thicker than the rest of the game's sprites. Maybe we need to regenerate these sprites too with better instructions regarding line thickness. When regenerating the tank sprites consider line thickness in comparison to tank size and the water filling animation and transparency of the tank. You should be able to see the beach behind it. And the water filling should have clear corners where to draw the water lines. Also the poles need to be in front of the fish inside so maybe two sprites are necessary per tank.
-- Regenerate the shop sprite with one image. We can make a screenshot of the current plus a layout plan and a description in the prompt. The store should look more chaotic and filled up. When you bought everything it's basically an empty room. Also in the middle we should maybe have some random stuff lying around that you need to walk around. And what would be nice is also to travel back to the previous location.
+### Ideas 
+- Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game.
 - More secrets: secret species per location that only show under a condition (night, charted zone, ...). Need new sprites.
 - Add more species - mostly the well known ones:
   - Seals (North Sea)
   - Hammerhead Shark
-  - Seasnakes
+  - Seasnakes (Australia?)
   - Flying Fish
   - Walrus
   - Otter (with special swim and lay on the the back sprites and animation)
   - Narwhal
-  - Manatee / Dugong
+  - Manatee / Dugong (Florida?)
   - Nightglowing Jellyfish / Squids?
   - Horseshoe Crabs (Jura)
   - Temnodontosaurus (Jura)
   - Pliosaurus funkei (Jura)
   - Jura Squids
+- Flying animation for flying squids? Fact-check first.
 - Better plant animations - e.g. really long and wavy kelp forests. Maybe even pushed away by passing fish.
 - Cavemen or Dinosaur people instead of cashiers / buyers for the Jura location. Also adjust buyers for other locations - Antarctica buyers should wear warmer stuff than shorts.
-- Pick up the story of the bottles and continue / finish the story. The last message says you'll find me by a fire - so the last level could contain a fire and a dad? Or a skeleton? Maybe with achievement "Is that you Dad?"
-- Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement?
+- Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement? Requires new sprites.
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
 - Hand- or Headlamp for "night wader". Requires special night-sprites for the wader.
+- Wader becomes older with every level. In the first he is a child, in the second he's a teeny and so on until he is an adult man with some gray hair in his beard on the jurrasic level. When he finally finds his dad the dad is an old man.
+- Extension level could be Florida (dugongs, bullsharks, aligators?) and Dad is at a retirement home.
 - More languages for internationalization - select the device/playstore language by default.
 - Add "food-cycle" dynamics. For example turtles eating jellyfish, sharks/dolphins/tuna eating smaller fish etc. This should not affect the tanks, but in the open sea so you can also observe their behavior.
 - Connect the achievements to Google Play Games achievements (needs achievement IDs from the Play Console - which requires a Google Cloud Project - which would cause costs)

@@ -53,11 +53,30 @@ const LEAP_PITCH := 0.8
 ## Seconds in the water between two leaps.
 const LEAP_PAUSE_MIN := 4.0
 const LEAP_PAUSE_MAX := 10.0
+## The great whales blow (SPOUTS) and breach this many times more rarely than dolphins and orcas.
+const BREACH_RARITY := 8.0
+## Great whales that blow now and then while in view: their spout's shape (Spout), its height (a
+## share of the body length) and where the blowhole is on the body sprite (shares of its width and
+## height, FishArt.sprite_point): the blue whale's is painted on its sprite, the humpback's is on
+## top of the head just ahead of the eye (behind the knobbly snout), the right whale's on top of the
+## head over the eye, behind the callosities, and the sperm whale's at the front left corner of its
+## box-shaped head.
+const SPOUTS: Dictionary[String, Array] = {
+	"blue_whale": [Spout.Shape.COLUMN, 0.36, Vector2(0.783, 0.118)],
+	"humpback_whale": [Spout.Shape.BUSHY, 0.25, Vector2(0.7, 0.075)],
+	"southern_right_whale": [Spout.Shape.V, 0.33, Vector2(0.731, 0.052)],
+	"sperm_whale": [Spout.Shape.ANGLED, 0.13, Vector2(0.9, 0.05)],
+}
+## Seconds between two blows.
+const BLOW_PAUSE_MIN := 12.0
+const BLOW_PAUSE_MAX := 25.0
 ## The pelican eel's tail light flashes red twice once per cycle (seconds).
 const FLASH_CYCLE := 3.2
 
 ## The fish broke through the surface, leaving the water or diving back in.
 signal splashed(fish: SwimmingFish)
+## A great whale blew (SPOUTS): the scene shows the spout at blowhole_position().
+signal blew(fish: SwimmingFish)
 
 var species: SpeciesDef
 var art: FishArt
@@ -89,6 +108,7 @@ var _age := 0.0
 ## Seconds into the current leap out of the water; negative while in the water.
 var _leap := -1.0
 var _leap_pause := 0.0
+var _blow_pause := 0.0
 ## The lure's light of anglerfish (or the pelican eel's light organ), drawn additively over the
 ## fish (Glow), or null.
 var _glow: Node2D
@@ -111,7 +131,8 @@ func setup(fish_art: FishArt, home_zone: ZoneDef, home_area: PlayArea, start: Ve
 	velocity = Vector2.from_angle(heading) * _cruise_speed
 	_swim_phase = randf() * TAU
 	_wander = randf_range(-1.0, 1.0)
-	_leap_pause = randf_range(LEAP_PAUSE_MIN, LEAP_PAUSE_MAX) * leap_size()
+	_leap_pause = _next_leap_pause()
+	_blow_pause = randf_range(0.2, 1.0) * BLOW_PAUSE_MAX
 	if art.has_lure():
 		_glow = Node2D.new()
 		_glow.material = Glow.material()
@@ -156,6 +177,40 @@ func is_leaping() -> bool:
 	return _leap >= 0.0
 
 
+## True for the great whales, which blow now and then (SPOUTS).
+func spouts() -> bool:
+	return SPOUTS.has(species.id)
+
+
+## The spout's shape (Spout.Shape) and height (screen pixels).
+func spout_shape() -> Spout.Shape:
+	return SPOUTS[species.id][0]
+
+
+func spout_height() -> float:
+	return body_length * SPOUTS[species.id][1]
+
+
+## Where the blowhole is on screen, in the coordinates of the fish's parent: on the sprite, or
+## on top of the head of a whale drawn without one.
+func blowhole_position() -> Vector2:
+	var at := Vector2(body_length * 0.3, -body_height * 0.42)
+	if art.has_sprite():
+		at = art.sprite_point(SPOUTS[species.id][2], body_length, _swim_phase, 1.0)
+	return position + _view_transform() * at
+
+
+## 1 if the fish faces right on screen, -1 if left.
+func facing() -> float:
+	return signf(_view_transform().x.x) if _view_transform().x.x != 0.0 else 1.0
+
+
+## Seconds until the next leap: dolphins and orcas every few seconds, bigger leapers more rarely,
+## the great whales much more rarely still (BREACH_RARITY).
+func _next_leap_pause() -> float:
+	return randf_range(LEAP_PAUSE_MIN, LEAP_PAUSE_MAX) * leap_size() * (BREACH_RARITY if spouts() else 1.0)
+
+
 ## How much bigger the fish's leap is than a dolphin's: 1 for a dolphin, about 2.2 for a blue whale.
 ## Its height, its splash and its sound grow with it.
 func leap_size() -> float:
@@ -196,7 +251,7 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	if not area.contains(ground_position, maxf(EDGE_MARGIN, body_length * 0.25)):
 		steer += ground_position.direction_to(area.center()) * 2.0
 	# Off screen (hidden by the scene) fish skip schooling and drawing.
-	if visible and (species.length_cm < CatchRules.SCHOOLING_BELOW_CM or CatchRules.swims_in_pods(species)):
+	if visible and CatchRules.swims_in_groups(species):
 		steer += _schooling(school)
 
 	var speed := _cruise_speed
@@ -227,6 +282,8 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	_swim_phase += delta * (5.0 + velocity.length() / 30.0) * wiggle
 	if can_leap():
 		_update_leap(delta)
+	if spouts():
+		_update_blow(delta)
 	if visible:
 		_update_water_depth()
 		queue_redraw()
@@ -241,7 +298,7 @@ func _update_leap(delta: float) -> void:
 		_leap += delta
 		if _leap >= leap_seconds() or is_held():
 			_leap = -1.0
-			_leap_pause = randf_range(LEAP_PAUSE_MIN, LEAP_PAUSE_MAX) * leap_size()
+			_leap_pause = _next_leap_pause()
 			z_as_relative = true
 			z_index = 0
 			splashed.emit(self)
@@ -251,6 +308,16 @@ func _update_leap(delta: float) -> void:
 		_leap = 0.0
 		Layers.put(self, Layers.SURFACE)
 		splashed.emit(self)
+
+
+## Blows every so often while swimming in view: not while breaching or held in the net.
+func _update_blow(delta: float) -> void:
+	if is_leaping() or is_held() or not visible:
+		return
+	_blow_pause -= delta
+	if _blow_pause <= 0.0:
+		_blow_pause = randf_range(BLOW_PAUSE_MIN, BLOW_PAUSE_MAX)
+		blew.emit(self)
 
 
 ## Shrinks the fish into the net at the given screen position, then frees it.

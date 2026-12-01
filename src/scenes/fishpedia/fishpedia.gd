@@ -290,10 +290,9 @@ func _show_detail(def: SpeciesDef) -> void:
 	_detail_rarity.text = _rarity_name(def.rarity) if known else ""
 	_detail_rarity.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	if known:
-		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s to %s coins\n%s") % [
+		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s") % [
 			NumberFormat.length(def.length_cm), int(def.min_tank_l), NumberFormat.compact(def.space_l),
-			NumberFormat.compact(Economy.sale_price(def, 0.0)), NumberFormat.compact(Economy.sale_price(def, 1.0)),
-			_where_found(def)]
+			NumberFormat.compact(Economy.sale_price(def)), _where_found(def)]
 		if Automation.too_heavy_for_drones(def):
 			_detail_facts.text += "\n" + tr("Too heavy for drones: catch it by hand")
 		_detail_fun_fact.text = tr(def.fun_fact)

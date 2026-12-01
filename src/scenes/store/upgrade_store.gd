@@ -462,19 +462,14 @@ func _refresh_squares() -> void:
 	var site := GameState.here()
 	var tank_square := _square_by_id("upgrade_tank")
 	_set_purchase(tank_square, tr("Bigger tank"), Aquarium.tank_upgrade_cost(site), _prop("tank_%d" % (site.tank.level + 1)))
-	if site.tank.level < DataRegistry.tank_levels.size():
-		tank_square.subtitle = tr("Fish grow %s× as fast") % String.num(DataRegistry.tank_levels[site.tank.level].speed, 2)
-	# Each shop level pays more for the fish; the first ones also make room for more sellers.
+	# Each tank level makes room for one more seller (Selling.seller_slots).
+	if site.tank.level < mini(DataRegistry.tank_levels.size(), DataRegistry.staff_levels.size()):
+		tank_square.subtitle = tr("+1 seller")
+	# Each shop level makes the sellers faster.
 	var shop := _square_by_id("upgrade_shop")
-	var more_sellers := 0
+	_set_purchase(shop, tr("Bigger shop"), Selling.shop_upgrade_cost(site), _prop("shop_%d" % (site.shop_level + 1)))
 	if site.shop_level < DataRegistry.shop_levels.size():
-		more_sellers = int(DataRegistry.shop_levels[site.shop_level].capacity) - Selling.seller_slots(site)
-	_set_purchase(shop, tr("More selling space") if more_sellers > 0 else tr("Bigger shop"), Selling.shop_upgrade_cost(site),
-			_prop("shop_%d" % (site.shop_level + 1)))
-	if site.shop_level < DataRegistry.shop_levels.size():
-		var prices := tr("Prices ×%s") % String.num(DataRegistry.shop_levels[site.shop_level].price, 2)
-		var sellers := tr("+1 seller") if more_sellers == 1 else tr("+%d sellers") % more_sellers
-		shop.subtitle = "%s · %s" % [sellers, prices] if more_sellers > 0 else prices
+		shop.subtitle = tr("Sellers %s× as fast") % String.num(DataRegistry.shop_levels[site.shop_level].capacity, 2)
 	_set_purchase(_square_by_id("upgrade_backpack"), tr("Bigger basket"), Aquarium.backpack_upgrade_cost(site),
 			_wader_prop("basket_%d" % (site.backpack_level + 1)))
 	var next_net := DataRegistry.net_levels[mini(site.net_level, DataRegistry.net_levels.size() - 1)]
@@ -602,6 +597,8 @@ func _complete_purchase(target: ActionSquare) -> void:
 		"upgrade_tank":
 			GameState.upgrade_tank()
 			message = "%s!\n%s L" % [tr(DataRegistry.tank_levels[site.tank.level - 1].name), NumberFormat.compact(Aquarium.capacity(site.tank))]
+			if site.tank.level <= DataRegistry.staff_levels.size():
+				message += "\n" + tr("Room for one more seller")
 		"upgrade_backpack":
 			GameState.upgrade_backpack()
 			message = tr("Bigger basket!\n%d fish") % Aquarium.backpack_capacity(site)
@@ -610,13 +607,7 @@ func _complete_purchase(target: ActionSquare) -> void:
 			message = tr("New drone!\nIt fishes here: %s") % tr(Automation.drone_zone(state, site, site.drone_count - 1).name)
 		"upgrade_shop":
 			GameState.upgrade_shop()
-			var more := Selling.seller_slots(site) - int(DataRegistry.shop_levels[site.shop_level - 2].capacity)
-			if more == 1:
-				message = tr("More selling space!\nRoom for one more seller")
-			elif more > 1:
-				message = tr("More selling space!\nRoom for %d more sellers") % more
-			else:
-				message = tr("Bigger shop!\nPrices ×%s") % String.num(Selling.price_bonus(site), 2)
+			message = tr("Bigger shop!\nSellers %s× as fast") % String.num(Selling.shop_speed(site), 2)
 		"upgrade_net":
 			GameState.upgrade_net()
 			wader.net_level = site.net_level

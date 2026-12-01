@@ -4,9 +4,10 @@ extends RefCounted
 ##
 ## The player model: fish the most useful open zone of the current location until the backpack
 ## is full, walk up the beach, store what fits (the rest stays in the backpack, which waits for
-## room in the tank once it is full), sell the grown fish at the shop, buy the cheapest
-## affordable upgrade there (or the travel fee; a bigger tank once the tank is 70 % full, the
-## backpack is blocked or an open zone cannot be charted with this tank, and then nothing else), walk back. Once every species of a location is found and its gear is maxed, travel on to the
+## room in the tank once it is full), sell the fish at the shop, buy the cheapest affordable
+## upgrade there (or the travel fee; a bigger tank once the tank is 70 % full, the backpack is
+## blocked, every seller booth is taken or an open zone cannot be charted with this tank, and then
+## nothing else), walk back. Once every species of a location is found and its gear is maxed, travel on to the
 ## next open location and build its business from scratch. Drones and sellers of every
 ## location work in the background.
 
@@ -41,12 +42,27 @@ var _seller_earned := 0.0
 var _seller_sold: Dictionary[String, float] = {}
 var _seller_could: Dictionary[String, float] = {}
 var _quiet := false
+## Never travel on; keep building the first beach (--stay).
+var _stay := false
+## Sellers where the player is not sell this much slower, like the drones there (--away).
+var _away_factor := 1.0
+## Seconds, summed fill share, seconds with no fish waiting and seconds full, per
+## "location | tank | drones | sellers | here/away".
+var _fill: Dictionary[String, Array] = {}
 
 
-## Plays for the given number of hours and returns the milestones.
-func run(hours: float, seed_value: int, quiet: bool = false) -> Dictionary[String, float]:
+## Plays for the given number of hours and returns the milestones. Options: "stay" (bool),
+## "away" (seller speed factor where the player is not), "seller" (fish per minute per seller).
+func run(hours: float, seed_value: int, quiet: bool = false, options: Dictionary = {}) -> Dictionary[String, float]:
 	_rng.seed = seed_value
 	_quiet = quiet
+	if options.has("seller"):
+		for level in DataRegistry.staff_levels:
+			level.capacity = options["seller"]
+	_away_factor = options.get("away", 1.0)
+	_stay = options.get("stay", false)
+	if not options.is_empty():
+		_print("options: %s" % [options])
 	_print("time   event")
 	while _time < hours * 3600.0:
 		if _state.here().backpack.size() < Aquarium.backpack_capacity(_state.here()):
@@ -54,7 +70,35 @@ func run(hours: float, seed_value: int, quiet: bool = false) -> Dictionary[Strin
 		else:
 			_trip()
 	_report()
+	_print_fill_table()
 	return milestones
+
+
+func _seller_rate(site: Site) -> float:
+	return Selling.seller_rate(site) * (1.0 if site == _state.here() else _away_factor)
+
+
+func _track_fill(site: Site, step: float) -> void:
+	var key := "%-11s tank %d  drones %d  sellers %d  %s" % [site.location_id, site.tank.level, site.drone_count,
+		site.seller_count, "here" if site == _state.here() else "away"]
+	var row: Array = _fill.get_or_add(key, [0.0, 0.0, 0.0, 0.0])
+	row[0] += step
+	row[1] += Aquarium.fill_share(site.tank) * step
+	if site.tank.fish.is_empty():
+		row[2] += step
+	if Aquarium.is_full(site):
+		row[3] += step
+
+
+## How full each tank was, by its setup: average fill, share of the time empty and full.
+func _print_fill_table() -> void:
+	_print("\nTANK FILL                                              minutes  avg fill  empty  full")
+	for key: String in _fill:
+		var row: Array = _fill[key]
+		if row[0] < 60.0:
+			continue
+		_print("%-54s %7.0f  %7.0f%%  %4.0f%%  %3.0f%%" % [key, row[0] / 60.0, 100.0 * row[1] / row[0],
+			100.0 * row[2] / row[0], 100.0 * row[3] / row[0]])
 
 
 ## Catches one fish in the chosen zone, letting time pass. The net lets through fish no tank
@@ -127,7 +171,7 @@ func _has_unknown_species(zone: ZoneDef) -> bool:
 		return not _state.species_caught.has(id) and Aquarium.can_ever_hold(site, DataRegistry.species[id]))
 
 
-## Walks up the beach: store what fits (the rest stays in the backpack), sell all grown fish (by
+## Walks up the beach: store what fits (the rest stays in the backpack), sell the tank's fish (by
 ## hand until a seller is hired),
 ## buy upgrades, and travel on once this location is done.
 func _trip() -> void:
@@ -136,7 +180,7 @@ func _trip() -> void:
 	var sold := 0
 	# The backpack stays at its beach (Site.backpack), as in the game.
 	site.backpack.assign(site.backpack.filter(func(id: String) -> bool:
-		return Aquarium.store(site, id, Aquarium.catch_growth(_rng)) == null))
+		return Aquarium.store(site, id) == null))
 	# Selling by hand ends once the first seller takes over the player's booth.
 	while site.seller_count == 0 and not Selling.sell_next(_state, site).is_empty():
 		sold += 1
@@ -149,7 +193,7 @@ func _trip() -> void:
 ## Moves on to the next open location once every species here is found and the gear is maxed.
 func _maybe_travel() -> void:
 	var site := _state.here()
-	if site.gear_level < DataRegistry.gear_levels.size():
+	if _stay or site.gear_level < DataRegistry.gear_levels.size():
 		return
 	if DataRegistry.zones_in(site.location_id).any(_has_unknown_species):
 		return
@@ -166,7 +210,7 @@ func _maybe_travel() -> void:
 func _buy_cheapest() -> bool:
 	var site := _state.here()
 	var options: Array[Dictionary] = []
-	if not site.backpack.is_empty() or Aquarium.used_space(site.tank) >= Aquarium.capacity(site.tank) * 0.7 			or _tank_too_small(site):
+	if not site.backpack.is_empty() or Aquarium.used_space(site.tank) >= Aquarium.capacity(site.tank) * 0.7 			or site.seller_count >= Selling.seller_slots(site) or _tank_too_small(site):
 		_add_option(options, "tank", Aquarium.tank_upgrade_cost(site))
 	_add_option(options, "backpack", Aquarium.backpack_upgrade_cost(site))
 	var deepest := Charting.deepest_open_zone(site.location_id, site.gear_level)
@@ -218,17 +262,17 @@ func _apply(site: Site, id: String) -> void:
 		_state.unlocked_locations.append(id.trim_prefix("unlock_"))
 
 
-## Lets time pass in one-second steps: fish grow, drones fish, sellers sell, goals pay out.
+## Lets time pass in one-second steps: drones fish, sellers sell, goals pay out.
 func _pass_time(seconds: float) -> void:
 	var left := seconds
 	while left > 0.0:
 		var step := minf(left, 1.0)
 		left -= step
 		_time += step
-		Aquarium.advance(_state, step)
 		for site: Site in _state.sites.values():
 			_run_drones(site, step)
 			_run_sellers(site, step)
+			_track_fill(site, step)
 		for def in Achievements.newly_reached(_state):
 			_state.achievements.append(def.id)
 			_state.add_money(def.reward)
@@ -253,14 +297,15 @@ func _run_drones(site: Site, step: float) -> void:
 			continue
 		var id := Automation.pick_drone_catch(_state, zone, _rng)
 		if not id.is_empty():
-			Aquarium.store(site, id, Aquarium.catch_growth(_rng))
+			Aquarium.store(site, id)
 	_drone_progress[site.location_id] = progress
 
 
 func _run_sellers(site: Site, step: float) -> void:
 	var key := site.location_id
-	var progress: float = _seller_progress.get(key, 0.0) + Selling.seller_rate(site) * step
-	_seller_could[key] = _seller_could.get(key, 0.0) + Selling.seller_rate(site) * step
+	var rate := _seller_rate(site)
+	var progress: float = _seller_progress.get(key, 0.0) + rate * step
+	_seller_could[key] = _seller_could.get(key, 0.0) + rate * step
 	while progress >= 1.0:
 		progress -= 1.0
 		var sale := Selling.sell_next(_state, site)

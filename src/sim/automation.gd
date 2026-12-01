@@ -58,10 +58,11 @@ static func pick_drone_catch(state: PlayerState, zone: ZoneDef, rng: RandomNumbe
 
 
 ## True if a drone could still put a fish of this species into the site's tank, with
-## `reserved_l` litres already taken by fish drones carry.
+## `reserved_l` litres already taken by fish drones carry. Like the player's last fish, a drone's
+## may overfill the tank (Aquarium.fits).
 static func drone_fits(site: Site, def: SpeciesDef, reserved_l: float) -> bool:
 	var tank_capacity := Aquarium.capacity(site.tank)
-	return Aquarium.species_env(def) == site.location().env and tank_capacity >= def.min_tank_l 			and Aquarium.used_space(site.tank) + reserved_l + def.space_l <= tank_capacity
+	return Aquarium.species_env(def) == site.location().env and tank_capacity >= def.min_tank_l 			and Aquarium.used_space(site.tank) + reserved_l < tank_capacity
 
 
 ## True if the tank has room for none of the species the drones of this zone may catch. They
@@ -86,7 +87,7 @@ static func run_drones(state: PlayerState, sites: Array[Site], seconds: float, r
 				if drone_tank_full(state, site, zone, 0.0):
 					break
 				var species_id := pick_drone_catch(state, zone, rng)
-				if not species_id.is_empty() and Aquarium.store(site, species_id, Aquarium.catch_growth(rng)) != null:
+				if not species_id.is_empty() and Aquarium.store(site, species_id) != null:
 					stored += 1
 	return stored
 

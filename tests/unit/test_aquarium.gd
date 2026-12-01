@@ -1,5 +1,5 @@
 extends GutTest
-## Tank space, storing, growth and price rules.
+## Tank space, storing, selling and price rules.
 
 
 func _site_with_tank(level: int = 1, location: String = "north_sea") -> Site:
@@ -8,9 +8,9 @@ func _site_with_tank(level: int = 1, location: String = "north_sea") -> Site:
 	return site
 
 
-func _fill(tank: TankState, species_id: String, count: int, growth: float = 0.0) -> void:
+func _fill(tank: TankState, species_id: String, count: int) -> void:
 	for i in count:
-		tank.fish.append(TankFish.new(species_id, growth))
+		tank.fish.append(TankFish.new(species_id))
 
 
 func test_store_fills_the_tank_until_it_is_full() -> void:
@@ -38,117 +38,54 @@ func test_tanks_hold_the_water_of_their_location() -> void:
 	assert_null(Aquarium.store(reef, "european_sprat"))
 
 
-func test_fish_grow_to_adult_and_stop_at_every_location() -> void:
-	var state := PlayerState.new_game()
-	_fill(state.here().tank, "european_sprat", 1)
-	_fill(state.site("coral_reef").tank, "ocellaris_clownfish", 1)
-	# Sprats grow up in 30 s.
-	Aquarium.advance(state, 15.0)
-	assert_almost_eq(state.here().tank.fish[0].growth, 0.5, 0.001)
-	assert_gt(state.site("coral_reef").tank.fish[0].growth, 0.0)
-	Aquarium.advance(state, 1000.0)
-	assert_eq(state.here().tank.fish[0].growth, 1.0)
-
-
-func test_bigger_tanks_grow_fish_faster() -> void:
-	var state := PlayerState.new_game()
-	var tank := state.here().tank
-	_fill(tank, "european_sprat", 1)
-	tank.level = 2
-	assert_gt(Aquarium.growth_speed(tank), 1.0)
-	Aquarium.advance(state, 15.0)
-	assert_almost_eq(tank.fish[0].growth, 0.5 * Aquarium.growth_speed(tank), 0.001)
-	for level in range(2, DataRegistry.tank_levels.size() + 1):
-		assert_gt(DataRegistry.tank_levels[level - 1].speed, DataRegistry.tank_levels[level - 2].speed)
-
-
-func test_the_next_fish_to_grow_and_its_time() -> void:
+func test_the_last_fish_overfills_the_tank() -> void:
 	var site := _site_with_tank()
-	assert_null(Aquarium.next_to_grow(site.tank))
-	_fill(site.tank, "atlantic_herring", 1, 0.9)
-	_fill(site.tank, "european_sprat", 1, 0.5)
-	_fill(site.tank, "european_sprat", 1, 1.0)
-	var next := Aquarium.next_to_grow(site.tank)
-	assert_eq(next.species_id, "atlantic_herring", "4.5 s left beats the sprat's 15 s")
-	assert_almost_eq(Aquarium.seconds_to_grow(site.tank, next), 4.5, 0.001)
-
-
-func test_some_caught_fish_are_already_grown() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 7
-	var grown := 0
-	var young := 0
-	for i in 1000:
-		var growth := Aquarium.catch_growth(rng)
-		assert_between(growth, 0.0, 1.0)
-		if growth >= 1.0:
-			grown += 1
-		elif growth < 0.5:
-			young += 1
-	assert_between(grown, 70, 130, "about one in ten")
-	assert_gt(young, 400, "most are young")
-
-
-func test_fish_do_not_breed() -> void:
-	var state := PlayerState.new_game()
-	_fill(state.here().tank, "european_sprat", 4)
-	Aquarium.advance(state, 100000.0)
-	assert_eq(state.here().tank.fish.size(), 4, "the tank only holds what was stored")
-
-
-func test_the_tank_is_full_when_not_even_the_smallest_fish_fits() -> void:
-	var site := _site_with_tank()
-	assert_eq(Aquarium.smallest_space("temperate"), 2.0, "the sprat")
 	assert_false(Aquarium.is_full(site))
 	_fill(site.tank, "atlantic_herring", 13)
-	assert_eq(Aquarium.used_space(site.tank), 104.0)
-	assert_false(Aquarium.is_full(site), "a sprat still fits")
 	_fill(site.tank, "lumpsucker", 1)
-	assert_true(Aquarium.is_full(site))
-	assert_eq(Aquarium.fill_share(site.tank), 119.0 / 120.0)
+	assert_eq(Aquarium.used_space(site.tank), 119.0, "1 L left of 120 L")
+	assert_false(Aquarium.is_full(site))
+	assert_eq(Aquarium.store(site, "atlantic_herring"), site.tank, "the 8 L herring still goes in")
+	assert_eq(Aquarium.used_space(site.tank), 127.0)
+	assert_true(Aquarium.is_full(site), "over the rim")
+	assert_eq(Aquarium.fill_share(site.tank), 1.0)
+	assert_null(Aquarium.store(site, "european_sprat"), "nothing more once it runs over")
 
 
-func test_grown_fish_are_worth_three_times_as_much() -> void:
+func test_fish_sell_for_their_value_straight_from_the_tank() -> void:
 	var sprat := DataRegistry.species["european_sprat"]
-	assert_eq(Economy.sale_price(sprat, 1.0), Economy.sale_price(sprat, 0.0) * Economy.GROWN_VALUE_MULT)
-
-
-func test_tank_value_and_adults_follow_growth() -> void:
+	assert_eq(Economy.sale_price(sprat), sprat.base_value * Economy.VALUE_MULT)
 	var site := _site_with_tank()
 	_fill(site.tank, "european_sprat", 2)
-	site.tank.fish[0].growth = 1.0
-	assert_eq(Aquarium.adult_count(site), 1)
-	var sprat := DataRegistry.species["european_sprat"]
-	assert_eq(Aquarium.tank_value(site), Economy.sale_price(sprat, 1.0) + Economy.sale_price(sprat, 0.0))
+	assert_eq(Aquarium.tank_value(site), 2.0 * Economy.sale_price(sprat))
 
 
-func test_bigger_shops_have_booths_for_more_sellers() -> void:
+func test_every_tank_level_makes_room_for_one_more_seller() -> void:
 	var site := _site_with_tank()
 	assert_eq(Selling.seller_slots(site), 1)
+	assert_eq(Selling.next_seller_cost(site), DataRegistry.staff_levels[0].cost)
 	site.seller_count = 1
-	assert_eq(Selling.next_seller_cost(site), -1.0, "the fish stall is full")
-	site.shop_level = DataRegistry.shop_levels.size()
-	assert_eq(Selling.seller_slots(site), 4, "the seafood palace")
+	assert_eq(Selling.next_seller_cost(site), -1.0, "the glass tank has room for one")
+	site.tank.level = 2
 	assert_eq(Selling.next_seller_cost(site), DataRegistry.staff_levels[1].cost)
-	site.seller_count = 15
+	site.tank.level = DataRegistry.tank_levels.size()
+	assert_eq(Selling.seller_slots(site), DataRegistry.staff_levels.size(), "no more booths than sellers")
+	site.seller_count = DataRegistry.staff_levels.size()
 	assert_eq(Selling.next_seller_cost(site), -1.0)
 
 
-func test_every_shop_level_pays_more_for_the_fish() -> void:
+func test_every_shop_level_makes_the_sellers_faster() -> void:
 	var site := _site_with_tank()
-	var sprat := DataRegistry.species["european_sprat"]
-	assert_eq(Selling.sale_price(site, sprat, 1.0), Economy.sale_price(sprat, 1.0), "the fish stall pays the plain price")
-	var last := 1.0
+	site.seller_count = 1
+	var first := Selling.seller_rate(site)
+	assert_eq(first, DataRegistry.staff_levels[0].capacity / 60.0, "the fish stall")
+	var last := first
 	for level in range(2, DataRegistry.shop_levels.size() + 1):
 		site.shop_level = level
-		assert_gt(Selling.price_bonus(site), last, "shop level %d" % level)
-		last = Selling.price_bonus(site)
-	assert_eq(Selling.sale_price(site, sprat, 1.0), Economy.sale_price(sprat, 1.0) * last)
-	_fill(site.tank, "european_sprat", 1, 1.0)
-	assert_eq(Aquarium.tank_value(site), Economy.sale_price(sprat, 1.0) * last)
-	var state := PlayerState.new_game()
-	state.sites[site.location_id] = site
-	assert_eq(Selling.sell_next(state, site)[1], Economy.sale_price(sprat, 1.0) * last, "sellers get the shop's price")
+		assert_gt(Selling.seller_rate(site), last, "shop level %d" % level)
+		last = Selling.seller_rate(site)
+	var sprat := DataRegistry.species["european_sprat"]
+	assert_eq(Selling.sale_price(site, sprat), Economy.sale_price(sprat), "every shop pays the same")
 
 
 func test_upgrade_prices_run_out_at_the_top_level() -> void:
@@ -185,34 +122,16 @@ func test_later_locations_have_a_floor_for_their_cheapest_prices() -> void:
 		previous_floor = location.price(LocationDef.FLOOR_BASE)
 
 
-func test_sellers_sell_every_grown_fish_first_grown_first() -> void:
+func test_sellers_sell_the_fish_first_in_first_out() -> void:
 	var state := PlayerState.new_game()
 	var site := state.here()
-	_fill(site.tank, "european_sprat", 3, 1.0)
-	_fill(site.tank, "atlantic_herring", 2, 1.0)
-	_fill(site.tank, "lesser_sand_eel", 3, 0.5)
+	_fill(site.tank, "european_sprat", 3)
+	_fill(site.tank, "atlantic_herring", 2)
 	assert_eq(site.tank.fish[Selling.next_to_sell(site)].species_id, "european_sprat", "not the more valuable herring")
 	site.seller_count = 1
 	var earned := Selling.run_sellers(state, 600.0)
 	var sprat := DataRegistry.species["european_sprat"]
 	var herring := DataRegistry.species["atlantic_herring"]
-	assert_eq(earned, 3.0 * Economy.sale_price(sprat, 1.0) + 2.0 * Economy.sale_price(herring, 1.0))
-	assert_eq(site.tank.fish.size(), 3, "only the young eels stay")
+	assert_eq(earned, 3.0 * Economy.sale_price(sprat) + 2.0 * Economy.sale_price(herring))
+	assert_true(site.tank.fish.is_empty())
 	assert_eq(Selling.next_to_sell(site), -1)
-
-
-func test_a_fish_that_grows_up_queues_behind_the_grown_fish() -> void:
-	var state := PlayerState.new_game()
-	var site := state.here()
-	_fill(site.tank, "atlantic_herring", 1, 0.9)
-	_fill(site.tank, "european_sprat", 1, 1.0)
-	_fill(site.tank, "lesser_sand_eel", 1, 0.95)
-	Aquarium.advance(state, 3600.0)
-	var order: Array[String] = []
-	for fish in site.tank.fish:
-		order.append(fish.species_id)
-	# The sprat was grown already; the eel and the herring follow in the order they grew up.
-	assert_eq(order[0], "european_sprat")
-	var eel_first := Aquarium.seconds_to_grow(site.tank, TankFish.new("lesser_sand_eel", 0.95)) 			< Aquarium.seconds_to_grow(site.tank, TankFish.new("atlantic_herring", 0.9))
-	assert_eq(order.slice(1), (["lesser_sand_eel", "atlantic_herring"] if eel_first else ["atlantic_herring", "lesser_sand_eel"]) as Array[String])
-	assert_eq(site.tank.fish[Selling.next_to_sell(site)].species_id, "european_sprat")

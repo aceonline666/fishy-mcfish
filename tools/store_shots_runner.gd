@@ -286,8 +286,7 @@ func _state(locations: Array[String], depth: int) -> PlayerState:
 	return state
 
 
-## Fills up to `share` of the site's tank (about half by default) with known species at mixed
-## growth.
+## Fills up to `share` of the site's tank (about half by default) with known species.
 func _fill_tank(site: Site, species: Array, rng: RandomNumberGenerator, share: float = 0.55) -> void:
 	var capacity := DataRegistry.tank_levels[site.tank.level - 1].capacity
 	var litres := 0.0
@@ -297,7 +296,7 @@ func _fill_tank(site: Site, species: Array, rng: RandomNumberGenerator, share: f
 		var def: SpeciesDef = DataRegistry.species[species[rng.randi() % species.size()]]
 		if def.min_tank_l > capacity or litres + def.space_l > capacity * share:
 			continue
-		site.tank.fish.append(TankFish.new(def.id, 1.0 if rng.randf() < 0.4 else rng.randf_range(0.3, 0.95)))
+		site.tank.fish.append(TankFish.new(def.id))
 		litres += def.space_l
 
 

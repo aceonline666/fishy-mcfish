@@ -12,11 +12,13 @@ var backpack_levels: Array[LevelDef] = []
 var gear_levels: Array[LevelDef] = []
 ## Fishing drones: level n is the n-th drone; capacity = fish it carries per trip.
 var drone_levels: Array[LevelDef] = []
-## Sellers: level n is the n-th seller; capacity = grown fish they sell per minute.
+## Sellers: level n is the n-th seller; capacity = fish they sell per minute at the first shop
+## level. A beach has a booth for one seller per tank level.
 var staff_levels: Array[LevelDef] = []
 ## Hand nets: capacity = how much faster big fish are landed.
 var net_levels: Array[LevelDef] = []
-## Levels of the beach's shop, index 0 = level 1 (free). Level n buys the fish of zones 1 to n.
+## Levels of the beach's shop, index 0 = level 1 (free); capacity = how many times as fast as at
+## the first level the sellers sell.
 var shop_levels: Array[LevelDef] = []
 ## Places to fish, home first.
 var locations: Array[LocationDef] = []

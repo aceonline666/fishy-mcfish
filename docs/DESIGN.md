@@ -252,6 +252,8 @@ Fishy McFish/
 
 > **As built (game menu):** a cog button opens the menu: save, load (back to the last save, without offline progress) and new game with an inline confirmation; sound effects and music (a CC0 tropical loop) on their own audio buses (`Sfx`, `Music`), each with an on/off switch and a volume slider; and the language. Panels rebuild themselves when the language changes.
 
+> **As built (no growth):** fish no longer grow: every fish sells straight from the tank, first in first out, for 1.2 times its base value (about 0.4 of the old grown price, so the pacing stays). Money then comes from selling speed: each tank level adds a booth for one more seller (up to 6, 10 fish a minute each), and each shop level makes the sellers faster (up to 1.4 times) instead of paying more. The tank becomes the buffer between drones and sellers, and its water level tells the player what to buy next. In the balance bot, with the biggest tank and all six drones, the tank stays about 70 % full, never empty or full.
+
 Build M1 before investing in art. If the drag-net does not feel good with grey boxes, iterate there first.
 
 ## Verification

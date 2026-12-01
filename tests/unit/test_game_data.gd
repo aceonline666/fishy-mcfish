@@ -4,7 +4,7 @@ extends GutTest
 const REGISTRY_SCRIPT := preload("res://src/autoload/data_registry.gd")
 const BAD_DIR := "user://test_data"
 
-const HEADER := "id,common_name,scientific_name,rarity,base_value,length_cm,body_aspect,space_l,min_tank_l,bioload,food,env,growth_time_s,placeholder_color,fun_fact"
+const HEADER := "id,common_name,scientific_name,rarity,base_value,length_cm,body_aspect,space_l,min_tank_l,bioload,food,env,group,placeholder_color,fun_fact"
 
 
 func _new_registry() -> Node:
@@ -63,10 +63,11 @@ func test_invalid_rows_are_reported_and_skipped() -> void:
 	var file := FileAccess.open(BAD_DIR.path_join("species.csv"), FileAccess.WRITE)
 	file.store_string("\n".join([
 		HEADER,
-		"good_fish,Good,Bonus bonus,common,5,10,0.2,2,20,1,flakes,temperate,60,#ffffff,Fine.",
-		"good_fish,Dupe,Bonus bonus,common,5,10,0.2,2,20,1,flakes,temperate,60,#ffffff,Duplicate id.",
-		"bad_rarity,Bad,Bonus bonus,mythic,5,10,0.2,2,20,1,flakes,temperate,60,#ffffff,Unknown rarity.",
-		"bad_number,Bad,Bonus bonus,common,lots,10,0.2,2,20,1,flakes,temperate,60,#ffffff,Not a number.",
+		"good_fish,Good,Bonus bonus,common,5,10,0.2,2,20,1,flakes,temperate,1,#ffffff,Fine.",
+		"good_fish,Dupe,Bonus bonus,common,5,10,0.2,2,20,1,flakes,temperate,1,#ffffff,Duplicate id.",
+		"bad_rarity,Bad,Bonus bonus,mythic,5,10,0.2,2,20,1,flakes,temperate,1,#ffffff,Unknown rarity.",
+		"bad_number,Bad,Bonus bonus,common,lots,10,0.2,2,20,1,flakes,temperate,1,#ffffff,Not a number.",
+		"bad_group,Bad,Bonus bonus,common,5,10,0.2,2,20,1,flakes,temperate,5-3,#ffffff,Backwards group.",
 		"too_short,Bad,Bonus bonus",
 	]))
 	file.close()
@@ -77,7 +78,7 @@ func test_invalid_rows_are_reported_and_skipped() -> void:
 	assert_eq(registry.species.keys(), ["good_fish"])
 	# The fixture folder has no level tables; only count the species errors.
 	var species_errors := Array(registry.errors).filter(func(e: String) -> bool: return e.contains("species.csv"))
-	assert_eq(species_errors.size(), 4, "\n".join(species_errors))
+	assert_eq(species_errors.size(), 5, "\n".join(species_errors))
 
 
 ## Night spawns bring species into a zone they don't live in by day, from the same location.

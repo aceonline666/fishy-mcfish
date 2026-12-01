@@ -11,12 +11,12 @@ var backpack_level := 1
 var gear_level := 1
 ## Index + 1 into DataRegistry.net_levels; better nets land big fish faster.
 var net_level := 1
-## Index + 1 into DataRegistry.shop_levels: bigger shops have booths for more sellers.
+## Index + 1 into DataRegistry.shop_levels: bigger shops make the sellers faster.
 var shop_level := 1
 ## The fish in the backpack, oldest first. It stays at this location's beach when the player
 ## travels, and is kept in the save.
 var backpack: Array[String] = []
-## Sellers working in the shop, at most one per shop level.
+## Sellers working in the shop; one more can be hired per tank level (Selling.seller_slots).
 var seller_count := 0
 var drone_count := 0
 ## The beach's one tank; upgrades make it bigger.
@@ -68,7 +68,8 @@ static func from_dict(location: String, data: Dictionary, slot_offset: int = 0, 
 	site.gear_level = maxi(int(data.get("gear_level", 1)), 1)
 	site.net_level = maxi(int(data.get("net_level", 1)), 1)
 	site.shop_level = maxi(int(data.get("shop_level", data.get("shop_count", 1))), 1)
-	site.seller_count = clampi(int(data.get("seller_count", 0)), 0, Selling.seller_slots(site))
+	# Saves from before the booths came with the tank keep the sellers they paid for.
+	site.seller_count = clampi(int(data.get("seller_count", 0)), 0, DataRegistry.staff_levels.size())
 	site.drone_count = maxi(int(data.get("drone_count", 0)), 0)
 	if data.get("tank") is Dictionary:
 		site.tank = TankState.from_dict(data["tank"])
