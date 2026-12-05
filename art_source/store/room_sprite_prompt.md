@@ -93,3 +93,69 @@ on the floor, people, cast shadows outside the room, text, letters, numbers or p
 anywhere, a border or frame around the image. The guide's coloured faces, grid lines and outlines
 must not appear. One room only, nothing cropped.
 ```
+
+---
+
+## Second version: the whole shop in one image (2026-12-05)
+
+The first room was painted empty and the displays were separate sprites, so the shop looked like
+an empty hall once the pads were gone. The second version paints the room **with everything in
+it**: the displays, a crowded lived-in clutter along the walls, and a pile in the middle that the
+wader has to walk around. Only the pads stay in code.
+
+Attach **two images**:
+
+1. `current_shop_reference.png`, the shop as the game shows it now (the first room painting with
+   the display sprites where `UpgradeStore.FIXTURES` puts them, no pads): style, palette, the
+   displays to keep. Rebuild it with
+   `python tools/compose_store_reference.py . art_source/store/current_shop_reference.png`.
+2. `room_layout_guide.png` (`python tools/make_room_guide.py art_source/store`): the same floor and
+   walls as the first guide, with the **pads' cells (green, plain floor)**, the **displays (orange
+   boxes)**, the **pile in the middle (red box)** and the **doormat (brown)**.
+
+The geometry is the table above (7 × 7 cells, 100 px per cell edge, back corner (768, 250)).
+`tools/import_store_art.py` crops it; the floor corners go into `StoreRoom`. What the wader can
+walk behind (the displays on the open east side, the pile) is cut out of the painting as covers,
+like the tank fronts; the pile is solid.
+
+```
+Game sprite for a cozy mobile idle game about catching and selling fish at a beach.
+Redraw the attached fishing gear shop interior (first image) as ONE complete painting, in exactly
+its style: the same bold dark outlines, palette, warm wood, sea-blue plank walls, light direction,
+the same strict 2:1 isometric camera (edges rise 1 px for every 2 px across, verticals vertical,
+no perspective). The same room: a square wooden floor, only the two back walls, the two front
+walls removed, transparent PNG background.
+
+Follow the attached layout guide (second image) for every position. Canvas 1536 x 1024 px.
+Floor diamond corners: back (768, 250), right (1468, 600), front (768, 950), left (68, 600),
+7 x 7 cells. Wall tops: (68, 420), (768, 70), (1468, 420). Floor slab 16 px along the open
+front edges.
+
+Make the shop look CROWDED, CHAOTIC and LIVED-IN, like a cramped old harbour shop that has
+collected stuff for decades, NOT an empty hall:
+- Both back walls covered with things: landing nets and fishing rods hanging on pegs, orange
+  buoys and floats on strings, a life ring, oars, coils of rope, a ship's wheel, a porthole, an
+  old nautical chart, a lantern, small wall shelves crammed with tins, jars, bottles and boxes,
+  a hanging fishing net with shells caught in it, a mounted fish trophy.
+- Along the foot of both back walls, behind the displays: crates, barrels, sacks, a stack of
+  lobster pots, buckets, boxes piled up.
+- The ORANGE boxes in the guide are the shop's displays; keep them as in the first image and
+  where the guide puts them: on the left wall the barrel of landing nets (front) and the rack of
+  yellow diving suits with a brass diving helmet, air tanks and a snorkel mask (middle); in the
+  back corner the stack of glass aquarium tanks; on the right wall the market stall frame with
+  its red-and-white awning; on the open right side the pile of coloured fishing drones on a
+  wooden pallet (front) and the stack of woven baskets (middle). Each a little fuller than in the
+  first image.
+- The RED box in the middle of the floor: a free-standing pile of shop clutter about one cell
+  wide and as tall as a crate: a few wooden crates, a barrel, a coil of rope, a bucket and a
+  folded net lying on top. It stands alone, the floor around it stays open.
+- The GREEN squares are where coloured pads will be drawn later: keep them, and the open floor
+  between them, plain floorboards with nothing on them. The BROWN square: a woven doormat lying
+  flat at the front-left edge, where the door to the beach is.
+- Along the two open front edges nothing tall, so the room can be seen into.
+
+Do not draw: front walls, a ceiling or roof, people, text, letters, numbers or price tags, the
+guide's coloured boxes, grid lines or outlines, a border. One room only, nothing cropped, fully
+transparent background outside the room.
+```
+
