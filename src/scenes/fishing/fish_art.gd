@@ -80,6 +80,23 @@ const PADDLE_SHAPES: Dictionary[String, Array] = {
 	"metriorhynchus": [Vector2(0.6, 0.72), Vector2(0.3, 0.68), 0.45, Vector2(0.15, 0.72), 0.8],
 }
 const PADDLE_DEFAULT_SHAPE: Array = [Vector2(0.62, 0.55), Vector2(0.2, 0.55), 0.38]
+## Turtles: each flipper on its own, as a band from its shoulder (where it joins the body) to its
+## tip, half as wide as given (shares of the sprite's width): front shoulder, front tip, front
+## half width, then the same for the rear flipper (shares of the sprite's size, from its back end
+## and top). Only the band swings, more towards the tip, so the shell and the belly between the
+## flippers keep their shape. The swing, its speed and the bob are PADDLE_SHAPES'.
+const PADDLE_FLIPPERS: Dictionary[String, Array] = {
+	"green_sea_turtle": [Vector2(0.63, 0.63), Vector2(0.5, 0.93), 0.04, Vector2(0.26, 0.55), Vector2(0.09, 0.6), 0.035],
+	"loggerhead_turtle": [Vector2(0.6, 0.6), Vector2(0.47, 0.95), 0.06, Vector2(0.24, 0.53), Vector2(0.1, 0.66), 0.055],
+	"leatherback_turtle": [Vector2(0.6, 0.53), Vector2(0.42, 0.96), 0.085, Vector2(0.25, 0.5), Vector2(0.1, 0.68), 0.06],
+}
+## A flipper's band fades out over this much more than its half width, and its swing grows from
+## nothing at the shoulder to full at this share of the way to the tip.
+const FLIPPER_EDGE := 0.35
+const FLIPPER_ROOT := 0.35
+## The band is this much narrower at the shoulder and wider at the tip than its half width.
+const FLIPPER_ROOT_WIDTH := 0.8
+const FLIPPER_TIP_WIDTH := 1.5
 const PADDLE_FRONT_SWING := 0.38
 const PADDLE_REAR_SWING := 0.25
 const PADDLE_REAR_LAG := 1.2
@@ -412,6 +429,8 @@ func _flap(point: Vector2, rect: Rect2, length: float, phase: float, swim: float
 ## shoulder, the rear flipper a little later, and the body bobs with the strokes. At the line
 ## between the flippers the two swings blend, so the sprite does not tear.
 func _paddle(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vector2:
+	if PADDLE_FLIPPERS.has(species.id):
+		return _paddle_flippers(point, rect, phase, swim)
 	var shape: Array = PADDLE_SHAPES.get(species.id, PADDLE_DEFAULT_SHAPE)
 	var split: float = shape[2]
 	var reach: Vector2 = shape[3] if shape.size() > 3 else Vector2(0.0, 1.0)
@@ -438,6 +457,31 @@ func _paddle(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vector2:
 		angle *= swing
 		var pivot := rect.position + shoulder * rect.size
 		moved += ((point - pivot).rotated(angle * swim) - (point - pivot)) * share * hang
+	moved.y -= sin(phase) * rect.size.y * PADDLE_BOB * swim
+	return moved
+
+
+## A turtle's stroke (PADDLE_FLIPPERS): each flipper's band turns around its shoulder, the rest
+## of the body only bobs.
+func _paddle_flippers(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vector2:
+	var flippers: Array = PADDLE_FLIPPERS[species.id]
+	var swing: float = PADDLE_SHAPES.get(species.id, PADDLE_DEFAULT_SHAPE)[4] if PADDLE_SHAPES.get(species.id, PADDLE_DEFAULT_SHAPE).size() > 4 else 1.0
+	var moved := point
+	for flipper in 2:
+		var shoulder := rect.position + (flippers[flipper * 3] as Vector2) * rect.size
+		var tip := rect.position + (flippers[flipper * 3 + 1] as Vector2) * rect.size
+		var half_width: float = flippers[flipper * 3 + 2] * rect.size.x
+		var axis := tip - shoulder
+		var offset := point - shoulder
+		var along := offset.dot(axis) / axis.length_squared()
+		var across := absf(offset.cross(axis.normalized()))
+		# The paddle is broader than the arm.
+		half_width *= lerpf(FLIPPER_ROOT_WIDTH, FLIPPER_TIP_WIDTH, clampf(along, 0.0, 1.0))
+		var weight := smoothstep(0.0, FLIPPER_ROOT, along) 				* (1.0 - smoothstep(half_width, half_width * (1.0 + FLIPPER_EDGE), across))
+		if weight <= 0.0:
+			continue
+		var angle := PADDLE_FRONT_SWING * sin(phase) if flipper == 0 else PADDLE_REAR_SWING * sin(phase - PADDLE_REAR_LAG)
+		moved += offset.rotated(angle * swing * swim * weight) - offset
 	moved.y -= sin(phase) * rect.size.y * PADDLE_BOB * swim
 	return moved
 

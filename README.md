@@ -318,7 +318,6 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Improve turtle animation: The turtle flippers are not moved correctly and cause a dent into the belly.
 - Pling sound when fish is sold is super annyoing when you have a lot of fish on the belt. It's a constant stream of plings. Adjusting sound isn't enough. We should not play the sound when you are not there.
 - The tank sprite's edge lines seem to be much thicker than the rest of the game's sprites. Maybe we need to regenerate these sprites too with better instructions regarding line thickness. When regenerating the tank sprites consider line thickness in comparison to tank size and the water filling animation and transparency of the tank. You should be able to see the beach behind it. And the water filling should have clear corners where to draw the water lines. Also the poles need to be in front of the fish inside so maybe two sprites are necessary per tank.
 - Regenerate the shop sprite with one image. We can make a screenshot of the current plus a layout plan and a description in the prompt. The store should look more chaotic and filled up. When you bought everything it's basically an empty room. Also in the middle we should maybe have some random stuff lying around that you need to walk around. And what would be nice is also to travel back to the previous location.
