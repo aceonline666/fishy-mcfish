@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<!-- Tank level 2, footprint 2 x 1 cells at 240 px per cell edge; bottom corner (632, 900),
+base 80 px, glass 200 px (tools/make_tank_guides.py). -->
+<rect width="1024" height="1024" fill="#ffffff"/>
+<polygon points="152,660 632,900 872,780 392,540" fill="#d9d9d9" fill-opacity="1.0" stroke="#555" stroke-width="3"/>
+<polyline points="632,660 392,780" fill="none" stroke="#888" stroke-width="2"/>
+<polyline points="392,460 392,260" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="10,8"/>
+<polyline points="152,380 392,260 872,500" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="10,8"/>
+<polyline points="152,580 392,460 872,700" fill="none" stroke="#999" stroke-width="2" stroke-dasharray="10,8"/>
+<polygon points="152,660 632,900 632,820 152,580" fill="#a0522d" fill-opacity="0.35" stroke="#6b3519" stroke-width="4"/>
+<polygon points="632,900 872,780 872,700 632,820" fill="#a0522d" fill-opacity="0.25" stroke="#6b3519" stroke-width="4"/>
+<polygon points="152,580 632,820 632,620 152,380" fill="#3cb371" fill-opacity="0.35" stroke="#1e7a45" stroke-width="4"/>
+<polygon points="632,820 872,700 872,500 632,620" fill="#4a90d9" fill-opacity="0.3" stroke="#1f5fa8" stroke-width="4"/>
+<polyline points="152,580 152,380" fill="none" stroke="#222" stroke-width="5"/>
+<polyline points="632,820 632,620" fill="none" stroke="#222" stroke-width="5"/>
+<polyline points="872,700 872,500" fill="none" stroke="#222" stroke-width="5"/>
+</svg>

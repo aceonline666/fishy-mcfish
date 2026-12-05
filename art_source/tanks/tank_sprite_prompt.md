@@ -85,6 +85,26 @@ When the sprites are in, `tank_node.gd` needs these changes:
   floor and the rim.
 - The front layer is drawn after the fish.
 
+## Second series: thin lines, clear glass
+
+The first series came out with outlines and corner posts far heavier than the rest of the game's
+sprites and with milky glass. The tanks are redrawn one level at a time with these changes
+(level 1 first, 2026-12-05):
+
+- Attach the **sales belt** (`art_source/buildings/sales_belt.png`, shrunk to 768 px) as the style
+  and line-weight reference instead of the booth sheet, and the level's perspective guide.
+- Ask for outlines **as thin as the belt's, about 3 px on a 1024 px canvas** (2 px on the
+  1536 px canvases of the bigger levels, whose cells are drawn smaller), slim corner posts
+  (about 14 px) and a slim rim band (about 10 px).
+- Ask for glass at **about 10 % opacity** so the beach shows through, and for crisp inner corners
+  where the glass walls meet each other and the floor: the engine draws the water box there.
+- Keep the sand bed thin and flat (at most 1/8 of the glass height), decorations in the back corner.
+
+After importing, measure the footprint corners (`BASES`) and the glass box (`GLASS`: the glass
+floor corners at the three front posts, the post length, half a post's width, the underside of
+the top rails as `rim`) on the sprite, and put the same corners into `LEVELS` in
+`tools/cut_tank_fronts.py`; check its cut with `--debug <dir>`.
+
 ---
 
 ## Shared block (paste first)

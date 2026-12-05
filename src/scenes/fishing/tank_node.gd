@@ -23,7 +23,7 @@ const PUDDLE_TEXTURE: Texture2D = preload("res://assets/sprites/props/tank_puddl
 ## The corners of each sprite's own footprint (pixels): west, south and east on screen. The
 ## sprites are painted as they stand, with their long side running north-south from level 4 on.
 const BASES: Array[Array] = [
-	[Vector2(4.0, 460.0), Vector2(232.0, 570.0), Vector2(440.0, 465.0)],
+	[Vector2(2.0, 294.0), Vector2(172.0, 377.0), Vector2(341.0, 294.0)],
 	[Vector2(2.0, 416.0), Vector2(395.0, 612.0), Vector2(540.0, 540.0)],
 	[Vector2(4.0, 503.0), Vector2(232.0, 617.0), Vector2(450.0, 508.0)],
 	[Vector2(3.0, 386.0), Vector2(210.0, 493.0), Vector2(540.0, 326.0)],
@@ -37,8 +37,8 @@ const BASES: Array[Array] = [
 ## sprite), so the water never rises over the frame. tools/cut_tank_fronts.py
 ## cuts the fronts with the same corners: keep the two in step.
 const GLASS: Array[Dictionary] = [
-	{"left": Vector2(30.0, 344.0), "front": Vector2(231.0, 445.0), "right": Vector2(415.0, 353.0),
-			"height": 245.0, "post": 16.0, "rim": 222.0},
+	{"left": Vector2(9.0, 248.0), "front": Vector2(172.0, 322.0), "right": Vector2(332.0, 246.0),
+			"height": 160.0, "post": 5.0, "rim": 150.0},
 	{"left": Vector2(25.0, 252.0), "front": Vector2(400.0, 440.0), "right": Vector2(515.0, 382.0),
 			"height": 205.0, "post": 14.0, "rim": 184.0},
 	{"left": Vector2(30.0, 356.0), "front": Vector2(234.0, 458.0), "right": Vector2(422.0, 364.0),

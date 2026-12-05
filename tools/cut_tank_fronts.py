@@ -41,7 +41,7 @@ DARK_REACH = 10
 # corner to the south one and "E" from the south corner to the east one. A painting that is not
 # quite a box gets its four rails measured instead: (from, to, half thickness) along their middles.
 LEVELS = {
-    1: ((30, 344), (231, 445), (415, 353), 245, 16, 24, 14, (14, 12), []),
+    1: ((9, 248), (172, 322), (332, 246), 160, 5, 4, 6, (5, 5), []),
     2: ((25, 252), (400, 440), (515, 382), 205, 14, 21, 12, (12, 10), []),
     3: ((30, 356), (234, 458), (422, 364), 245, 20, 30, 16, (16, 14), []),
     4: ((20, 313), (201, 415), (522, 253), 148, 12, 14, 12, (10, 10), []),
