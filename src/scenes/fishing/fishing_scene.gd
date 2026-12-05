@@ -182,6 +182,9 @@ const CASHIER_LOOKS := 3
 const CUSTOMER_INTERVAL_S := 2.0
 ## A flying drone is heard within this many screen pixels of the wader, louder the closer.
 const DRONE_HEARING := 900.0
+## A seller's sale chimes only within this many screen pixels of the wader, softer further off:
+## with many sellers, out at sea or in the gear shop the player hears none of it.
+const SALE_HEARING := 700.0
 ## The sea's ambience (Sfx loops): the waves on the shore, loudest at the waterline and softer up
 ## the beach and out at sea, and the open sea's wind and swell, which takes over between these two
 ## depths (ground units from the waterline). Levels in dB.
@@ -1772,10 +1775,18 @@ func _on_fish_sold_by_seller(_species_id: String, price: float) -> void:
 	var at := _world_to_scene(_booth_nodes[mini(at_booth, _booth_nodes.size() - 1)].position + Vector2(0.0, -60.0))
 	Juice.popup_text(_popups, at + Vector2(0.0, -40.0), "+" + NumberFormat.compact(price), 36, COIN_COLOR, 0.2)
 	Juice.fly_coin(_popups, at, _wallet_position(), 9.0 * zoom)
-	Sfx.play(&"coin", 1.3, -10.0)
+	var heard := sale_loudness(_booth_nodes[mini(at_booth, _booth_nodes.size() - 1)].position)
+	if heard > 0.0 and is_visible_in_tree():
+		Sfx.play(&"coin", 1.3, -10.0 + linear_to_db(heard))
 	if at_booth < _booths.size() and _booths[at_booth] != null and _booths[at_booth].is_waiting():
 		_serve_at(at_booth)
 	_update_hud()
+
+
+## How loud (0 to 1) a sale at a booth drawn at `booth_position` (world screen units) is heard
+## where the wader is.
+func sale_loudness(booth_position: Vector2) -> float:
+	return clampf(1.0 - booth_position.distance_to(wader.position) / SALE_HEARING, 0.0, 1.0)
 
 
 ## The buyer at `booth` takes the fish just sold and walks off east; the booth is free

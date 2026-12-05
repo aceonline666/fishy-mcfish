@@ -751,3 +751,13 @@ func test_the_locked_zones_glow_red_with_a_lock_only_when_the_wader_walks_into_t
 	assert_eq(mark.area.end.y, _scene._spot_rect.end.y, "to the end of the sea")
 	assert_gt(mark.lock_at.y, edge, "the lock lies in the locked water")
 	assert_almost_eq(_wader.ground_position.y, edge - Wader.WALK_MARGIN, 1.0)
+
+
+func test_sales_are_heard_only_near_the_booths() -> void:
+	var booth: Vector2 = Iso.to_screen(Grid.center(Scene.PLAYER_BOOTH_CELL))
+	_wader.position = booth
+	assert_almost_eq(_scene.sale_loudness(booth), 1.0, 0.01, "at the booth")
+	_wader.position = booth + Vector2(Scene.SALE_HEARING * 0.5, 0.0)
+	assert_almost_eq(_scene.sale_loudness(booth), 0.5, 0.01, "softer further off")
+	_wader.position = booth + Vector2(0.0, Scene.SALE_HEARING + 10.0)
+	assert_eq(_scene.sale_loudness(booth), 0.0, "out of hearing")
