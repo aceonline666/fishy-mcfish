@@ -19,7 +19,7 @@ Needs Pillow and NumPy. Usage:
   python tools/import_tank_art.py art_source/tanks/tank_4.png assets/sprites/props/tank_4.png 0.44 -0.455
   python tools/import_tank_art.py art_source/tanks/tank_5.png assets/sprites/props/tank_5.png 0.439 -0.435
   python tools/import_tank_art.py art_source/tanks/tank_6.png assets/sprites/props/tank_6.png 0.455 -0.415
-  python tools/import_tank_art.py art_source/tanks/tank_7.png assets/sprites/props/tank_7.png 0.47 -0.37
+  python tools/import_tank_art.py art_source/tanks/tank_7.png assets/sprites/props/tank_7.png 0.506 -0.376
 """
 import sys
 

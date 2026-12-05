@@ -27,7 +27,7 @@ REACH = 8
 # Darker than this (luminance) is an outline; levels with a light frame, whose outlines are drawn
 # lighter, get their own.
 OUTLINE = 75
-OUTLINES = {6: 140}
+OUTLINES = {6: 140, 7: 115}
 # A region counts as frame when this share of it lies near the frame and it is at least
 # LONGEST pixels long; holes in the frame smaller than HOLE pixels are filled.
 INSIDE = 0.9
@@ -49,12 +49,9 @@ LEVELS = {
     4: ((11, 275), (186, 363), (493, 211), 121, 6, 10, 6, (5, 5), []),
     5: ((20, 324), (292, 466), (562, 326), 178, 7, 8, 6, (6, 6), []),
     6: ((8, 294), (260, 418), (608, 252), 140, 6, 8, 6, (6, 6), [("W", 0.59, 5), ("E", 0.62, 5)]),
-    7: ((22, 402), (200, 495), (662, 263), 124, 16, 30, 12, (14, 3), [("E", 0.33, 7), ("E", 0.69, 7)]),
+    7: ((12, 376), (202, 470), (641, 258), 142, 6, 14, 6, (6, 6), [("E", 0.374, 5), ("E", 0.725, 5)]),
 }
-RAILS = {
-    7: [((22, 282), (200, 371), 6), ((200, 369), (662, 125), 6),
-        ((22, 402), (200, 491), 7), ((200, 500), (662, 263), 7)],
-}
+RAILS: dict = {}
 
 
 def main() -> None:
