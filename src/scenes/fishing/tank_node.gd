@@ -28,7 +28,7 @@ const BASES: Array[Array] = [
 	[Vector2(1.0, 318.0), Vector2(198.0, 417.0), Vector2(393.0, 319.0)],
 	[Vector2(2.0, 325.0), Vector2(186.0, 418.0), Vector2(502.0, 262.0)],
 	[Vector2(2.0, 380.0), Vector2(291.0, 524.0), Vector2(583.0, 379.0)],
-	[Vector2(4.0, 370.0), Vector2(259.0, 506.0), Vector2(606.0, 333.0)],
+	[Vector2(2.0, 319.0), Vector2(265.0, 449.0), Vector2(617.0, 272.0)],
 	[Vector2(4.0, 458.0), Vector2(197.0, 551.0), Vector2(684.0, 314.0)],
 ]
 ## The glass of each sprite, in sprite pixels: the west, south and east corners of the glass floor
@@ -47,8 +47,8 @@ const GLASS: Array[Dictionary] = [
 			"height": 121.0, "post": 6.0, "rim": 116.0},
 	{"left": Vector2(20.0, 324.0), "front": Vector2(292.0, 466.0), "right": Vector2(562.0, 326.0),
 			"height": 178.0, "post": 7.0, "rim": 168.0},
-	{"left": Vector2(14.0, 321.0), "front": Vector2(245.0, 437.0), "right": Vector2(594.0, 262.0),
-			"height": 143.0, "post": 10.0, "rim": 131.0},
+	{"left": Vector2(8.0, 294.0), "front": Vector2(260.0, 418.0), "right": Vector2(608.0, 252.0),
+			"height": 140.0, "post": 6.0, "rim": 130.0},
 	{"left": Vector2(22.0, 402.0), "front": Vector2(200.0, 495.0), "right": Vector2(662.0, 263.0),
 			"height": 124.0, "post": 16.0, "rim": 122.0},
 ]

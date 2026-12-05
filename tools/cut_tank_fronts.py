@@ -24,8 +24,10 @@ from scipy import ndimage
 
 # How far the outlines may lie from where the geometry puts the frame (sprite pixels).
 REACH = 8
-# Darker than this (luminance) is an outline.
+# Darker than this (luminance) is an outline; levels with a light frame, whose outlines are drawn
+# lighter, get their own.
 OUTLINE = 75
+OUTLINES = {6: 140}
 # A region counts as frame when this share of it lies near the frame and it is at least
 # LONGEST pixels long; holes in the frame smaller than HOLE pixels are filled.
 INSIDE = 0.9
@@ -46,7 +48,7 @@ LEVELS = {
     3: ((11, 262), (197, 351), (382, 264), 168, 5, 6, 8, (5, 5), []),
     4: ((11, 275), (186, 363), (493, 211), 121, 6, 10, 6, (5, 5), []),
     5: ((20, 324), (292, 466), (562, 326), 178, 7, 8, 6, (6, 6), []),
-    6: ((14, 321), (245, 437), (594, 262), 143, 10, 6, 12, (10, 10), []),
+    6: ((8, 294), (260, 418), (608, 252), 140, 6, 8, 6, (6, 6), [("W", 0.59, 5), ("E", 0.62, 5)]),
     7: ((22, 402), (200, 495), (662, 263), 124, 16, 30, 12, (14, 3), [("E", 0.33, 7), ("E", 0.69, 7)]),
 }
 RAILS = {
@@ -60,7 +62,7 @@ def main() -> None:
     debug = Path(sys.argv[sys.argv.index("--debug") + 1]) if "--debug" in sys.argv else None
     for level, spec in LEVELS.items():
         sprite = Image.open(folder / f"tank_{level}.png").convert("RGBA")
-        mask = _cut(np.array(sprite), *_near_frame(sprite.size, *spec, RAILS.get(level)))
+        mask = _cut(np.array(sprite), *_near_frame(sprite.size, *spec, RAILS.get(level)), OUTLINES.get(level, OUTLINE))
         if debug is None:
             front = np.array(sprite)
             front[..., 3] = (front[..., 3].astype(float) * mask).astype(np.uint8)
@@ -72,11 +74,12 @@ def main() -> None:
             Image.fromarray(shown.astype(np.uint8), "RGBA").save(debug / f"front_{level}.png")
 
 
-def _cut(rgba: np.ndarray, near: np.ndarray, posts: list) -> np.ndarray:
+def _cut(rgba: np.ndarray, near: np.ndarray, posts: list, threshold: float) -> np.ndarray:
     """1 where the sprite is front frame, 0 elsewhere, soft at the edges. `posts` are the posts'
-    middles (x, top, bottom) and how far their zones reach to either side."""
+    middles (x, top, bottom) and how far their zones reach to either side; darker than `threshold`
+    is an outline."""
     luminance = rgba[..., :3].astype(float) @ np.array([0.3, 0.59, 0.11])
-    outline = (luminance < OUTLINE) | (rgba[..., 3] < 128)
+    outline = (luminance < threshold) | (rgba[..., 3] < 128)
     regions, count = ndimage.label(~outline)
     frame = np.zeros(near.shape, bool)
     for index, box in enumerate(ndimage.find_objects(regions), 1):
