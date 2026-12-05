@@ -247,9 +247,9 @@ behind the image must show.
 Base: 40 px tall, a white marble plinth with a brass band.
 Glass: 215 px tall above the base, ornate white-and-brass corner posts and rim, with slim brass
 intermediate posts dividing each front side into equal panes.
-Crown: on the BACK edges only (behind the open top, never above the front rim), a low arched
-brass-ribbed glass canopy rising at most 40 px above the rim, which gives the tank its dome look.
-The water area stays a straight-walled box below the rim.
+No roof: the top is open like on all the other tanks (a canopy was tried on 2026-12-05 and came
+out as a strange, unreadable vault). Every corner post stands exactly on its floor corner, all
+the same height, rim edges parallel to the floor edges.
 Inside: a colourful low coral reef along the back walls, sand in front.
 Mood: the crown jewel, grand and festive.
 ```

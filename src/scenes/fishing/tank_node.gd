@@ -29,7 +29,7 @@ const BASES: Array[Array] = [
 	[Vector2(2.0, 325.0), Vector2(186.0, 418.0), Vector2(502.0, 262.0)],
 	[Vector2(2.0, 380.0), Vector2(291.0, 524.0), Vector2(583.0, 379.0)],
 	[Vector2(2.0, 319.0), Vector2(265.0, 449.0), Vector2(617.0, 272.0)],
-	[Vector2(2.0, 404.0), Vector2(208.0, 506.0), Vector2(652.0, 285.0)],
+	[Vector2(2.0, 371.0), Vector2(194.0, 465.0), Vector2(629.0, 245.0)],
 ]
 ## The glass of each sprite, in sprite pixels: the west, south and east corners of the glass floor
 ## (at the corner posts), the glass height, half the width of a corner post, and the rim: how high
@@ -49,8 +49,8 @@ const GLASS: Array[Dictionary] = [
 			"height": 178.0, "post": 7.0, "rim": 168.0},
 	{"left": Vector2(8.0, 294.0), "front": Vector2(260.0, 418.0), "right": Vector2(608.0, 252.0),
 			"height": 140.0, "post": 6.0, "rim": 130.0},
-	{"left": Vector2(12.0, 376.0), "front": Vector2(202.0, 470.0), "right": Vector2(641.0, 258.0),
-			"height": 142.0, "post": 6.0, "rim": 134.0},
+	{"left": Vector2(8.0, 336.0), "front": Vector2(194.0, 424.0), "right": Vector2(622.0, 212.0),
+			"height": 130.0, "post": 5.0, "rim": 118.0},
 ]
 ## The water drawn in the glass: its sides and its surface.
 const WATER_SIDE_COLOR := Color(0.25, 0.62, 0.92, 0.42)
