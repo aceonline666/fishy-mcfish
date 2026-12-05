@@ -201,6 +201,22 @@ const INDOORS_DB := -12.0
 const DECOR: Array[Array] = [
 	["seagull", Vector2i(7, -2), 55.0, "temperate"],
 ]
+## Dad's camp (Finale, DadCamp) lies west of the spot, past the tank: cells -4..-1 of the three
+## rows along the water. While it is there, the invisible wall at the spot's west end is gone on
+## those rows; north of them and in the water west of the spot stay closed. Dad sits on his log
+## west of the fire, facing it and the beach. The fire and Dad cannot be walked through.
+const CAMP_CELL := Vector2i(-4, -3)
+const CAMP_SIZE := Vector2i(4, 3)
+const CAMP_FIRE := Vector2(-480.0, -330.0)
+const CAMP_DAD := Vector2(-770.0, -330.0)
+const CAMP_FIRE_SOLID := Rect2(CAMP_FIRE - Vector2(150.0, 150.0), Vector2(300.0, 300.0))
+const CAMP_DAD_SOLID := Rect2(CAMP_DAD - Vector2(130.0, 90.0), Vector2(260.0, 180.0))
+## Walking this close to Dad or his fire starts the talk; it can start again once the wader has
+## been further away than TALK_LEAVE.
+const TALK_RADIUS := 330.0
+const TALK_LEAVE := 520.0
+## Seconds after the reunion's goal before the credits roll (and the goal's card is gone).
+const CREDITS_DELAY := 1.0
 #endregion
 
 const SPAWN_INTERVAL_S := 0.8
@@ -349,6 +365,11 @@ var _chest_timer := 0.0
 var _find: CurioFind
 ## Seconds the wader has kept still in the location's deepest zone.
 var _still_time := 0.0
+## Dad's camp here (Finale), or null; whether walking up to it starts a talk; and the seconds
+## until the credits roll after the reunion (negative: no credits waiting).
+var _camp: DadCamp
+var _talk_ready := true
+var _credits_in := -1.0
 
 ## The open sea's swell on the water's surface, over the fish and the wader (swell.gdshader).
 ## Covers only the part of the screen the swell reaches, and hides while it is out of view.
@@ -403,6 +424,8 @@ var world_map := WorldMap.new()
 var game_menu := GameMenu.new()
 var goal_banner := GoalBanner.new()
 var tutorial := TutorialGuide.new()
+var dad_dialog := DadDialog.new()
+var credits := CreditsPanel.new()
 
 
 func _ready() -> void:
@@ -438,6 +461,9 @@ func _ready() -> void:
 	# Above the HUD, below the full-screen panels; the tutorial below the goal banner.
 	_popups.add_sibling(goal_banner)
 	_popups.add_sibling(tutorial)
+	_popups.add_sibling(dad_dialog)
+	dad_dialog.line_shown.connect(_on_dad_line)
+	dad_dialog.finished.connect(_on_dad_talk_finished)
 	_build_chart_label()
 	_apply_layout()
 	add_child(fishpedia)
@@ -448,6 +474,8 @@ func _ready() -> void:
 	world_map.travel_chosen.connect(_on_travel_chosen)
 	_map_button.pressed.connect(world_map.open)
 	add_child(game_menu)
+	add_child(credits)
+	credits.closed.connect(_go_home_with_dad)
 	game_menu.game_replaced.connect(rebuild_requested.emit)
 	_menu_button.pressed.connect(game_menu.open)
 	EventBus.achievement_reached.connect(_on_achievement_reached)
@@ -521,6 +549,8 @@ func _process(delta: float) -> void:
 	_push_out(Grid.rect(BOOTH_LINE_CELL, BOOTH_LINE_SIZE).grow(BOOTH_MARGIN))
 	_push_out(Grid.rect(BACK_BEACH_CELL, BACK_BEACH_SIZE).grow(BOOTH_MARGIN))
 	_push_out(PIER_WALL.grow(BOOTH_MARGIN))
+	if _camp != null:
+		_push_out_of_camp_bounds()
 	wader.in_water = wader.ground_position.y > SHORE_Y
 	wader.speed_multiplier = DataRegistry.gear_levels[GameState.here().gear_level - 1].capacity if wader.in_water else BEACH_SPEED
 	_update_zone()
@@ -541,6 +571,7 @@ func _process(delta: float) -> void:
 	_check_catches(delta)
 	_update_chest(delta)
 	_update_find()
+	_update_camp(delta)
 	_update_stillness(delta)
 	_combo_timer = maxf(_combo_timer - delta, 0.0)
 	_update_drones(delta)
@@ -718,6 +749,7 @@ func _rebuild_from_state() -> void:
 	wader.scoop_radius = Wader.SCOOP_RADIUS * (1.0 + NET_RADIUS_STEP * (site.net_level - 1))
 	wader.net_level = site.net_level
 	_sync_shops()
+	_sync_camp()
 	_apply_gear()
 	_sync_chest()
 	_sync_drones()
@@ -731,6 +763,8 @@ func _update_covers() -> void:
 	wader.covers = _decor_covers.duplicate()
 	for booth in _booth_nodes:
 		wader.covers.append(Layers.cover(booth, booth.sprite_bounds()))
+	if _camp != null:
+		wader.covers.append_array(_camp.covers())
 
 
 ## Ground y of the walkable beach's north edge: the row of the next "Hire seller" pad, or of the
@@ -764,7 +798,8 @@ func _tank_area() -> Rect2:
 func _apply_gear() -> void:
 	var gear := GameState.here().gear_level
 	var deepest := Charting.deepest_open_zone(location.id, gear)
-	walk_area = PlayArea.new(Rect2(_spot_rect.position.x, _walk_top(), _spot_rect.size.x, deepest.depth_end - _walk_top()))
+	var west := Grid.rect(CAMP_CELL).position.x if _camp != null else _spot_rect.position.x
+	walk_area = PlayArea.new(Rect2(west, _walk_top(), _spot_rect.end.x - west, deepest.depth_end - _walk_top()))
 	wader.gear_level = gear
 	var lines: Array[Vector2] = []
 	for i in range(1, _zones.size()):
@@ -841,12 +876,19 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 	if size.x <= 0.0:
 		return
 	var focus := Iso.to_screen(wader.ground_position) + Vector2(0.0, -60.0)
+	# Talking with Dad, both are in the picture.
+	if _camp != null and (dad_dialog.is_playing() or _credits_in >= 0.0):
+		focus = Iso.to_screen((wader.ground_position + CAMP_DAD) * 0.5) + Vector2(0.0, -60.0)
 	var view_center := Vector2(size.x * 0.5, (_margin_top + size.y - _margin_bottom) * 0.5)
 	var target := view_center - focus * zoom
 
 	var bounds := Rect2(Iso.to_screen(_spot_rect.position), Vector2.ZERO)
 	for corner: Vector2 in [Vector2(_spot_rect.end.x, _spot_rect.position.y), _spot_rect.end, Vector2(_spot_rect.position.x, _spot_rect.end.y)]:
 		bounds = bounds.expand(Iso.to_screen(corner))
+	if _camp != null:
+		var camp := Grid.rect(CAMP_CELL, CAMP_SIZE)
+		for corner: Vector2 in [camp.position, Vector2(camp.end.x, camp.position.y), camp.end, Vector2(camp.position.x, camp.end.y)]:
+			bounds = bounds.expand(Iso.to_screen(corner))
 	bounds = bounds.grow(CAMERA_OVERSCROLL)
 	target.x = _clamp_axis(target.x, size.x - bounds.end.x * zoom, -bounds.position.x * zoom)
 	target.y = _clamp_axis(target.y, size.y - _margin_bottom - bounds.end.y * zoom, _margin_top - bounds.position.y * zoom)
@@ -934,6 +976,8 @@ func _update_night() -> void:
 		lamps.append(Night.Lamp.new(Iso.to_ground(_gear_shop.painted(GearShopNode.LANTERN_FOOT)), NIGHT_LAMP_RADIUS * 1.2, 0.9, Night.LAMP_COLOR, _gear_shop.painted(GearShopNode.LANTERN), NIGHT_GLOW_RADIUS))
 		for window in GearShopNode.WINDOWS:
 			lamps.append(Night.Lamp.new(Vector2.ZERO, 0.0, 0.0, Night.LAMP_COLOR, _gear_shop.painted(window), NIGHT_WINDOW_GLOW))
+		if _camp != null:
+			lamps.append(Night.Lamp.new(CAMP_FIRE, NIGHT_LAMP_RADIUS * 1.4, 1.0, Night.LAMP_COLOR, _camp.glow_point(), NIGHT_GLOW_RADIUS * 1.6))
 	var figure := Rect2(wader.position + Vector2(-Wader.FIGURE_HALF_WIDTH, -Wader.FIGURE_HEIGHT), Vector2(Wader.FIGURE_HALF_WIDTH * 2.0, Wader.FIGURE_HEIGHT))
 	_glowing_shore.show_night(dark if GlowingShore.LOCATIONS.has(location.id) else 0.0, Rect2(-_world.position / zoom, size / zoom), SHORE_Y, _pier_area(), figure)
 	var weather := WeatherCycle.state
@@ -1261,6 +1305,10 @@ func _update_find() -> void:
 	_bump(_fishpedia_button)
 	_find.pick_up()
 	_find = null
+	# The last letter: Dad's fire is burning past the tank.
+	if find_id == Finale.LAST_BOTTLE:
+		_sync_camp()
+		_apply_gear()
 	get_tree().create_timer(1.2).timeout.connect(fishpedia.open_curiosity.bind(find_id))
 
 
@@ -1282,6 +1330,95 @@ func _update_stillness(delta: float) -> void:
 		GameState.state.record_best("still_in_deepest_s", int(_still_time))
 	else:
 		_still_time = 0.0
+
+#endregion
+
+
+#region Dad's camp
+
+## Puts Dad's camp up here, or takes it away (Finale.has_camp).
+func _sync_camp() -> void:
+	var wanted := Finale.has_camp(GameState.state, location.id)
+	if wanted == (_camp != null):
+		return
+	if _camp != null:
+		_camp.queue_free()
+		_camp = null
+		return
+	_camp = DadCamp.new()
+	_camp.setup(CAMP_DAD, CAMP_FIRE)
+	_entities.add_child(_camp)
+
+
+## West of the spot only the camp is open: not further up the beach, not the water. Dad and his
+## fire are solid.
+func _push_out_of_camp_bounds() -> void:
+	var camp := Grid.rect(CAMP_CELL, CAMP_SIZE)
+	var far := 100000.0
+	_push_out(Rect2(camp.position.x - far, camp.position.y - far, camp.size.x + far, far))
+	_push_out(Rect2(camp.position.x - far, SHORE_Y, camp.size.x + far, far))
+	_push_out(CAMP_FIRE_SOLID)
+	_push_out(CAMP_DAD_SOLID)
+
+
+## Walking up to Dad starts a talk; after the reunion the credits wait for the goal's card.
+func _update_camp(delta: float) -> void:
+	if _credits_in >= 0.0:
+		_credits_in -= delta
+		if _credits_in < 0.0:
+			if goal_banner.is_showing():
+				_credits_in = 0.2
+			else:
+				credits.open()
+		return
+	if _camp == null or dad_dialog.is_playing() or credits.visible:
+		return
+	var near := minf(wader.ground_position.distance_to(CAMP_FIRE), wader.ground_position.distance_to(CAMP_DAD))
+	if near > TALK_LEAVE:
+		_talk_ready = true
+	elif _talk_ready and near < TALK_RADIUS:
+		_talk_ready = false
+		_talk_to_dad()
+
+
+func _talk_to_dad() -> void:
+	_holding = false
+	wader.stop()
+	wader.facing = (CAMP_DAD - wader.ground_position).normalized()
+	var lines: Array[Array] = []
+	var state := GameState.state
+	if Finale.is_reunited(state):
+		lines.append([Finale.Speaker.DAD, Finale.home_line(state.stats.get(Finale.VISITS_STAT, 0))])
+		state.increment_stat(Finale.VISITS_STAT)
+	else:
+		for line: Array in Finale.REUNION:
+			lines.append([line[0], line[2]])
+	dad_dialog.play(lines)
+
+
+func _on_dad_line(index: int) -> void:
+	if _camp != null and not Finale.is_reunited(GameState.state):
+		_camp.set_pose(Finale.REUNION[index][1])
+
+
+## The reunion is done: its goal is celebrated, then the credits roll.
+func _on_dad_talk_finished() -> void:
+	var state := GameState.state
+	if Finale.is_reunited(state):
+		return
+	Finale.reunite(state)
+	GameState.check_achievements()
+	SaveSystem.save_game()
+	_credits_in = CREDITS_DELAY
+
+
+## After the credits Dad and the player go home, where Dad's camp is from now on.
+func _go_home_with_dad() -> void:
+	if not Finale.is_reunited(GameState.state) or location.id == Finale.HOME_LOCATION:
+		return
+	GameState.travel_to(DataRegistry.location(Finale.HOME_LOCATION))
+	SaveSystem.save_game()
+	rebuild_requested.emit()
 
 #endregion
 
@@ -1979,7 +2116,7 @@ func _update_tutorial() -> void:
 	var state := GameState.state
 	if state.tutorial_step == Tutorial.Step.CATCH and live_well.is_full():
 		Tutorial.complete(state, Tutorial.Step.CATCH)
-	tutorial.allow_card(not goal_banner.is_showing())
+	tutorial.allow_card(not goal_banner.is_showing() and not dad_dialog.is_playing())
 	_chart_label.visible = _chart_wanted and tutorial.message_title().is_empty()
 	tutorial.view_rect = Rect2(0.0, _margin_top, size.x, size.y - _margin_top - _margin_bottom)
 	match state.tutorial_step:
@@ -2011,9 +2148,17 @@ func _update_tutorial() -> void:
 			else:
 				tutorial.clear_tips()
 		_:
-			tutorial.hide_message()
-			tutorial.clear_arrow()
 			tutorial.clear_tips()
+			if Finale.is_searching(state, location.id):
+				tutorial.show_message(tr("Smoke on the beach!"),
+						tr("A campfire is burning past the tank. Walk along the water to it."))
+				if wader.ground_position.distance_to(CAMP_FIRE) > TALK_LEAVE:
+					_point_tutorial_at(CAMP_FIRE)
+				else:
+					tutorial.clear_arrow()
+			else:
+				tutorial.hide_message()
+				tutorial.clear_arrow()
 
 
 func _any_zone_charted() -> bool:

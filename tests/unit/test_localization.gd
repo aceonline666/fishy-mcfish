@@ -112,6 +112,10 @@ func _shown_texts() -> Dictionary[String, bool]:
 	for find_id in Curiosities.all_ids():
 		texts[Curiosities.find_name(find_id)] = true
 		texts[Curiosities.text(find_id)] = true
+	for line in Finale.all_texts():
+		texts[line] = true
+	for section: Array in CreditsPanel.CREDITS:
+		texts[section[0]] = true
 	for levels: Array[LevelDef] in [DataRegistry.tank_levels, DataRegistry.backpack_levels,
 			DataRegistry.gear_levels, DataRegistry.net_levels, DataRegistry.drone_levels, DataRegistry.staff_levels,
 			DataRegistry.shop_levels]:

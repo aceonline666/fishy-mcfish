@@ -81,7 +81,17 @@ a minute in a location's deepest zone, and seeing the things in the dark
 (`src/scenes/world/dark_things.gd`): glowing eyes in the last zones, and the deep sea horror that
 about every five minutes swims along the far (south) edge of the last zone, outside the water you
 can swim in, whether the wader is there or not. A
-sighting counts five seconds later, so the goal banner does not spoil the moment. The **Map** travels between five locations: North Sea,
+sighting counts five seconds later, so the goal banner does not spoil the moment.
+
+**The story's end** (`src/sim/finale.gd`): seven messages in bottles, one per location, tell
+what became of the wader's father, lost at sea. The last one, in the Jurassic Sea, says he keeps a
+fire burning. Once it is read, the invisible wall at the west end of that beach opens on the rows
+along the water: past the tank lies Dad's camp (`DadCamp`), with Dad on a driftwood log by his
+campfire (three painted flame frames, smoke puffs), and a card with an arrow shows the way.
+Walking up to him plays the reunion dialog (`DadDialog`, Dad stands up to hug), reaches the secret
+goal "Is that you, Dad?" (1B coins), rolls the credits (`CreditsPanel`) and takes both home to the
+North Sea, where Dad's camp stays and he has a kind word whenever the player comes by. The sprites
+come from `art_source/characters/dad_campfire_sheet.png` (prompt next to it). The **Map** travels between five locations: North Sea,
 Coral Reef, Australia, Japan and South Africa. Each opens with a goal on the location before it
 (charting its third zone, or the Sandbanks for the Reef) and a one-time fee. Every location has its own beach
 business that starts from scratch (smallest net, first zone only, a small tank and a fish stall). Building
@@ -175,7 +185,8 @@ drawing projects to the screen, see `src/scenes/world/iso.gd`.
 
 **Screenshots:** `tools/screenshot.gd` runs the game in a window, optionally performs a scripted
 net drag through the real input path, and saves PNGs (`--hour=23`, `--weather=storm` and
-`--location=antarctica` set the time, the weather and the location):
+`--location=antarctica` set the time, the weather and the location; `--finds=bottle_jurassic_sea`
+records rare finds first, e.g. to show Dad's camp):
 
 ```powershell
 & "C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . -s res://tools/screenshot.gd -- --out=C:/temp/shots --drag
@@ -308,7 +319,7 @@ Rules of thumb:
 
 ## TODOs
 - Improve turtle animation: The turtle flippers are not moved correctly and cause a dent into the belly.
-- Pick up the story of the bottles and continue / finish the story. The last message says you'll find me by a fire - so the last level could contain a fire and a dad? Or a skeleton? Maybe with achievement "Is that you Dad?" And in the last level we could lift some "invisible walls" for example you could walk past the tank and there is a fireplace where dad is sitting. When you find him, you get a short dialog. And maybe credits? This will require a new sprite and fire and smoke animation.
+- Pling sound when fish is sold is super annyoing when you have a lot of fish on the belt. It's a constant stream of plings. Adjusting sound isn't enough. We should not play the sound when you are not there.
 - The tank sprite's edge lines seem to be much thicker than the rest of the game's sprites. Maybe we need to regenerate these sprites too with better instructions regarding line thickness. When regenerating the tank sprites consider line thickness in comparison to tank size and the water filling animation and transparency of the tank. You should be able to see the beach behind it. And the water filling should have clear corners where to draw the water lines. Also the poles need to be in front of the fish inside so maybe two sprites are necessary per tank.
 - Regenerate the shop sprite with one image. We can make a screenshot of the current plus a layout plan and a description in the prompt. The store should look more chaotic and filled up. When you bought everything it's basically an empty room. Also in the middle we should maybe have some random stuff lying around that you need to walk around. And what would be nice is also to travel back to the previous location.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):

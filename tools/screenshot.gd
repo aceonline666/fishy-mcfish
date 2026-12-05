@@ -8,7 +8,9 @@ extends SceneTree
 ## --tap taps once at the given fraction of the window after the drag and captures twice while
 ## the game reacts (e.g. walking onto the store square). --hour holds the time of day (DayCycle)
 ## at that clock hour; --weather holds the weather (WeatherCycle: sunny, rain or storm); --location opens
-## that location and starts there; --at puts the wader on that ground point before the first capture.
+## that location and starts there; --at puts the wader on that ground point before the first capture;
+## --finds=bottle_jurassic_sea,... records those rare finds (Curiosities) first, e.g. to show Dad's
+## camp (Finale).
 
 const SETTLE_SECONDS := 1.5
 const DRAG_FRAMES := 150
@@ -20,6 +22,7 @@ var _hour := -1.0
 var _weather := -1
 var _location := ""
 var _at := Vector2.INF
+var _finds: PackedStringArray = []
 
 
 func _initialize() -> void:
@@ -37,6 +40,8 @@ func _initialize() -> void:
 			_weather = ["sunny", "rain", "storm"].find(arg.trim_prefix("--weather="))
 		elif arg.begins_with("--location="):
 			_location = arg.trim_prefix("--location=")
+		elif arg.begins_with("--finds="):
+			_finds = arg.trim_prefix("--finds=").split(",")
 		elif arg.begins_with("--at="):
 			var at := arg.trim_prefix("--at=").split(",")
 			_at = Vector2(at[0].to_float(), at[1].to_float())
@@ -54,6 +59,8 @@ func _run() -> void:
 		var def: LocationDef = root.get_node("DataRegistry").location(_location)
 		game_state.open_location(def)
 		game_state.travel_to(def)
+	for find_id in _finds:
+		root.get_node("GameState").state.curiosities.append(find_id)
 	var weather := root.get_node("WeatherCycle")
 	weather.override_kind = _weather
 	weather.snap()

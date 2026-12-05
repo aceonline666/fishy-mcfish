@@ -1737,3 +1737,99 @@ msgstr "Australische Sardine"
 
 msgid "Pilchards are Australia's biggest catch by weight; most of them feed farmed tuna."
 msgstr "Sardinen sind Australiens größter Fang nach Gewicht; die meisten werden an Zuchtthunfische verfüttert."
+
+msgid "Is that you, Dad?"
+msgstr "Papa, bist du das?"
+
+msgid "Find Dad by his campfire"
+msgstr "Finde Papa an seinem Lagerfeuer"
+
+msgid "Dad"
+msgstr "Papa"
+
+msgid "You"
+msgstr "Du"
+
+msgid "Tap to continue"
+msgstr "Tippen zum Weiterlesen"
+
+msgid "Smoke on the beach!"
+msgstr "Rauch am Strand!"
+
+msgid "A campfire is burning past the tank. Walk along the water to it."
+msgstr "Hinter dem Becken brennt ein Lagerfeuer. Geh am Wasser entlang dorthin."
+
+msgid "Dad? Is that you, Dad?"
+msgstr "Papa? Bist du das, Papa?"
+
+msgid "Hm? Who's there, coming out of the fog?"
+msgstr "Hm? Wer kommt denn da aus dem Nebel?"
+
+msgid "My kid! You found me! You really found me!"
+msgstr "Mein Kind! Du hast mich gefunden! Du hast mich wirklich gefunden!"
+
+msgid "I read every one of your letters. All seven bottles."
+msgstr "Ich habe jeden deiner Briefe gelesen. Alle sieben Flaschen."
+
+msgid "Seven? I threw hundreds! Come here, let me look at you. You have grown so tall."
+msgstr "Sieben? Ich habe Hunderte geworfen! Komm her, lass dich ansehen. Du bist so groß geworden."
+
+msgid "I fished my way around the whole world to get here. I run seven beaches now!"
+msgstr "Ich habe mich um die ganze Welt gefischt, um hierherzukommen. Mir gehören jetzt sieben Strände!"
+
+msgid "Seven beaches! And you still carry my old net. I always said you were better with it than you thought."
+msgstr "Sieben Strände! Und du hast immer noch mein altes Netz. Ich habe ja immer gesagt, dass du besser damit bist, als du denkst."
+
+msgid "Dad, the dinosaurs are real here. How do we get home?"
+msgstr "Papa, hier gibt es echte Dinosaurier. Wie kommen wir nach Hause?"
+
+msgid "The same way you came: through the fog. The door only needed someone to come looking for me."
+msgstr "So, wie du gekommen bist: durch den Nebel. Die Tür brauchte nur jemanden, der nach mir sucht."
+
+msgid "Then let's go home. The pier misses you. So did I."
+msgstr "Dann lass uns nach Hause gehen. Der Steg vermisst dich. Ich habe dich auch vermisst."
+
+msgid "Home. I like the sound of that. I'll bring the fire, and tomorrow we go fishing together. Like old times."
+msgstr "Nach Hause. Das klingt gut. Ich nehme das Feuer mit, und morgen gehen wir zusammen fischen. Wie früher."
+
+msgid "There you are! Sit down, warm your hands. How was the catch?"
+msgstr "Da bist du ja! Setz dich, wärm dir die Hände. Wie war der Fang?"
+
+msgid "I still can't believe my kid sells fish to half the world."
+msgstr "Ich kann immer noch nicht glauben, dass mein Kind an die halbe Welt Fisch verkauft."
+
+msgid "Every evening by this fire I'm glad you came looking for me."
+msgstr "Jeden Abend an diesem Feuer bin ich froh, dass du mich gesucht hast."
+
+msgid "The herring are running today. Go on, I'll keep the fire going."
+msgstr "Heute ziehen die Heringe. Na los, ich halte das Feuer am Brennen."
+
+msgid "Your old dad is proud of you. Did I tell you that today?"
+msgstr "Dein alter Papa ist stolz auf dich. Hab ich dir das heute schon gesagt?"
+
+msgid "Tell me again about the giant squid. I love that story."
+msgstr "Erzähl mir noch mal vom Riesenkalmar. Ich liebe diese Geschichte."
+
+msgid "The End"
+msgstr "Ende"
+
+msgid "Thank you for playing!"
+msgstr "Danke fürs Spielen!"
+
+msgid "Seven bottles, seven beaches and one very long walk past the tank. You found Dad, and now you are going home together."
+msgstr "Sieben Flaschen, sieben Strände und ein sehr langer Weg am Becken vorbei. Du hast Papa gefunden, und jetzt geht ihr zusammen nach Hause."
+
+msgid "The sea is still full of fish. Dad will keep the fire burning at home."
+msgstr "Das Meer ist noch voller Fische. Papa hält zu Hause das Feuer am Brennen."
+
+msgid "Go home"
+msgstr "Nach Hause"
+
+msgid "Sounds"
+msgstr "Geräusche"
+
+msgid "Fonts"
+msgstr "Schriften"
+
+msgid "Made with"
+msgstr "Gemacht mit"
