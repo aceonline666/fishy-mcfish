@@ -27,6 +27,13 @@ static func next_location(state: PlayerState) -> LocationDef:
 	return DataRegistry.locations[index + 1] if index + 1 < DataRegistry.locations.size() else null
 
 
+## The location before the current one, or null at home. It is always open: the player came
+## through it.
+static func previous_location(state: PlayerState) -> LocationDef:
+	var index := DataRegistry.locations.find(current(state))
+	return DataRegistry.locations[index - 1] if index > 0 else null
+
+
 ## The goal that opens the location, or null for home.
 static func unlock_goal(def: LocationDef) -> AchievementDef:
 	for goal in DataRegistry.achievements:

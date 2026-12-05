@@ -11,7 +11,7 @@ extends Control
 
 ## The wader walked out through the door.
 signal left
-## The wader travelled to the next beach (GameState already points there).
+## The wader travelled to the next or the previous beach (GameState already points there).
 signal travelled
 ## The beach must be rebuilt: the player travelled from the World map or loaded another game in
 ## the menu.
@@ -39,14 +39,15 @@ const WALK_SPEED := 1.5
 ## stand. The pads are one cell each but off the cell grid: each sits a quarter cell further
 ## towards the room's middle than the cell grid would put it, to leave the displays room. Their
 ## spots are their middles, in cells (Grid.center of cell 1,-4 is spot 1.5,-3.5). The doormat at
-## the front (StoreRoom.MAT, about cell 3,-1) leads out.
+## the front (StoreRoom.MAT, about cell 3,-1) leads out; beside it, by the door, the way back to
+## the previous beach.
 ##
 ##   spot y   x 1.75   3.5      5.25
 ##    -5.25     tank     market   travel
 ##    -3.5      gear     .        backpack
 ##    -1.75     net      .        drone
 ##    -1.5               entry (3.3)
-##    -0.4               mat (3.3)
+##    -0.5               mat (3.3) back (5.25)
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 const GEAR_SPOT := Vector2(1.75, -3.5)
@@ -58,6 +59,8 @@ const SHOP_UPGRADE_SPOT := Vector2(3.5, -5.25)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
 const TRAVEL_SPOT := Vector2(5.25, -5.25)
+## Travel back to the previous beach, free (it is open already).
+const TRAVEL_BACK_SPOT := Vector2(5.25, -0.5)
 ## The wader comes in here, just north of the doormat.
 const ENTRY := Vector2(3.3, -1.5) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
@@ -201,6 +204,7 @@ func _ready() -> void:
 	_add_square("upgrade_tank", ActionSquare.Kind.BUY, TANK_SPOT)
 	_add_square("upgrade_shop", ActionSquare.Kind.BUY, SHOP_UPGRADE_SPOT)
 	_add_square("travel_next", ActionSquare.Kind.BUY, TRAVEL_SPOT)
+	_add_square("travel_back", ActionSquare.Kind.BUY, TRAVEL_BACK_SPOT)
 	_place_fixtures()
 	var site := GameState.here()
 	wader.in_water = false
@@ -497,6 +501,14 @@ func _refresh_squares() -> void:
 		_set_purchase(travel, tr("Travel to next beach"), 0.0 if open else next.travel_cost, _prop("location_%s" % next.id))
 		travel.disabled = not open and not Travel.can_unlock(state, next)
 		travel.subtitle = tr("Goal: %s") % tr(Travel.unlock_goal(next).name) if travel.disabled else tr(next.name)
+	# The previous beach: always free, it is open already.
+	var back := _square_by_id("travel_back")
+	var previous := Travel.previous_location(state)
+	if previous == null:
+		_set_purchase(back, "", -1.0)
+	else:
+		_set_purchase(back, tr("Travel back"), 0.0, _prop("location_%s" % previous.id))
+		back.subtitle = tr(previous.name)
 	# During the shop's tutorial only the bigger basket can be bought, the first upgrade to make.
 	_tutorial_lock = state.tutorial_step == Tutorial.Step.SHOP
 	if _tutorial_lock:
@@ -590,6 +602,9 @@ func _complete_purchase(target: ActionSquare) -> void:
 	if target.id == "travel_next":
 		_travel_next()
 		return
+	if target.id == "travel_back":
+		_travel(Travel.previous_location(GameState.state))
+		return
 	var state := GameState.state
 	var site := GameState.here()
 	var message := ""
@@ -635,10 +650,15 @@ func _complete_purchase(target: ActionSquare) -> void:
 func _travel_next() -> void:
 	var state := GameState.state
 	var next := Travel.next_location(state)
-	_purchase_done = true
 	if not Travel.is_unlocked(state, next):
 		GameState.open_location(next)
-	GameState.travel_to(next)
+	_travel(next)
+
+
+## Goes to the open beach `def`.
+func _travel(def: LocationDef) -> void:
+	_purchase_done = true
+	GameState.travel_to(def)
 	GameState.check_achievements()
 	SaveSystem.save_game()
 	travelled.emit()
@@ -686,6 +706,8 @@ func _pad_tip(square_id: String) -> String:
 			return tr("Fishes for you")
 		"travel_next":
 			return tr("A new beach to fish")
+		"travel_back":
+			return tr("Back to the last beach")
 	return ""
 
 #endregion

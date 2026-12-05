@@ -237,6 +237,20 @@ func test_there_is_no_travel_pad_at_the_last_beach() -> void:
 	assert_null(_store.square("travel_next"))
 
 
+func test_the_back_pad_goes_to_the_previous_beach_for_free() -> void:
+	assert_null(_store.square("travel_back"), "none at home")
+	GameState.state.unlocked_locations.append("coral_reef")
+	GameState.state.current_location = "coral_reef"
+	_store._refresh_squares()
+	var money := GameState.state.money
+	watch_signals(_store)
+	_stand_on("travel_back")
+	await wait_seconds(UpgradeStore.PAY_DELAY_S + 0.2)
+	assert_eq(GameState.state.current_location, "north_sea")
+	assert_eq(GameState.state.money, money, "free")
+	assert_signal_emitted(_store, "travelled")
+
+
 func test_the_menu_map_goals_and_fishpedia_buttons_are_there_in_the_shop_too() -> void:
 	var captions: Array[String] = []
 	for button: Button in _store._hud_buttons.get_children():

@@ -93,7 +93,9 @@ goal "Is that you, Dad?" (1B coins), rolls the credits (`CreditsPanel`) and take
 North Sea, where Dad's camp stays and he has a kind word whenever the player comes by. The sprites
 come from `art_source/characters/dad_campfire_sheet.png` (prompt next to it). The **Map** travels between five locations: North Sea,
 Coral Reef, Australia, Japan and South Africa. Each opens with a goal on the location before it
-(charting its third zone, or the Sandbanks for the Reef) and a one-time fee. Every location has its own beach
+(charting its third zone, or the Sandbanks for the Reef) and a one-time fee. In the gear shop a
+pad at the back travels on to the next location, and one by the door goes back to the previous
+one for free. Every location has its own beach
 business that starts from scratch (smallest net, first zone only, a small tank and a fish stall). Building
 further on costs more (`data/locations.csv`): the data prices times `price_factor` (6.5 at the
 Reef, 600 in the Jurassic Sea), but never less than a floor that starts at `price_floor` for the

@@ -1833,3 +1833,12 @@ msgstr "Schriften"
 
 msgid "Made with"
 msgstr "Gemacht mit"
+
+msgid "Travel back"
+msgstr "Zurückreisen"
+
+msgid "Back to the last beach"
+msgstr "Zurück zum letzten Strand"
+
+msgid "Free"
+msgstr "Gratis"

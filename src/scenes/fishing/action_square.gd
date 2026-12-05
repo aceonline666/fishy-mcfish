@@ -156,7 +156,7 @@ func _draw_gloss(lift: Vector2, half: Vector2) -> void:
 		draw_polyline(shine, Color(1.0, 1.0, 1.0, 0.6), 7.0, true)
 
 
-## Title, the optional subtitle and, on BUY pads, the price still to pay.
+## Title, the optional subtitle and, on BUY pads, the price still to pay ("Free" if nothing).
 func _draw_text(at: Vector2) -> void:
 	var lines := 1 + (1 if not subtitle.is_empty() else 0) + (1 if kind == Kind.BUY else 0)
 	var y := at.y - (lines - 1) * 17.0
@@ -164,7 +164,9 @@ func _draw_text(at: Vector2) -> void:
 	if not subtitle.is_empty():
 		y += 32.0
 		IsoDraw.label(_face, Vector2(at.x, y), subtitle, 24, SUBTITLE_COLOR)
-	if kind == Kind.BUY:
+	if kind == Kind.BUY and price <= 0.0:
+		IsoDraw.label(_face, Vector2(at.x, y + 34.0), tr("Free"), 36, CALLING_COLOR, true)
+	elif kind == Kind.BUY:
 		y += 34.0
 		IsoDraw.coin(_face, Vector2(at.x - 46.0, y), 12.0)
 		IsoDraw.label(_face, Vector2(at.x + 10.0, y), NumberFormat.compact(maxf(price - paid, 0.0)), 36, CALLING_COLOR, true)
