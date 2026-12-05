@@ -3,6 +3,54 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.9.0 (version code 9)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• The story's ending: the last bottle leads to Dad by his campfire. Find him, talk by the fire and bring him home – with a secret goal and credits.
+• Fish no longer grow: they sell straight from the tank. Bigger tanks open more cashier booths.
+• Fish arrive in schools, pods and pairs. Whales blow spouts between leaps.
+• Travel back to the last beach for free from the gear shop.
+• All tanks redrawn with clear glass.
+• 7 fish freshly drawn.
+</en-US>
+<de-DE>
+• Das Ende der Geschichte: Die letzte Flaschenpost führt zu Papa an seinem Lagerfeuer. Finde ihn, redet am Feuer und bringt ihn heim – mit geheimem Ziel und Abspann.
+• Fische wachsen nicht mehr: Sie gehen direkt aus dem Becken in den Verkauf. Größere Becken öffnen mehr Kassen.
+• Fische kommen in Schwärmen, Gruppen und Paaren. Wale blasen zwischen Sprüngen.
+• Im Angelladen gratis zurück zum letzten Strand.
+• Alle Becken neu gezeichnet, mit klarem Glas.
+• 7 Fische neu gezeichnet.
+</de-DE>
+```
+
+### Changes
+
+- **The end of the bottle story**: the last letter, found in the Jurassic Sea, opens the west end
+  of that beach. Past the tank Dad sits by his campfire. Walking up to him plays the reunion
+  dialog, reaches the secret goal "Is that you, Dad?" (1B coins), rolls the credits and takes
+  both home. From then on Dad keeps his fire burning on the home beach and greets the player.
+  New painted sprites for Dad, the fire pit and its flickering flames, with rising smoke.
+- **Fish no longer grow**: they sell as soon as they are in the tank, first in first out, at 1.2
+  times their base value. The growth bar and the tank speed column are gone. Each tank level adds
+  a booth for one more cashier (up to 6, 10 fish a minute); shop levels make cashiers faster (up
+  to 1.4x). A full tank may overfill by one fish.
+- **Groups**: fish arrive together as schools, pods or pairs; octopuses, nautiluses, fangtooths
+  and anglerfish come alone. South Africa starts with the South African sardine, Australia with
+  the new Australian pilchard.
+- **Whales** breach much more rarely and blow in between, with a spout shaped for each species
+  and a blow sound.
+- Jellyfish tentacles and squid and octopus arms sway wider and slower; the vampire squid opens
+  and closes its arms like an umbrella. Turtle flippers swing without denting shell and belly.
+- Sellers' sales chime only near their booths and never inside the gear shop.
+- **Travel back**: a pad by the gear shop's door takes you to the previous beach for free. Pads
+  with nothing to pay say "Free".
+- **All seven tanks redrawn** with thin lines and clear glass; the biggest one has no roof.
+- **New cute-comic sprites** for 7 species: humpback whale, southern right whale, orca, sperm
+  whale, vampire squid, copper shark and shortfin mako.
+
 ## 0.8.0 (version code 8)
 
 ### What's new (Play Console)
