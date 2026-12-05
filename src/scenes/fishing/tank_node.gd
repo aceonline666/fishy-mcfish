@@ -34,7 +34,9 @@ const BASES: Array[Array] = [
 ## The glass of each sprite, in sprite pixels: the west, south and east corners of the glass floor
 ## (at the corner posts), the glass height, half the width of a corner post, and the rim: how high
 ## the water stands when the tank is full, the underside of the top rails (measured in the
-## sprite), so the water never rises over the frame. tools/cut_tank_fronts.py
+## sprite), so the water never rises over the frame. A sprite whose frame is not a true box also
+## gives its north corner ("back") and the rim at each post ("rims": west, south, east, north);
+## "rim" is then the lowest of them, which the fish stay under. tools/cut_tank_fronts.py
 ## cuts the fronts with the same corners: keep the two in step.
 const GLASS: Array[Dictionary] = [
 	{"left": Vector2(9.0, 248.0), "front": Vector2(172.0, 322.0), "right": Vector2(332.0, 246.0),
@@ -49,8 +51,11 @@ const GLASS: Array[Dictionary] = [
 			"height": 178.0, "post": 7.0, "rim": 168.0},
 	{"left": Vector2(8.0, 294.0), "front": Vector2(260.0, 418.0), "right": Vector2(608.0, 252.0),
 			"height": 140.0, "post": 6.0, "rim": 130.0},
-	{"left": Vector2(8.0, 336.0), "front": Vector2(194.0, 424.0), "right": Vector2(622.0, 212.0),
-			"height": 130.0, "post": 5.0, "rim": 118.0},
+	# Painted slightly off: the back post stands east of the parallelogram's corner and the east
+	# post is taller, so the back corner and the rim at each post are given.
+	{"left": Vector2(8.0, 336.0), "front": Vector2(170.0, 416.0), "right": Vector2(622.0, 212.0),
+			"back": Vector2(471.0, 132.0), "height": 130.0, "post": 5.0, "rim": 106.0,
+			"rims": [106.0, 113.0, 141.0, 114.0]},
 ]
 ## The water drawn in the glass: its sides and its surface.
 const WATER_SIDE_COLOR := Color(0.25, 0.62, 0.92, 0.42)
@@ -61,6 +66,11 @@ const MAX_DRAWN_FISH := 14
 const TANK_FISH_SCALE := 0.8
 ## Room kept free between a fish and the water surface or the floor (pixels).
 const FISH_CLEARANCE := 4.0
+## A tank whose one floor side is this many times the other is long: its fish swim along the long
+## side, in lanes spread over the whole floor (in a square tank they swim west to east).
+const LONG_TANK := 1.6
+## In a long tank, the share of the short side kept free at the front and back glass.
+const LONG_LANE_MARGIN := 0.12
 ## Fish seen through the glass.
 const GLASS_TINT := Color(0.85, 0.95, 1.0, 0.92)
 const SHADOW := Color(0.0, 0.06, 0.14, 0.2)
@@ -180,15 +190,21 @@ func _sprite_rect() -> Rect2:
 	return Rect2(south_east - base[1] * scale_factor, _texture().get_size() * scale_factor)
 
 
-## The glass floor's corners (west, south, east, north on screen) relative to the node, and the
-## height of the water when full (the rim), for a sprite drawn in `rect`.
+## The glass floor's corners (west, south, east, north on screen) relative to the node, the
+## height of the water when full (the rim, the lowest one), and the rim at each corner, for a
+## sprite drawn in `rect`.
 func _glass_box(rect: Rect2) -> Array:
 	var glass := _glass()
 	var s := rect.size.x / _texture().get_width()
 	var left: Vector2 = rect.position + glass.left * s
 	var front: Vector2 = rect.position + glass.front * s
 	var right: Vector2 = rect.position + glass.right * s
-	return [left, front, right, left + right - front, glass.rim * s]
+	var back: Vector2 = rect.position + glass.back * s if glass.has("back") else left + right - front
+	var rims: Array = glass.get("rims", [glass.rim, glass.rim, glass.rim, glass.rim])
+	var corner_rims := PackedFloat32Array()
+	for rim: float in rims:
+		corner_rims.append(rim * s)
+	return [left, front, right, back, glass.rim * s, corner_rims]
 
 
 func _draw() -> void:
@@ -234,17 +250,22 @@ func _draw_water(box: Array, depth: float, full: bool) -> void:
 	if depth <= 2.0:
 		return
 	var wobble := sin(_time * (5.0 if full else 2.0)) * minf(3.0 if full else 1.5, depth * 0.25)
-	var up := Vector2(0.0, -depth)
 	var tilt := Vector2(0.0, wobble)
+	# Where the rims differ, the water stands as high at each post, share for share.
+	var share: float = depth / box[4]
+	var rims: PackedFloat32Array = box[5]
 	var left: Vector2 = box[0]
 	var front: Vector2 = box[1]
 	var right: Vector2 = box[2]
 	var back: Vector2 = box[3]
-	draw_colored_polygon(PackedVector2Array([left, front, front + up + tilt, left + up - tilt]), WATER_SIDE_COLOR)
-	draw_colored_polygon(PackedVector2Array([front, right, right + up - tilt, front + up + tilt]), WATER_SIDE_COLOR)
-	draw_colored_polygon(PackedVector2Array([left + up - tilt, front + up + tilt, right + up - tilt, back + up + tilt]),
-			WATER_SURFACE_COLOR)
-	draw_polyline(PackedVector2Array([left + up - tilt, front + up + tilt, right + up - tilt]), Color(1.0, 1.0, 1.0, 0.8), 3.0, true)
+	var left_top := left - Vector2(0.0, rims[0] * share) - tilt
+	var front_top := front - Vector2(0.0, rims[1] * share) + tilt
+	var right_top := right - Vector2(0.0, rims[2] * share) - tilt
+	var back_top := back - Vector2(0.0, rims[3] * share) + tilt
+	draw_colored_polygon(PackedVector2Array([left, front, front_top, left_top]), WATER_SIDE_COLOR)
+	draw_colored_polygon(PackedVector2Array([front, right, right_top, front_top]), WATER_SIDE_COLOR)
+	draw_colored_polygon(PackedVector2Array([left_top, front_top, right_top, back_top]), WATER_SURFACE_COLOR)
+	draw_polyline(PackedVector2Array([left_top, front_top, right_top]), Color(1.0, 1.0, 1.0, 0.8), 3.0, true)
 
 
 ## The frame in front of the water (posts and rails, FRONT_PATH), drawn again over the water and the
@@ -267,11 +288,23 @@ func _draw_fish(box: Array, depth: float) -> void:
 	var lanes := _lanes(box)
 	var margin := lanes.x
 	var width := lanes.y
+	var long := _long_sides(box)
 	var swimmers: Array[Dictionary] = []
 	for fish in drawn_fish():
 		var art: FishArt = art_for.call(fish.species_id)
 		var length := fish_length(art.species)
 		var seed := _seed(fish)
+		if not long.is_empty():
+			# Lane: a line along the long side, anywhere between the front and the back glass.
+			var along: Vector2 = long[0]
+			var side: Vector2 = long[1]
+			# The posts keep as many pixels free as in a square tank (_lanes).
+			var post_share := margin * side.length() / along.length()
+			var share := lerpf(LONG_LANE_MARGIN, 1.0 - LONG_LANE_MARGIN, fmod(seed, 1.0))
+			swimmers.append({"fish": fish, "art": art, "length": length, "seed": seed, "across": share,
+					"west": front + side * share + along * post_share,
+					"east": front + side * share + along * (1.0 - post_share)})
+			continue
 		# Lane: a + b = across, where a runs towards the west corner and b towards the east one.
 		# Lanes away from the middle are shorter; a fish only takes one it fits in.
 		var spread := clampf(1.0 - 2.0 * margin - (length + 2.0 * FISH_CLEARANCE) / width, 0.0, 0.55)
@@ -331,6 +364,18 @@ func _seed(fish: TankFish) -> float:
 	return float(hash(fish.get_instance_id()) % 10007) / 10007.0
 
 
+## For a long tank (LONG_TANK), the floor's long side and its short side as vectors from the south
+## corner, the short one pointing back; empty for a tank about as wide as deep.
+func _long_sides(box: Array) -> Array[Vector2]:
+	var to_left: Vector2 = box[0] - box[1]
+	var to_right: Vector2 = box[2] - box[1]
+	if to_right.length() >= LONG_TANK * to_left.length():
+		return [to_right, to_left]
+	if to_left.length() >= LONG_TANK * to_right.length():
+		return [to_left, to_right]
+	return []
+
+
 ## The floor share kept free at the glass, so the fish do not swim into the posts (x), and the
 ## distance between the west and east corners (y), for the glass box `box`.
 func _lanes(box: Array) -> Vector2:
@@ -344,7 +389,11 @@ func _lanes(box: Array) -> Vector2:
 func swim_room() -> Vector2:
 	var box := _glass_box(_sprite_rect())
 	var lanes := _lanes(box)
-	return Vector2((1.0 - 2.0 * lanes.x) * lanes.y - 2.0 * FISH_CLEARANCE, box[4] - 2.0 * FISH_CLEARANCE)
+	var lane := (1.0 - 2.0 * lanes.x) * lanes.y
+	var long := _long_sides(box)
+	if not long.is_empty():
+		lane = long[0].length() - 2.0 * lanes.x * long[1].length()
+	return Vector2(lane - 2.0 * FISH_CLEARANCE, box[4] - 2.0 * FISH_CLEARANCE)
 
 
 ## The water level (share of the glass height) that covers the tallest fish drawn, so no fish
