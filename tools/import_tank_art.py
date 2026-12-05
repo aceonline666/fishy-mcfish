@@ -14,7 +14,7 @@ Needs Pillow and NumPy. Usage:
   python tools/import_tank_art.py art_source/props/fish_bowl.png assets/sprites/props/fish_bowl.png --scale=0.19
     (the bowl is drawn small: scaled to about twice its screen size, it looks as soft as the rest)
   python tools/import_tank_art.py art_source/tanks/tank_1.png assets/sprites/props/tank_1.png 0.484 -0.49
-  python tools/import_tank_art.py art_source/tanks/tank_2.png assets/sprites/props/tank_2.png 0.33 -0.485
+  python tools/import_tank_art.py art_source/tanks/tank_2.png assets/sprites/props/tank_2.png 0.422 -0.51
   python tools/import_tank_art.py art_source/tanks/tank_3.png assets/sprites/props/tank_3.png 0.39 -0.425
   python tools/import_tank_art.py art_source/tanks/tank_4.png assets/sprites/props/tank_4.png 0.415 -0.38
   python tools/import_tank_art.py art_source/tanks/tank_5.png assets/sprites/props/tank_5.png 0.44 -0.45

@@ -24,7 +24,7 @@ const PUDDLE_TEXTURE: Texture2D = preload("res://assets/sprites/props/tank_puddl
 ## sprites are painted as they stand, with their long side running north-south from level 4 on.
 const BASES: Array[Array] = [
 	[Vector2(2.0, 294.0), Vector2(172.0, 377.0), Vector2(341.0, 294.0)],
-	[Vector2(2.0, 416.0), Vector2(395.0, 612.0), Vector2(540.0, 540.0)],
+	[Vector2(3.0, 294.0), Vector2(317.0, 450.0), Vector2(455.0, 382.0)],
 	[Vector2(4.0, 503.0), Vector2(232.0, 617.0), Vector2(450.0, 508.0)],
 	[Vector2(3.0, 386.0), Vector2(210.0, 493.0), Vector2(540.0, 326.0)],
 	[Vector2(2.0, 332.0), Vector2(308.0, 490.0), Vector2(612.0, 334.0)],
@@ -39,8 +39,8 @@ const BASES: Array[Array] = [
 const GLASS: Array[Dictionary] = [
 	{"left": Vector2(9.0, 248.0), "front": Vector2(172.0, 322.0), "right": Vector2(332.0, 246.0),
 			"height": 160.0, "post": 5.0, "rim": 150.0},
-	{"left": Vector2(25.0, 252.0), "front": Vector2(400.0, 440.0), "right": Vector2(515.0, 382.0),
-			"height": 205.0, "post": 14.0, "rim": 184.0},
+	{"left": Vector2(7.0, 222.0), "front": Vector2(319.0, 369.0), "right": Vector2(448.0, 310.0),
+			"height": 159.0, "post": 6.0, "rim": 150.0},
 	{"left": Vector2(30.0, 356.0), "front": Vector2(234.0, 458.0), "right": Vector2(422.0, 364.0),
 			"height": 245.0, "post": 20.0, "rim": 219.0},
 	{"left": Vector2(20.0, 313.0), "front": Vector2(201.0, 415.0), "right": Vector2(522.0, 253.0),
