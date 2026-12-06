@@ -52,8 +52,8 @@ const GLIDE_SPEED_MULT := 2.0
 ## How far the nose points up when it jets out and down when it dives in (radians).
 const GLIDE_PITCH := 0.25
 ## Seconds between two flights when not chased, and at least between two flights when chased.
-const GLIDE_PAUSE_MIN := 12.0
-const GLIDE_PAUSE_MAX := 25.0
+const GLIDE_PAUSE_MIN := 5.0
+const GLIDE_PAUSE_MAX := 10.0
 const GLIDE_REST := 3.0
 ## Seconds a dolphin's leap takes; bigger leapers jump higher and so stay up longer.
 const LEAP_SECONDS := 1.3

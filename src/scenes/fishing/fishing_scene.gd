@@ -661,10 +661,7 @@ func _on_fish_splashed(fish: SwimmingFish) -> void:
 	if not fish.visible:
 		return
 	if fish.glides() and fish.is_leaping():
-		# Flying squid take off as a school, one after the other.
-		for other in _fish:
-			if other != fish and other.species == fish.species 					and other.ground_position.distance_to(fish.ground_position) < SwimmingFish.SCHOOL_RADIUS * 1.5:
-				other.fly_soon(rng.randf_range(0.05, 0.35))
+		_scare_school(fish)
 	var size := fish.leap_size()
 	var diving_in := not fish.is_leaping()
 	var spray := size if diving_in else size * 0.75
@@ -1169,8 +1166,19 @@ func _check_catches(delta: float) -> void:
 	wader.struggle_progress = progress
 
 
+## Flying squid take off as a school, one after the other, when one of them does or is caught.
+func _scare_school(fish: SwimmingFish) -> void:
+	for other in _fish:
+		var near := other.ground_position.distance_to(fish.ground_position) < SwimmingFish.SCHOOL_RADIUS * 1.5
+		if other != fish and other.species == fish.species and near:
+			other.fly_soon(rng.randf_range(0.05, 0.35))
+
+
 func _catch(fish: SwimmingFish) -> void:
 	_fish.erase(fish)
+	if fish.glides():
+		# One of them in the net, the rest of the school jumps away.
+		_scare_school(fish)
 	live_well.add(fish.species.id)
 	wader.add_to_stack(fish.art)
 	var hoop := wader.hoop_screen_position()
