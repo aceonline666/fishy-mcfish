@@ -178,3 +178,68 @@ The two travel pads stand together by the door, in the travel agency corner (202
 on at (5.25, −1.75), travel back at (5.25, −0.5); the drone pad moved to the back right corner
 (5.25, −5.25), its drones with it.
 
+
+## Third version: at the wader's scale, with room to walk (planned)
+
+The second painting came out with everything about twice too large next to the wader (the diving
+suit about 1.7 times the wader's height, the rack twice), crowded the floor, and its painted pad
+squares had to be painted over. The middle pile is dropped: with eight pads the room needs its
+open floor to walk between them. The new layout guide (`python tools/make_room_guide.py
+art_source/store`) draws no pads at all: the game draws them on the open floor (`PADS` in the
+tool: tank, market and drone at the back, gear and net on the west side, the backpack in the
+middle, both travel pads beside the travel desk), so the floor must stay plain everywhere outside
+the boxes. The cyan post at the door is the wader's height (127 px on this canvas).
+
+Attach **three images**: `shop_full_room.png` (style and contents), `room_layout_guide.png` (the
+positions) and a game screenshot of the wader in the shop (the scale).
+
+```
+Game sprite for a cozy mobile idle game about catching and selling fish at a beach.
+Redraw the attached fishing gear shop interior (first image) as ONE complete painting, in exactly
+its style: the same bold dark outlines, palette, warm wood, sea-blue plank walls, light direction,
+the same strict 2:1 isometric camera (edges rise 1 px for every 2 px across, verticals vertical,
+no perspective). The same room: a square wooden floor, only the two back walls, the two front
+walls removed, transparent PNG background.
+
+SCALE: everything at the size of the player character, a small person shown in the third image.
+In the layout guide (second image) the CYAN post by the door is exactly that person's height
+(127 px). A diving suit on the rack is as tall as the post, a barrel reaches its hip, a crate its
+knee, the travel desk its waist, a landing net is a little taller than the post. In the first
+image everything is about twice too big: draw it all about half that size, so the room feels
+roomy with plenty of free floor.
+
+Follow the layout guide for every position. Canvas 1536 x 1024 px. Floor diamond corners: back
+(768, 250), right (1468, 600), front (768, 950), left (68, 600), 7 x 7 cells. Wall tops:
+(68, 420), (768, 70), (1468, 420). Floor slab 16 px along the open front edges.
+
+- Both back walls cosy and full, like an old harbour shop: landing nets and fishing rods on pegs,
+  floats and buoys on strings, a life ring, oars, rope coils, a ship's wheel, a nautical chart, a
+  lantern, small wall shelves with tins, jars and bottles, a hanging net with shells, a mounted
+  fish. Small things, at the person's scale.
+- The ORANGE boxes are the shop's displays, at the person's scale, where the guide puts them and
+  NOT bigger than their box: on the left wall the barrel of landing nets (front) and the rack of
+  yellow diving suits with a brass diving helmet, air tanks and a snorkel mask (middle); in the
+  back corner a small stack of glass aquarium tanks; on the right wall the market stall frame with
+  its red-and-white awning; in the right back corner a pile of coloured fishing drones on a
+  pallet; on the open right side a low stack of woven baskets.
+- The PURPLE box: a small cosy TRAVEL AGENCY corner: a low wooden travel desk with a spinning
+  globe, brochures, a small brass telescope, a ticket punch and a little wooden signpost with
+  blank arrow signs, a rolled-up world map and an old suitcase with travel stickers.
+- The BROWN square: a woven doormat lying flat at the front-left edge, where the door is.
+- EVERYTHING ELSE on the floor stays EMPTY, PLAIN FLOORBOARDS: no squares, no tiles, no rugs,
+  no markings or placeholders of any colour, nothing standing or lying there. The whole middle of
+  the room is open floor. Small clutter (a crate, a bucket, a sack) only right at the foot of the
+  back walls, between the displays.
+- Along the two open front edges nothing tall, so the room can be seen into.
+
+Do not draw: front walls, a ceiling or roof, people, text, letters, numbers or price tags, the
+guide's coloured boxes or the cyan post, grid lines or outlines, a border. One room only, nothing
+cropped.
+
+OUTPUT: a PNG with a REAL transparent background, set in the image generation itself: every pixel
+outside the room alpha 0. Do not paint a checkerboard or any backdrop.
+```
+
+On import: `tools/import_store_art.py` (floor corners measured on the painting), then
+`tools/cut_store_props.py` with new outlines for the travel desk and the basket stack (the pile
+is gone; drop it from `UpgradeStore.PROPS` and `SOLIDS`), and the pads to the guide's `PADS`.

@@ -8,9 +8,10 @@ the prompt's table: the room is UpgradeStore.ROOM_SIZE (7 x 7 cells) at E px per
 (E across, E/2 down), its back (north-west) corner at BACK, walls WALL px tall.
 
 It also draws the layout guide for the full room painting (the room with its displays and clutter
-in one image): the pads' cells (green, plain floor: the pads are drawn on top), the displays behind
-them (orange boxes), the pile in the middle the wader walks around (red box), the travel agency
-corner beside the two travel pads (purple) and the doormat (brown).
+in one image): the displays along the walls and on the open east side (orange boxes), the travel
+agency desk (purple), the doormat (brown) and a person-sized post at the door (cyan): the wader's
+height, so the painting keeps everything at the wader's scale. The pads are not drawn: they are
+drawn by the game on the open floor, which the painting keeps plain (PADS lists where they go).
 
 Needs Pillow. Usage:
   python tools/make_room_guide.py art_source/store
@@ -62,20 +63,23 @@ def shapes() -> list:
     return out
 
 
-# Pads' middles (UpgradeStore *_SPOT) and the doormat, in cells east and south of the back corner
-# (ground cell x, y + 7).
-# Gear, net, backpack, travel on, tank, shop, drone, travel back: the two travel pads together by
-# the door, the travel agency.
-PADS = [(1.75, 3.5), (1.75, 5.25), (5.25, 3.5), (5.25, 5.25), (1.75, 1.75), (3.5, 1.75), (5.25, 1.75), (5.25, 6.5)]
-MAT = (3.3, 6.6)
-# Displays: footprint middle, footprint size (cells) and height (px), as UpgradeStore.FIXTURES.
+# Pads' middles (UpgradeStore *_SPOT), in cells east and south of the back corner (ground cell x,
+# y + 7): tank, market, drone at the back; gear and net on the west side; backpack in the middle;
+# travel on and travel back by the travel desk. Pads are 0.72 cells wide, at least 0.6 cells
+# apart and off the displays. Not drawn: the painting keeps this floor plain.
+PADS = [(1.75, 1.75), (3.5, 1.75), (5.0, 1.75), (1.75, 3.5), (1.75, 5.25), (3.5, 3.5), (5.0, 4.4), (5.0, 6.0)]
+MAT = (3.1, 6.6)
+# Displays: footprint middle, footprint size (cells) and height (px): the gear rack and the net
+# barrel on the west wall, the aquarium tanks in the back corner, the drone pile in the right
+# back corner, the basket stack on the open east side, the market stall on the north wall.
 DISPLAYS = [((0.5, 3.4), (0.8, 1.0), 150), ((0.5, 5.3), (0.8, 0.9), 110), ((0.6, 0.5), (1.0, 0.8), 120),
-            ((6.5, 0.6), (0.8, 0.9), 70), ((6.55, 3.5), (0.8, 0.9), 70), ((3.5, 0.45), (1.6, 0.7), 110)]
-# The travel agency (purple): a low desk with a globe and a little signpost on the open right side,
-# beside the two travel pads by the door.
-AGENCY_DESK = ((6.55, 5.85), (0.8, 1.3), 70)
-# The pile in the middle, between the pads, the wader walks around.
-PILE = ((3.5, 3.55), (1.0, 1.0), 90)
+            ((6.5, 0.6), (0.8, 0.9), 70), ((6.55, 2.2), (0.8, 0.9), 70), ((3.5, 0.45), (1.6, 0.7), 110)]
+# The travel agency (purple): a low desk with a globe and a little signpost on the open east side,
+# beside the two travel pads.
+AGENCY_DESK = ((6.55, 5.2), (0.8, 1.6), 70)
+# The wader's height at the door (cyan), for scale: 216 screen px in the game, where a cell edge is
+# 190 px; here a cell edge is 112 px.
+PERSON = ((3.1, 5.6), (0.3, 0.3), 127)
 
 
 def box(middle: tuple, size: tuple, height: float, fill: str, stroke: str) -> list:
@@ -98,12 +102,10 @@ def layout() -> list:
     out.append(("polygon", [left, back, at(0, 0, WALL), at(0, n, WALL)], "#3cb371", 0.25, "#1e7a45", 4))
     out.append(("polygon", [back, right, at(n, 0, WALL), at(0, 0, WALL)], "#4a90d9", 0.22, "#1f5fa8", 4))
     out.append(("line", [at(0, 0), at(0, 0, WALL)], None, 1.0, "#000", 4))
-    for i, j in PADS:
-        out.append(("polygon", [at(i - 0.5, j - 0.5), at(i + 0.5, j - 0.5), at(i + 0.5, j + 0.5), at(i - 0.5, j + 0.5)], "#2e8b57", 0.55, "#145a32", 3))
     i, j = MAT
     out.append(("polygon", [at(i - 0.65, j - 0.39), at(i + 0.65, j - 0.39), at(i + 0.65, j + 0.39), at(i - 0.65, j + 0.39)], "#8b5a2b", 0.6, "#5a3a1a", 3))
-    for middle, size, height in sorted(DISPLAYS + [PILE, AGENCY_DESK], key=lambda d: d[0][0] + d[0][1]):
-        colour = {PILE: ("#e03030", "#901010"), AGENCY_DESK: ("#8a2be2", "#5a1a99")}.get(
+    for middle, size, height in sorted(DISPLAYS + [AGENCY_DESK, PERSON], key=lambda d: d[0][0] + d[0][1]):
+        colour = {AGENCY_DESK: ("#8a2be2", "#5a1a99"), PERSON: ("#00c8d7", "#007f8a")}.get(
             (middle, size, height), ("#ff8c00", "#c05f00"))
         out += box(middle, size, height, *colour)
     return out
