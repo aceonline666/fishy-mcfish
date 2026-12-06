@@ -71,6 +71,8 @@ func setup(square_id: String, square_kind: Kind, square_title: String, center: V
 	kind = square_kind
 	title = square_title
 	half_extents = half
+	# A smaller pad has a smaller picture and texts.
+	_face.scale = Vector2.ONE * minf(half.x / DEFAULT_HALF.x, 1.0)
 	ground_center = center
 	position = Iso.to_screen(center)
 

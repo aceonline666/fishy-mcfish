@@ -36,31 +36,34 @@ const WALK_SPEED := 1.5
 #region Layout (on the layout grid, Grid; the front wall with the door is at row 0)
 ## The room covers whole cells of the layout grid (Grid), given by the cell at its north-west
 ## corner. The wader keeps one cell off the back walls (north and west), where the displays
-## stand. The pads are one cell each, off the cell grid: they sit where the painting (StoreRoom)
-## leaves the floor open for them. Their spots are their middles, in cells. The doormat at the
-## front (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
+## stand. The pads are smaller than on the beach (PAD_SCALE) and off the cell grid, with at least
+## 0.6 cells of open floor between them and around the props (PROPS), so the wader can walk
+## between them without stepping on one. Their spots are their middles, in cells. The doormat at
+## the front (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
-##   spot y   x 1.75   2      3.1     3.5      4.75      5
-##    -5.25            tank           market   drone
-##    -4.0      gear
-##    -3.75                          (pile)   backpack       (travel desk to the east)
-##    -2.5      net
-##    -2.25                                             travel
-##    -1.5                    entry
-##    -1.0                    mat                       back
+##   spot y   x 1.75   3.1      3.5      5.0
+##    -5.25     tank            market   drone      (baskets to the east)
+##    -3.6                      (pile)   backpack
+##    -3.5      gear                                (travel desk to the east)
+##    -2.1                               travel
+##    -1.75     net
+##    -1.5               entry
+##    -0.75              mat             back
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
-const GEAR_SPOT := Vector2(1.75, -4.0)
-const NET_SPOT := Vector2(1.75, -2.5)
-const BACKPACK_SPOT := Vector2(4.75, -3.75)
-const DRONE_SPOT := Vector2(4.75, -5.25)
-const TANK_SPOT := Vector2(2.0, -5.25)
+## The pads' size, as a share of the beach's (ActionSquare.SIZE).
+const PAD_SCALE := 0.8
+const GEAR_SPOT := Vector2(1.75, -3.5)
+const NET_SPOT := Vector2(1.75, -1.75)
+const BACKPACK_SPOT := Vector2(5.0, -3.6)
+const DRONE_SPOT := Vector2(5.0, -5.25)
+const TANK_SPOT := Vector2(1.75, -5.25)
 const SHOP_UPGRADE_SPOT := Vector2(3.5, -5.25)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.0, -2.25)
+const TRAVEL_SPOT := Vector2(5.0, -2.1)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(5.0, -1.0)
+const TRAVEL_BACK_SPOT := Vector2(5.0, -0.75)
 ## The wader comes in here, just north of the doormat.
 const ENTRY := Vector2(3.1, -1.5) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
@@ -467,7 +470,7 @@ func _clamp_axis(value: float, low: float, high: float) -> float:
 ## A pad with its middle on `spot` (in cells).
 func _add_square(square_id: String, kind: ActionSquare.Kind, spot: Vector2) -> ActionSquare:
 	var new_square := ActionSquare.new()
-	new_square.setup(square_id, kind, "", spot * Grid.UNIT)
+	new_square.setup(square_id, kind, "", spot * Grid.UNIT, ActionSquare.DEFAULT_HALF * PAD_SCALE)
 	_squares_layer.add_child(new_square)
 	_squares.append(new_square)
 	return new_square
