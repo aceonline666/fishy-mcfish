@@ -320,7 +320,6 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Regenerate the shop sprite with one image. We can make a screenshot of the current plus a layout plan and a description in the prompt. The store should look more chaotic and filled up. When you bought everything it's basically an empty room. Also in the middle we should maybe have some random stuff lying around that you need to walk around. And what would be nice is also to travel back to the previous location. Travel-back button should be near the travel forth button in a kind of "travel-agency" corner of the store.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Roundnose grenadier (Coryphaenoides rupestris) — outline too thin at its size (0.3x the cod's)
   - Rabbit fish (Chimaera monstrosa) — semi-realistic texture, thin outline
@@ -382,7 +381,6 @@ Rules of thumb:
 
 ### Ideas 
 - Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game.
-- More secrets: secret species per location that only show under a condition (night, charted zone, ...). Need new sprites.
 - Add more species - mostly the well known ones:
   - Seals (North Sea)
   - Hammerhead Shark

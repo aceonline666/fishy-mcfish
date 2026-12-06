@@ -36,52 +36,50 @@ const WALK_SPEED := 1.5
 #region Layout (on the layout grid, Grid; the front wall with the door is at row 0)
 ## The room covers whole cells of the layout grid (Grid), given by the cell at its north-west
 ## corner. The wader keeps one cell off the back walls (north and west), where the displays
-## stand. The pads are one cell each but off the cell grid: each sits a quarter cell further
-## towards the room's middle than the cell grid would put it, to leave the displays room. Their
-## spots are their middles, in cells (Grid.center of cell 1,-4 is spot 1.5,-3.5). The doormat at
-## the front (StoreRoom.MAT, about cell 3,-1) leads out; beside it, by the door, the way back to
-## the previous beach.
+## stand. The pads are one cell each, off the cell grid: they sit where the painting (StoreRoom)
+## leaves the floor open for them. Their spots are their middles, in cells. The doormat at the
+## front (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
-##   spot y   x 1.75   3.5      5.25
-##    -5.25     tank     market   travel
-##    -3.5      gear     .        backpack
-##    -1.75     net      .        drone
-##    -1.5               entry (3.3)
-##    -0.5               mat (3.3) back (5.25)
+##   spot y   x 1.75   2      3.1     3.5      4.75      5
+##    -5.25            tank           market   drone
+##    -4.0      gear
+##    -3.75                          (pile)   backpack       (travel desk to the east)
+##    -2.5      net
+##    -2.25                                             travel
+##    -1.5                    entry
+##    -1.0                    mat                       back
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
-const GEAR_SPOT := Vector2(1.75, -3.5)
-const NET_SPOT := Vector2(1.75, -1.75)
-const BACKPACK_SPOT := Vector2(5.25, -3.5)
-const DRONE_SPOT := Vector2(5.25, -1.75)
-const TANK_SPOT := Vector2(1.75, -5.25)
+const GEAR_SPOT := Vector2(1.75, -4.0)
+const NET_SPOT := Vector2(1.75, -2.5)
+const BACKPACK_SPOT := Vector2(4.75, -3.75)
+const DRONE_SPOT := Vector2(4.75, -5.25)
+const TANK_SPOT := Vector2(2.0, -5.25)
 const SHOP_UPGRADE_SPOT := Vector2(3.5, -5.25)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.25, -5.25)
+const TRAVEL_SPOT := Vector2(5.0, -2.25)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(5.25, -0.5)
+const TRAVEL_BACK_SPOT := Vector2(5.0, -1.0)
 ## The wader comes in here, just north of the doormat.
-const ENTRY := Vector2(3.3, -1.5) * Grid.UNIT
+const ENTRY := Vector2(3.1, -1.5) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
 const SHOW_GRID := false
-## The displays behind the pads, showing what they sell: sprite (assets/sprites/props; the
-## paintings from art_source/store/fixture_sprite_prompts.md, brought in by
-## tools/import_store_art.py), where it stands on the
-## floor (in cells, free of the grid: placed where it looks good), the point in the sprite that
-## stands there, the sprite's pixels per cell edge across (its scale), and whether it is
-## mirrored. The room's painted walls stand about a quarter cell inside the grid's room edge.
-## The pads are drawn over the displays, so a display keeps clear of its pad on screen.
-const FIXTURES: Array[Array] = [
-	["gear_display.png", Vector2(0.6, -3.75), Vector2(652.0, 873.0), 430.0, false],
-	["net_display.png", Vector2(0.75, -1.75), Vector2(628.0, 1102.0), 600.0, false],
-	["tank_display.png", Vector2(0.75, -6.33), Vector2(635.0, 808.0), 590.0, false],
-	["drone_display.png", Vector2(6.6, -1.5), Vector2(625.0, 812.0), 650.0, false],
-	["basket_display.png", Vector2(6.55, -3.5), Vector2(510.0, 448.0), 650.0, false],
-	["selling_display.png", Vector2(3.5, -6.6), Vector2(457.0, 772.0), 560.0, true],
+## What stands on the open floor, cut out of the room's painting (tools/cut_store_props.py) and
+## put back exactly over it, so the wader can walk behind it: sprite (assets/sprites/props), its
+## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
+## middle of its footprint).
+const PROPS: Array[Array] = [
+	["store_pile.png", Vector2(601.0, 481.0), Vector2(3.3, -3.45)],
+	["store_travel_desk.png", Vector2(760.0, 632.0), Vector2(6.5, -2.25)],
+	["store_baskets.png", Vector2(1185.0, 570.0), Vector2(6.5, -5.4)],
 ]
-## Screen pixels across one cell edge at ground scale.
-const CELL_EDGE_ACROSS := Grid.UNIT * 0.70710678
+## The ground they stand on, in cells (x, y, width, depth), which the wader cannot walk into.
+const SOLIDS: Array[Rect2] = [
+	Rect2(2.7, -4.1, 1.25, 1.3),
+	Rect2(6.0, -3.5, 1.0, 2.5),
+	Rect2(6.0, -6.0, 1.0, 1.2),
+]
 #endregion
 
 ## Seconds the wader stands on the doormat before walking out.
@@ -205,7 +203,7 @@ func _ready() -> void:
 	_add_square("upgrade_shop", ActionSquare.Kind.BUY, SHOP_UPGRADE_SPOT)
 	_add_square("travel_next", ActionSquare.Kind.BUY, TRAVEL_SPOT)
 	_add_square("travel_back", ActionSquare.Kind.BUY, TRAVEL_BACK_SPOT)
-	_place_fixtures()
+	_place_props()
 	var site := GameState.here()
 	wader.in_water = false
 	wader.speed_multiplier = WALK_SPEED
@@ -232,6 +230,8 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	wader.simulate(delta, walk_area)
+	for solid in SOLIDS:
+		_push_out(Rect2(solid.position * Grid.UNIT, solid.size * Grid.UNIT))
 	_update_steps()
 	_update_camera(delta)
 	_update_tutorial()
@@ -387,20 +387,40 @@ func _update_texts() -> void:
 	_hint_label.text = tr("Stand on a pad to buy. Upgrades are for this beach only.")
 
 
-## The displays; they take part in the depth sorting, and the wader can walk behind them.
-func _place_fixtures() -> void:
-	for entry: Array in FIXTURES:
-		var fixture := Sprite2D.new()
-		fixture.texture = load("res://assets/sprites/props/%s" % entry[0])
-		fixture.centered = false
-		fixture.offset = -entry[2]
-		fixture.scale = Vector2.ONE * CELL_EDGE_ACROSS / entry[3]
-		fixture.flip_h = entry[4]
-		if entry[4]:
-			fixture.offset.x = -(fixture.texture.get_width() - entry[2].x)
-		fixture.position = Iso.to_screen(entry[1] * Grid.UNIT)
-		_entities.add_child(fixture)
-		wader.covers.append(Layers.sprite_cover(fixture))
+## The props cut out of the painting; they take part in the depth sorting, and the wader can walk
+## behind them.
+func _place_props() -> void:
+	for entry: Array in PROPS:
+		var prop := Sprite2D.new()
+		prop.texture = load("res://assets/sprites/props/%s" % entry[0])
+		prop.centered = false
+		prop.scale = Vector2.ONE * _floor.painting_scale()
+		prop.position = Iso.to_screen(entry[2] * Grid.UNIT)
+		prop.offset = (_floor.painting_to_screen(entry[1]) - prop.position) / prop.scale
+		_entities.add_child(prop)
+		wader.covers.append(Layers.sprite_cover(prop))
+
+
+## Moves the wader out of `area` (ground units) by the shortest way, if it walked in.
+func _push_out(area: Rect2) -> void:
+	var at := wader.ground_position
+	if not area.has_point(at):
+		return
+	var to_west := at.x - area.position.x
+	var to_east := area.end.x - at.x
+	var to_north := at.y - area.position.y
+	var to_south := area.end.y - at.y
+	var nearest := minf(minf(to_west, to_east), minf(to_north, to_south))
+	if nearest == to_west:
+		at.x = area.position.x
+	elif nearest == to_east:
+		at.x = area.end.x
+	elif nearest == to_north:
+		at.y = area.position.y
+	else:
+		at.y = area.end.y
+	wader.ground_position = at
+	wader.position = Iso.to_screen(at)
 
 
 #region Camera

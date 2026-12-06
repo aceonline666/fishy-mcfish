@@ -1,18 +1,20 @@
 class_name StoreRoom
 extends Node2D
-## The gear shop's room: a plank floor and the two back walls (north and west), the front walls
-## left open so the room can be seen into. One painting (art_source/store/room_sprite_prompt.md,
-## brought in by tools/import_store_art.py), scaled so its floor covers the room's cells; the
-## shelves and the desk are separate sprites standing on it. The doormat painted on the floor is
-## the way out.
+## The gear shop's room: a plank floor and the two back walls (north and west), crammed with the
+## displays and the shop's clutter, the front walls left open so the room can be seen into. One
+## painting (art_source/store/room_sprite_prompt.md: shop_full_room.png, its pad cells painted
+## over with floorboards in shop_room_floor.png, brought in by tools/import_store_art.py), scaled
+## so its floor covers the room's cells. What stands on the open floor is cut out of it as well
+## (tools/cut_store_props.py) and put back over it by UpgradeStore, so the wader can walk behind
+## it. The doormat painted on the floor is the way out.
 
 const TEXTURE: Texture2D = preload("res://assets/sprites/props/store_room.png")
 ## The floor's left, front (bottom) and right corner in the painting.
-const FLOOR_LEFT := Vector2(11.0, 579.0)
-const FLOOR_FRONT := Vector2(715.0, 931.0)
-const FLOOR_RIGHT := Vector2(1419.0, 579.0)
+const FLOOR_LEFT := Vector2(3.0, 617.0)
+const FLOOR_FRONT := Vector2(752.0, 987.0)
+const FLOOR_RIGHT := Vector2(1485.0, 633.0)
 ## The painted doormat, in cells from the room's north-west corner (measured on the painting).
-const MAT := Rect2(2.65, 6.22, 1.3, 0.78)
+const MAT := Rect2(2.55, 6.15, 1.1, 0.85)
 
 ## The floor, in ground units.
 var room := Rect2()
@@ -33,6 +35,16 @@ func setup(floor_rect: Rect2) -> void:
 ## The doormat, in ground units.
 func mat() -> Rect2:
 	return Rect2(room.position + MAT.position * Grid.UNIT, MAT.size * Grid.UNIT)
+
+
+## How much the painting is scaled.
+func painting_scale() -> float:
+	return _scale
+
+
+## Where a point of the painting (pixels of the room sprite) is on screen.
+func painting_to_screen(point: Vector2) -> Vector2:
+	return _origin + point * _scale
 
 
 ## The screen rectangle the room covers, walls included.

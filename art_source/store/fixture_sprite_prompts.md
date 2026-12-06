@@ -1,5 +1,9 @@
 # Gear shop display sprites – generation prompts
 
+**Retired (2026-12-06):** the displays are now painted into the room itself
+(`room_sprite_prompt.md`, `shop_full_room.png`); these sprites and `UpgradeStore.FIXTURES` are
+gone from the game. The prompts stay here as a record.
+
 The props behind the pads in the gear shop (`UpgradeStore.FIXTURES`), one image each. Each stands
 on one cell against a wall and shows what its pad sells. They are separate sprites, not part of
 the room painting, because the wader can walk behind the ones on the west wall.

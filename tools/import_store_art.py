@@ -1,19 +1,15 @@
-"""Brings a painting for the gear shop (art_source/store: the room, the displays) into the game.
+"""Brings the gear shop's painting (art_source/store) into the game as the room's sprite (StoreRoom).
 
-The paintings already have a transparent background (their dark glow has zero alpha), so this only
-crops one to its opaque pixels and clears the colour of the transparent ones, so no dark fringe
-bleeds in when the texture is filtered. Points measured on the painting (the room's floor corners,
-a display's spot on the floor) are printed shifted by the crop, for StoreRoom and
-UpgradeStore.FIXTURES.
+The painting has a transparent background, so this only crops it to its opaque pixels and clears
+the colour of the transparent ones, so no dark fringe bleeds in when the texture is filtered.
+Points measured on the painting (the room's floor corners) are printed shifted by the crop, for
+StoreRoom. The things the wader walks behind are then cut out by tools/cut_store_props.py.
 
 Needs Pillow and NumPy. Usage:
   python tools/import_store_art.py <painting.png> <sprite.png> [--clear-below=A] [x,y ...]
---clear-below=A clears pixels with alpha below A: some paintings come with a faint halo of
-low-alpha pixels around the subject (basket_display.png: 100).
-  python tools/import_store_art.py art_source/store/room.png assets/sprites/props/store_room.png 64,620 768,972 1472,620
-  python tools/import_store_art.py art_source/store/net_display.png assets/sprites/props/net_display.png 665,1110
-  python tools/import_store_art.py art_source/store/gear_display.png assets/sprites/props/gear_display.png 952,1060
-  python tools/import_store_art.py art_source/store/basket_display.png assets/sprites/props/basket_display.png --clear-below=100 765,640
+--clear-below=A clears pixels with alpha below A: the painting comes with a faint haze of
+low-alpha pixels around the room.
+  python tools/import_store_art.py art_source/store/shop_room_floor.png assets/sprites/props/store_room.png --clear-below=100 28,622 777,992 1510,638
 """
 import sys
 

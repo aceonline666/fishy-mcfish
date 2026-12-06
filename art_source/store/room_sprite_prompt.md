@@ -103,8 +103,13 @@ an empty hall once the pads were gone. The second version paints the room **with
 it**: the displays, a crowded lived-in clutter along the walls, and a pile in the middle that the
 wader has to walk around. Only the pads stay in code.
 
-Result (2026-12-06): `shop_full_room.png`, with real transparency; the pad cells came out painted
-green and are to be painted over with floorboards on import.
+Result (2026-12-06): `shop_full_room.png`, with real transparency. The pad cells came out painted
+green; `shop_room_floor.png` is the same painting with them painted over with floorboards (each
+copied from a clean stretch of floor whose plank seams match around it) and the room made fully
+opaque. The room came out larger than the guide: its floor corners (left (28, 622), front
+(777, 992), right (1510, 638)) are the room's 7 × 7 cells, and the pads were moved to where the
+painting left them open (`UpgradeStore`). The pile, the travel desk and the basket stack are cut
+out as props by `tools/cut_store_props.py`; all three are solid. The old display sprites are gone.
 
 Attach **two images**:
 
