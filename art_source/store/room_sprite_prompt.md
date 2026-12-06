@@ -103,6 +103,9 @@ an empty hall once the pads were gone. The second version paints the room **with
 it**: the displays, a crowded lived-in clutter along the walls, and a pile in the middle that the
 wader has to walk around. Only the pads stay in code.
 
+Result (2026-12-06): `shop_full_room.png`, with real transparency; the pad cells came out painted
+green and are to be painted over with floorboards on import.
+
 Attach **two images**:
 
 1. `current_shop_reference.png`, the shop as the game shows it now (the first room painting with
@@ -143,9 +146,14 @@ collected stuff for decades, NOT an empty hall:
   where the guide puts them: on the left wall the barrel of landing nets (front) and the rack of
   yellow diving suits with a brass diving helmet, air tanks and a snorkel mask (middle); in the
   back corner the stack of glass aquarium tanks; on the right wall the market stall frame with
-  its red-and-white awning; on the open right side the pile of coloured fishing drones on a
-  wooden pallet (front) and the stack of woven baskets (middle). Each a little fuller than in the
-  first image.
+  its red-and-white awning; in the right back corner the pile of coloured fishing drones on a
+  wooden pallet; on the open right side the stack of woven baskets (middle). Each a little fuller
+  than in the first image.
+- The PURPLE box: a small cosy TRAVEL AGENCY corner beside the two pads by the door: a low wooden
+  travel desk with a spinning globe, a stack of brochures, a small brass telescope, a ship's
+  ticket punch and a little wooden signpost with blank arrow signs pointing different ways, a
+  rolled-up world map and an old suitcase with travel stickers leaning against it. Low, about as
+  tall as a crate, so the room can still be seen into.
 - The RED box in the middle of the floor: a free-standing pile of shop clutter about one cell
   wide and as tall as a crate: a few wooden crates, a barrel, a coil of rope, a bucket and a
   folded net lying on top. It stands alone, the floor around it stays open.
@@ -155,7 +163,13 @@ collected stuff for decades, NOT an empty hall:
 - Along the two open front edges nothing tall, so the room can be seen into.
 
 Do not draw: front walls, a ceiling or roof, people, text, letters, numbers or price tags, the
-guide's coloured boxes, grid lines or outlines, a border. One room only, nothing cropped, fully
-transparent background outside the room.
+guide's coloured boxes, grid lines or outlines, a border. One room only, nothing cropped.
+
+OUTPUT: a PNG with a REAL transparent background, set in the image generation itself: every pixel
+outside the room alpha 0. Do not paint a checkerboard or any backdrop.
 ```
+
+The two travel pads stand together by the door, in the travel agency corner (2026-12-06): travel
+on at (5.25, −1.75), travel back at (5.25, −0.5); the drone pad moved to the back right corner
+(5.25, −5.25), its drones with it.
 

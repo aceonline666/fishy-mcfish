@@ -9,8 +9,8 @@ the prompt's table: the room is UpgradeStore.ROOM_SIZE (7 x 7 cells) at E px per
 
 It also draws the layout guide for the full room painting (the room with its displays and clutter
 in one image): the pads' cells (green, plain floor: the pads are drawn on top), the displays behind
-them (orange boxes, where they stand in UpgradeStore.FIXTURES), the pile in the middle the wader
-walks around (red box) and the doormat (brown).
+them (orange boxes), the pile in the middle the wader walks around (red box), the travel agency
+corner beside the two travel pads (purple) and the doormat (brown).
 
 Needs Pillow. Usage:
   python tools/make_room_guide.py art_source/store
@@ -64,11 +64,16 @@ def shapes() -> list:
 
 # Pads' middles (UpgradeStore *_SPOT) and the doormat, in cells east and south of the back corner
 # (ground cell x, y + 7).
+# Gear, net, backpack, travel on, tank, shop, drone, travel back: the two travel pads together by
+# the door, the travel agency.
 PADS = [(1.75, 3.5), (1.75, 5.25), (5.25, 3.5), (5.25, 5.25), (1.75, 1.75), (3.5, 1.75), (5.25, 1.75), (5.25, 6.5)]
 MAT = (3.3, 6.6)
 # Displays: footprint middle, footprint size (cells) and height (px), as UpgradeStore.FIXTURES.
 DISPLAYS = [((0.5, 3.4), (0.8, 1.0), 150), ((0.5, 5.3), (0.8, 0.9), 110), ((0.6, 0.5), (1.0, 0.8), 120),
-            ((6.55, 5.5), (0.8, 0.9), 70), ((6.55, 3.5), (0.8, 0.9), 70), ((3.5, 0.45), (1.6, 0.7), 110)]
+            ((6.5, 0.6), (0.8, 0.9), 70), ((6.55, 3.5), (0.8, 0.9), 70), ((3.5, 0.45), (1.6, 0.7), 110)]
+# The travel agency (purple): a low desk with a globe and a little signpost on the open right side,
+# beside the two travel pads by the door.
+AGENCY_DESK = ((6.55, 5.85), (0.8, 1.3), 70)
 # The pile in the middle, between the pads, the wader walks around.
 PILE = ((3.5, 3.55), (1.0, 1.0), 90)
 
@@ -97,8 +102,9 @@ def layout() -> list:
         out.append(("polygon", [at(i - 0.5, j - 0.5), at(i + 0.5, j - 0.5), at(i + 0.5, j + 0.5), at(i - 0.5, j + 0.5)], "#2e8b57", 0.55, "#145a32", 3))
     i, j = MAT
     out.append(("polygon", [at(i - 0.65, j - 0.39), at(i + 0.65, j - 0.39), at(i + 0.65, j + 0.39), at(i - 0.65, j + 0.39)], "#8b5a2b", 0.6, "#5a3a1a", 3))
-    for middle, size, height in sorted(DISPLAYS + [PILE], key=lambda d: d[0][0] + d[0][1]):
-        colour = ("#e03030", "#901010") if (middle, size, height) == PILE else ("#ff8c00", "#c05f00")
+    for middle, size, height in sorted(DISPLAYS + [PILE, AGENCY_DESK], key=lambda d: d[0][0] + d[0][1]):
+        colour = {PILE: ("#e03030", "#901010"), AGENCY_DESK: ("#8a2be2", "#5a1a99")}.get(
+            (middle, size, height), ("#ff8c00", "#c05f00"))
         out += box(middle, size, height, *colour)
     return out
 
