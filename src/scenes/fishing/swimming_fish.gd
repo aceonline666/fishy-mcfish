@@ -47,7 +47,7 @@ const GLIDERS: Array[String] = ["japanese_flying_squid"]
 ## Seconds a flight takes, its height over the water (body lengths) and how much faster than
 ## swimming it goes. A flat jump: it leaves the water at full speed, barely over the waves.
 const GLIDE_SECONDS := 1.1
-const GLIDE_HEIGHT := 0.6
+const GLIDE_HEIGHT := 0.35
 const GLIDE_SPEED_MULT := 2.0
 ## How far the nose points up when it jets out and down when it dives in (radians).
 const GLIDE_PITCH := 0.25
@@ -55,11 +55,6 @@ const GLIDE_PITCH := 0.25
 const GLIDE_PAUSE_MIN := 12.0
 const GLIDE_PAUSE_MAX := 25.0
 const GLIDE_REST := 3.0
-## Shares of a flight spent launching (rising, nose up) and diving back in (nose down); in between
-## it glides, sinking a little.
-const GLIDE_LAUNCH := 0.12
-const GLIDE_DIVE := 0.15
-const GLIDE_SINK := 0.4
 ## Seconds a dolphin's leap takes; bigger leapers jump higher and so stay up longer.
 const LEAP_SECONDS := 1.3
 ## Peak height of a dolphin's leap over the water, as a share of its body length (screen pixels).
@@ -273,29 +268,14 @@ func leap_seconds() -> float:
 func leap_lift() -> float:
 	if not is_leaping():
 		return 0.0
-	if glides():
-		# Up quickly, a long low glide sinking a little, and back in.
-		var t := _leap / leap_seconds()
-		var glide_end := 1.0 - GLIDE_DIVE
-		if t < GLIDE_LAUNCH:
-			return sin(t / GLIDE_LAUNCH * PI * 0.5) * leap_height()
-		if t < glide_end:
-			return (1.0 - GLIDE_SINK * (t - GLIDE_LAUNCH) / (glide_end - GLIDE_LAUNCH)) * leap_height()
-		return (1.0 - GLIDE_SINK) * cos((t - glide_end) / GLIDE_DIVE * PI * 0.5) * leap_height()
 	return sin(PI * _leap / leap_seconds()) * leap_height()
 
 
 ## How far the fish's nose points up (radians, negative down) in its leap: dolphins and whales
-## turn over the top of the arc, flying squid rise nose up, glide level and dive nose down.
+## turn over the top of the arc; flying squid fly the same arc, only much flatter.
 func _leap_pitch() -> float:
 	var t := _leap / leap_seconds()
-	if not glides():
-		return LEAP_PITCH * cos(PI * t)
-	if t < GLIDE_LAUNCH:
-		return GLIDE_PITCH * (1.0 - t / GLIDE_LAUNCH)
-	if t > 1.0 - GLIDE_DIVE:
-		return -GLIDE_PITCH * (t - 1.0 + GLIDE_DIVE) / GLIDE_DIVE
-	return 0.0
+	return (GLIDE_PITCH if glides() else LEAP_PITCH) * cos(PI * t)
 
 
 ## How far outside the scoop circle the fish can be and still be caught.
