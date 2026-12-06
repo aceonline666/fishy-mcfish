@@ -29,14 +29,14 @@ const BASES: Array[Array] = [
 	[Vector2(2.0, 325.0), Vector2(186.0, 418.0), Vector2(502.0, 262.0)],
 	[Vector2(2.0, 380.0), Vector2(291.0, 524.0), Vector2(583.0, 379.0)],
 	[Vector2(2.0, 319.0), Vector2(265.0, 449.0), Vector2(617.0, 272.0)],
-	[Vector2(2.0, 371.0), Vector2(194.0, 465.0), Vector2(629.0, 245.0)],
+	[Vector2(1.0, 353.0), Vector2(259.0, 482.0), Vector2(682.0, 271.0)],
 ]
 ## The glass of each sprite, in sprite pixels: the west, south and east corners of the glass floor
 ## (at the corner posts), the glass height, half the width of a corner post, and the rim: how high
 ## the water stands when the tank is full, the underside of the top rails (measured in the
-## sprite), so the water never rises over the frame. A sprite whose frame is not a true box also
-## gives its north corner ("back") and the rim at each post ("rims": west, south, east, north);
-## "rim" is then the lowest of them, which the fish stay under. tools/cut_tank_fronts.py
+## sprite), so the water never rises over the frame. A sprite whose posts differ in height gives
+## the rim at each post ("rims": west, south, east, north; "rim" is then the lowest, which the fish
+## stay under), and one whose frame is not quite a box its north corner ("back"). tools/cut_tank_fronts.py
 ## cuts the fronts with the same corners: keep the two in step.
 const GLASS: Array[Dictionary] = [
 	{"left": Vector2(9.0, 248.0), "front": Vector2(172.0, 322.0), "right": Vector2(332.0, 246.0),
@@ -51,11 +51,9 @@ const GLASS: Array[Dictionary] = [
 			"height": 178.0, "post": 7.0, "rim": 168.0},
 	{"left": Vector2(8.0, 294.0), "front": Vector2(260.0, 418.0), "right": Vector2(608.0, 252.0),
 			"height": 140.0, "post": 6.0, "rim": 130.0},
-	# Painted slightly off: the back post stands east of the parallelogram's corner and the east
-	# post is taller, so the back corner and the rim at each post are given.
-	{"left": Vector2(8.0, 336.0), "front": Vector2(170.0, 416.0), "right": Vector2(622.0, 212.0),
-			"back": Vector2(471.0, 132.0), "height": 130.0, "post": 5.0, "rim": 106.0,
-			"rims": [106.0, 113.0, 141.0, 114.0]},
+	# The posts stand a few pixels apart in height, so the rim at each post is given.
+	{"left": Vector2(8.0, 322.0), "front": Vector2(260.0, 446.0), "right": Vector2(673.0, 243.0),
+			"height": 118.0, "post": 5.0, "rim": 108.0, "rims": [108.0, 116.0, 114.0, 109.0]},
 ]
 ## The water drawn in the glass: its sides and its surface.
 const WATER_SIDE_COLOR := Color(0.25, 0.62, 0.92, 0.42)

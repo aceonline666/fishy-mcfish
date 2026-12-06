@@ -49,11 +49,18 @@ LEVELS = {
     4: ((11, 275), (186, 363), (493, 211), 121, 6, 10, 6, (5, 5), []),
     5: ((20, 324), (292, 466), (562, 326), 178, 7, 8, 6, (6, 6), []),
     6: ((8, 294), (260, 418), (608, 252), 140, 6, 8, 6, (6, 6), [("W", 0.59, 5), ("E", 0.62, 5)]),
-    7: ((8, 340), (170, 416), (622, 214), 140, 5, 12, 6, (6, 6), [("E", 0.362, 5), ("E", 0.668, 5)]),
+    7: ((8, 322), (260, 446), (673, 243), 118, 5, 12, 6, (6, 6),
+        [("W", 0.472, 5), ("E", 0.336, 5), ("E", 0.700, 5)]),
 }
 RAILS = {
-    7: [((8, 224), (168, 298), 5), ((168, 297), (622, 65), 5),
-        ((8, 338), (194, 429), 6), ((194, 429), (622, 212), 6)],
+    7: [((8, 208), (260, 323), 5), ((260, 323), (672, 122), 5),
+        ((8, 322), (260, 444), 6), ((260, 444), (673, 242), 6)],
+}
+# The ribs of a crown (a glass roof over the rim), in front of the water and the fish as well:
+# (from, to, half thickness) along their middles, the knobs where they meet included.
+RIBS = {
+    7: [((12, 205), (256, 143), 4), ((260, 322), (260, 143), 4), ((262, 141), (432, 61), 4),
+        ((669, 120), (437, 61), 4), ((424, 6), (434, 57), 4)],
 }
 
 
@@ -62,7 +69,9 @@ def main() -> None:
     debug = Path(sys.argv[sys.argv.index("--debug") + 1]) if "--debug" in sys.argv else None
     for level, spec in LEVELS.items():
         sprite = Image.open(folder / f"tank_{level}.png").convert("RGBA")
-        mask = _cut(np.array(sprite), *_near_frame(sprite.size, *spec, RAILS.get(level)), OUTLINES.get(level, OUTLINE))
+        mask = _cut(np.array(sprite), *_near_frame(sprite.size, *spec, RAILS.get(level), RIBS.get(level, [])),
+                OUTLINES.get(level, OUTLINE))
+        mask = np.maximum(mask, _ribs(np.array(sprite), RIBS.get(level, [])))
         if debug is None:
             front = np.array(sprite)
             front[..., 3] = (front[..., 3].astype(float) * mask).astype(np.uint8)
@@ -106,7 +115,21 @@ def _cut(rgba: np.ndarray, near: np.ndarray, posts: list, threshold: float) -> n
     return ndimage.gaussian_filter(frame.astype(float), 0.6)
 
 
-def _near_frame(size, west, south, east, height, post, cap, bottom, top, face_posts, rails) -> tuple:
+def _ribs(rgba: np.ndarray, ribs: list) -> np.ndarray:
+    """The crown's ribs: every solid pixel within their bands (the glass between them is see-through,
+    so a rib can't be told apart by its region: it runs on into the rails behind the water)."""
+    image = Image.new("L", (rgba.shape[1], rgba.shape[0]), 0)
+    draw = ImageDraw.Draw(image)
+    for a, b, half in ribs:
+        width = half + 1
+        draw.line([a, b], fill=255, width=width * 2)
+        for end in (a, b):
+            draw.ellipse([end[0] - width - 3, end[1] - width - 3, end[0] + width + 3, end[1] + width + 3], fill=255)
+    solid = (np.array(image) > 0) & (rgba[..., 3] > 235)
+    return ndimage.gaussian_filter(solid.astype(float), 0.6)
+
+
+def _near_frame(size, west, south, east, height, post, cap, bottom, top, face_posts, rails, ribs) -> tuple:
     """True within REACH of where the geometry puts the frame, and the posts for _cut."""
     posts = [(x, y - height, y, post + REACH) for x, y in (west, south, east)]
     image = Image.new("L", size, 0)
@@ -122,6 +145,10 @@ def _near_frame(size, west, south, east, height, post, cap, bottom, top, face_po
     def up(point, by):
         return point[0], point[1] - by
 
+    for a, b, half in ribs:
+        shape([up(a, -half - REACH), up(b, -half - REACH), up(b, half + REACH), up(a, half + REACH)])
+        for end in (a, b):
+            draw.ellipse([end[0] - cap, end[1] - cap, end[0] + cap, end[1] + cap], fill=255)
     if rails:
         for a, b, half in rails:
             shape([up(a, -half - REACH), up(b, -half - REACH), up(b, half + REACH), up(a, half + REACH)])

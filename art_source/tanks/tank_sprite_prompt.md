@@ -100,6 +100,11 @@ sprites and with milky glass. The tanks are redrawn one level at a time with the
   where the glass walls meet each other and the floor: the engine draws the water box there.
 - Keep the sand bed thin and flat (at most 1/8 of the glass height), decorations in the back corner.
 
+Ask for the TRANSPARENT BACKGROUND of the image generator itself. Level 7 came out twice with a
+painted checkerboard (2026-12-06); ChatGPT then offered to cut it out with code, which left holes
+and checkerboard fringes and is not usable. What worked: attaching the good image and asking for an
+edit of exactly that image with the generator's transparent background.
+
 After importing, measure the footprint corners (`BASES`) and the glass box (`GLASS`: the glass
 floor corners at the three front posts, the post length, half a post's width, the underside of
 the top rails as `rim`) on the sprite, and put the same corners into `LEVELS` in
@@ -247,9 +252,13 @@ behind the image must show.
 Base: 40 px tall, a white marble plinth with a brass band.
 Glass: 215 px tall above the base, ornate white-and-brass corner posts and rim, with slim brass
 intermediate posts dividing each front side into equal panes.
-No roof: the top is open like on all the other tanks (a canopy was tried on 2026-12-05 and came
-out as a strange, unreadable vault). Every corner post stands exactly on its floor corner, all
-the same height, rim edges parallel to the floor edges.
+Crown: a low hipped glass roof on slim brass ribs, exactly the orange-and-gold shape of the guide:
+four flat sloping glass faces meeting in a straight ridge parallel to the long front-right side, set
+in from both ends; the hip ribs from the front and the back corner rise straight up on screen, the
+other two run from the left and right corners to the ridge ends; a small round brass knob on each
+end of the ridge. All straight lines, no arches or vault. The roof glass as clear as the walls.
+Every corner post stands exactly on its floor corner, all the same height, rim edges parallel to
+the floor edges.
 Inside: a colourful low coral reef along the back walls, sand in front.
 Mood: the crown jewel, grand and festive.
 ```

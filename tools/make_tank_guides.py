@@ -26,19 +26,23 @@ LEVELS = {
     6: (3, 4, 180, (1536, 1024), (678, 980), 45, 225),
     7: (3, 5, 160, (1536, 1024), (608, 980), 40, 215),
 }
+# Levels with a crown: a low hipped glass roof on brass ribs over the rim, its rise in px. The
+# ridge runs along the long side, set in from each end by half the short side, so all four roof
+# faces slope at the same angle (orange: the roof faces, gold: the ribs).
+CROWN = {7: 110}
 
 
 def main() -> None:
     out = Path(sys.argv[1])
     for level in [int(a) for a in sys.argv[2:]] or LEVELS:
-        shapes = _shapes(*LEVELS[level])
+        shapes = _shapes(*LEVELS[level], CROWN.get(level, 0))
         size = LEVELS[level][3]
         stem = out / f"tank_{level}_perspective_guide"
         stem.with_suffix(".svg").write_text(_svg(level, size, shapes), encoding="utf-8")
         _png(size, shapes).save(stem.with_suffix(".png"))
 
 
-def _shapes(w: int, d: int, e: int, size: tuple, bottom: tuple, base: int, glass: int) -> list:
+def _shapes(w: int, d: int, e: int, size: tuple, bottom: tuple, base: int, glass: int, crown: int = 0) -> list:
     """(kind, points, fill, opacity, stroke, width) from back to front."""
     def at(i: float, j: float, h: float = 0.0) -> tuple:
         # Cell coordinates from the back corner: i cells east (down-right), j cells south (down-left).
@@ -60,6 +64,18 @@ def _shapes(w: int, d: int, e: int, size: tuple, bottom: tuple, base: int, glass
         ("polygon", [at(w, d, base), at(w, 0, base), at(w, 0, top), at(w, d, top)], "#4a90d9", 0.3, "#1f5fa8", 4),
     ]
     shapes += [("line", [at(i, j, base), at(i, j, top)], None, 1.0, "#222", 5) for i, j in [(0, d), (w, d), (w, 0)]]
+    if crown:
+        half = min(w, d) / 2.0
+        ridge = [at(w / 2.0, half, top + crown), at(w / 2.0, d - half, top + crown)] if d >= w else                 [at(half, d / 2.0, top + crown), at(w - half, d / 2.0, top + crown)]
+        corners = [at(0, 0, top), at(w, 0, top), at(w, d, top), at(0, d, top)]
+        near = 0 if d >= w else 1
+        # Faces from the back to the front: north end, west side, east side, south end.
+        faces = [[corners[0], corners[1], ridge[0]], [corners[3], corners[0], ridge[0], ridge[1]],
+                 [corners[1], corners[2], ridge[1], ridge[0]], [corners[2], corners[3], ridge[1]]]
+        shapes += [("polygon", f, "#f4a460", 0.25, "#c8961e", 3) for f in faces]
+        shapes += [("line", [c, ridge[0] if k < 2 else ridge[1]], None, 1.0, "#c8961e", 5)
+                   for k, c in enumerate([corners[0], corners[1], corners[2], corners[3]])]
+        shapes += [("line", ridge, None, 1.0, "#c8961e", 6)]
     return shapes
 
 
