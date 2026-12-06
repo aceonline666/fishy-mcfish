@@ -46,9 +46,9 @@ const LEAPERS: Array[String] = [
 const GLIDERS: Array[String] = ["japanese_flying_squid"]
 ## Seconds a flight takes, its height over the water (body lengths) and how much faster than
 ## swimming it goes. A flat jump: it leaves the water at full speed, barely over the waves.
-const GLIDE_SECONDS := 1.6
+const GLIDE_SECONDS := 1.1
 const GLIDE_HEIGHT := 0.6
-const GLIDE_SPEED_MULT := 4.0
+const GLIDE_SPEED_MULT := 2.0
 ## How far the nose points up when it jets out and down when it dives in (radians).
 const GLIDE_PITCH := 0.25
 ## Seconds between two flights when not chased, and at least between two flights when chased.
