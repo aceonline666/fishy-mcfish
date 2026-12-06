@@ -301,9 +301,11 @@ func _draw_fish(box: Array, depth: float) -> void:
 			# The posts keep as many pixels free as in a square tank (_lanes).
 			var post_share := margin * side.length() / along.length()
 			var share := lerpf(LONG_LANE_MARGIN, 1.0 - LONG_LANE_MARGIN, fmod(seed, 1.0))
+			var near := front + side * share + along * post_share
+			var far := front + side * share + along * (1.0 - post_share)
+			# The lane runs left to right on screen, so the fish keep their back up.
 			swimmers.append({"fish": fish, "art": art, "length": length, "seed": seed, "across": share,
-					"west": front + side * share + along * post_share,
-					"east": front + side * share + along * (1.0 - post_share)})
+					"west": near if near.x < far.x else far, "east": far if near.x < far.x else near})
 			continue
 		# Lane: a + b = across, where a runs towards the west corner and b towards the east one.
 		# Lanes away from the middle are shorter; a fish only takes one it fits in.
