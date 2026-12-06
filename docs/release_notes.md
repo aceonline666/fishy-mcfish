@@ -3,6 +3,24 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.9.2 (version code 11)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• Fish in the Large tank swim right side up again.
+</en-US>
+<de-DE>
+• Fische im großen Becken schwimmen wieder richtig herum.
+</de-DE>
+```
+
+### Changes
+
+- **Large tank (level 2)**: its fish were drawn upside down since 0.9.1. Lanes in long tanks now
+  always run left to right on screen, so every fish keeps its back up.
+
 ## 0.9.1 (version code 10)
 
 ### What's new (Play Console)
