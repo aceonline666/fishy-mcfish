@@ -166,7 +166,8 @@ func test_chased_flying_squid_take_off_and_glide_low_and_fast() -> void:
 		# The wader right behind it.
 		squid.simulate(1.0 / 30.0, squid.ground_position - Vector2(50.0, 0.0), 200.0, school)
 		heights.append(squid.leap_lift())
-	assert_gt(heights.max(), squid.body_length * 0.8, "it flies over the water")
+	assert_gt(heights.max(), squid.body_length * 0.3, "it flies over the water")
+	assert_lt(heights.max(), squid.body_length, "in a flat jump, not high up")
 	var middle := heights[heights.size() / 2]
 	assert_gt(middle, heights.max() * 0.6, "it glides level instead of arching")
 	assert_gt(squid.ground_position.x - start, SwimmingFish.GLIDE_SECONDS * CatchRules.cruise_speed(squid.species) * 2.0,

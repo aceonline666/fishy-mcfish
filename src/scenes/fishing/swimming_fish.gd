@@ -45,19 +45,21 @@ const LEAPERS: Array[String] = [
 ## (Muramatsu et al. 2013, Marine Biology: some 30 m in 3 s). Now and then they fly unchased too.
 const GLIDERS: Array[String] = ["japanese_flying_squid"]
 ## Seconds a flight takes, its height over the water (body lengths) and how much faster than
-## swimming it goes.
+## swimming it goes. A flat jump: it leaves the water at full speed, barely over the waves.
 const GLIDE_SECONDS := 1.6
-const GLIDE_HEIGHT := 2.5
+const GLIDE_HEIGHT := 0.6
 const GLIDE_SPEED_MULT := 4.0
+## How far the nose points up when it jets out and down when it dives in (radians).
+const GLIDE_PITCH := 0.25
 ## Seconds between two flights when not chased, and at least between two flights when chased.
 const GLIDE_PAUSE_MIN := 12.0
 const GLIDE_PAUSE_MAX := 25.0
 const GLIDE_REST := 3.0
 ## Shares of a flight spent launching (rising, nose up) and diving back in (nose down); in between
 ## it glides, sinking a little.
-const GLIDE_LAUNCH := 0.2
-const GLIDE_DIVE := 0.2
-const GLIDE_SINK := 0.35
+const GLIDE_LAUNCH := 0.12
+const GLIDE_DIVE := 0.15
+const GLIDE_SINK := 0.4
 ## Seconds a dolphin's leap takes; bigger leapers jump higher and so stay up longer.
 const LEAP_SECONDS := 1.3
 ## Peak height of a dolphin's leap over the water, as a share of its body length (screen pixels).
@@ -290,9 +292,9 @@ func _leap_pitch() -> float:
 	if not glides():
 		return LEAP_PITCH * cos(PI * t)
 	if t < GLIDE_LAUNCH:
-		return LEAP_PITCH * (1.0 - t / GLIDE_LAUNCH)
+		return GLIDE_PITCH * (1.0 - t / GLIDE_LAUNCH)
 	if t > 1.0 - GLIDE_DIVE:
-		return -LEAP_PITCH * (t - 1.0 + GLIDE_DIVE) / GLIDE_DIVE
+		return -GLIDE_PITCH * (t - 1.0 + GLIDE_DIVE) / GLIDE_DIVE
 	return 0.0
 
 
@@ -335,7 +337,12 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	if art.is_jellyfish and not is_held():
 		# Jellyfish drift forward in pushes, with each squeeze of the bell.
 		speed *= 0.5 + FishArt.soft_squeeze(_swim_phase * FishArt.JELLY_RATE)
-	velocity = velocity.lerp(steer.normalized() * speed, clampf(TURN_RATE * delta, 0.0, 1.0))
+	if is_leaping() and glides():
+		# In the air it goes straight on at full speed: it shot out of the water at it.
+		var ahead := velocity if velocity.length_squared() > 1.0 else steer
+		velocity = ahead.normalized() * speed
+	else:
+		velocity = velocity.lerp(steer.normalized() * speed, clampf(TURN_RATE * delta, 0.0, 1.0))
 	ground_position += velocity * delta
 	if not is_held():
 		ground_position += current.limit_length(_cruise_speed * MAX_CURRENT_SHARE) * delta
