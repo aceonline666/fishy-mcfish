@@ -40,6 +40,24 @@ const LEAPERS: Array[String] = [
 	"common_bottlenose_dolphin", "orca", "humpback_whale", "southern_right_whale", "sperm_whale",
 	"blue_whale",
 ]
+## Flying squid (Ommastrephidae): chased, they jet out of the water and glide low and fast over the
+## surface with fins and arms spread, then dive back in; the whole school takes off together
+## (Muramatsu et al. 2013, Marine Biology: some 30 m in 3 s). Now and then they fly unchased too.
+const GLIDERS: Array[String] = ["japanese_flying_squid"]
+## Seconds a flight takes, its height over the water (body lengths) and how much faster than
+## swimming it goes.
+const GLIDE_SECONDS := 1.6
+const GLIDE_HEIGHT := 2.5
+const GLIDE_SPEED_MULT := 4.0
+## Seconds between two flights when not chased, and at least between two flights when chased.
+const GLIDE_PAUSE_MIN := 12.0
+const GLIDE_PAUSE_MAX := 25.0
+const GLIDE_REST := 3.0
+## Shares of a flight spent launching (rising, nose up) and diving back in (nose down); in between
+## it glides, sinking a little.
+const GLIDE_LAUNCH := 0.2
+const GLIDE_DIVE := 0.2
+const GLIDE_SINK := 0.35
 ## Seconds a dolphin's leap takes; bigger leapers jump higher and so stay up longer.
 const LEAP_SECONDS := 1.3
 ## Peak height of a dolphin's leap over the water, as a share of its body length (screen pixels).
@@ -108,6 +126,8 @@ var _age := 0.0
 ## Seconds into the current leap out of the water; negative while in the water.
 var _leap := -1.0
 var _leap_pause := 0.0
+## Seconds since the last flight ended (GLIDERS).
+var _rest := 0.0
 var _blow_pause := 0.0
 ## The lure's light of anglerfish (or the pelican eel's light organ), drawn additively over the
 ## fish (Glow), or null.
@@ -132,6 +152,7 @@ func setup(fish_art: FishArt, home_zone: ZoneDef, home_area: PlayArea, start: Ve
 	_swim_phase = randf() * TAU
 	_wander = randf_range(-1.0, 1.0)
 	_leap_pause = _next_leap_pause()
+	_rest = GLIDE_REST
 	_blow_pause = randf_range(0.2, 1.0) * BLOW_PAUSE_MAX
 	if art.has_lure():
 		_glow = Node2D.new()
@@ -170,7 +191,19 @@ func is_held() -> bool:
 
 
 func can_leap() -> bool:
-	return species.id in LEAPERS
+	return species.id in LEAPERS or glides()
+
+
+## True for the flying squid (GLIDERS): their leaps are low, fast flights.
+func glides() -> bool:
+	return species.id in GLIDERS
+
+
+## Takes off within `delay` seconds, with its school (GLIDERS): unless it is flying already, is in
+## the net or has only just landed.
+func fly_soon(delay: float) -> void:
+	if glides() and not is_leaping() and not is_held() and _rest >= GLIDE_REST:
+		_leap_pause = minf(_leap_pause, delay)
 
 
 func is_leaping() -> bool:
@@ -208,6 +241,8 @@ func facing() -> float:
 ## Seconds until the next leap: dolphins and orcas every few seconds, bigger leapers more rarely,
 ## the great whales much more rarely still (BREACH_RARITY).
 func _next_leap_pause() -> float:
+	if glides():
+		return randf_range(GLIDE_PAUSE_MIN, GLIDE_PAUSE_MAX)
 	return randf_range(LEAP_PAUSE_MIN, LEAP_PAUSE_MAX) * leap_size() * (BREACH_RARITY if spouts() else 1.0)
 
 
@@ -219,12 +254,16 @@ func leap_size() -> float:
 
 ## Peak height of the fish's leap over the water (screen pixels).
 func leap_height() -> float:
+	if glides():
+		return body_length * GLIDE_HEIGHT
 	return body_length * LEAP_HEIGHT / leap_size()
 
 
 ## Seconds one leap takes: a higher jump stays up longer (with the square root of its height, which
 ## is leap_size() times a dolphin's).
 func leap_seconds() -> float:
+	if glides():
+		return GLIDE_SECONDS
 	return LEAP_SECONDS * sqrt(leap_size())
 
 
@@ -232,7 +271,29 @@ func leap_seconds() -> float:
 func leap_lift() -> float:
 	if not is_leaping():
 		return 0.0
+	if glides():
+		# Up quickly, a long low glide sinking a little, and back in.
+		var t := _leap / leap_seconds()
+		var glide_end := 1.0 - GLIDE_DIVE
+		if t < GLIDE_LAUNCH:
+			return sin(t / GLIDE_LAUNCH * PI * 0.5) * leap_height()
+		if t < glide_end:
+			return (1.0 - GLIDE_SINK * (t - GLIDE_LAUNCH) / (glide_end - GLIDE_LAUNCH)) * leap_height()
+		return (1.0 - GLIDE_SINK) * cos((t - glide_end) / GLIDE_DIVE * PI * 0.5) * leap_height()
 	return sin(PI * _leap / leap_seconds()) * leap_height()
+
+
+## How far the fish's nose points up (radians, negative down) in its leap: dolphins and whales
+## turn over the top of the arc, flying squid rise nose up, glide level and dive nose down.
+func _leap_pitch() -> float:
+	var t := _leap / leap_seconds()
+	if not glides():
+		return LEAP_PITCH * cos(PI * t)
+	if t < GLIDE_LAUNCH:
+		return LEAP_PITCH * (1.0 - t / GLIDE_LAUNCH)
+	if t > 1.0 - GLIDE_DIVE:
+		return -LEAP_PITCH * (t - 1.0 + GLIDE_DIVE) / GLIDE_DIVE
+	return 0.0
 
 
 ## How far outside the scoop circle the fish can be and still be caught.
@@ -263,11 +324,14 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		if ground_position.distance_to(threat) < threat_radius:
 			_flee_timer = FLEE_SECONDS
 			_flee_direction = away_from_threat
+			fly_soon(randf_range(0.0, 0.25))
 		if _flee_timer > 0.0:
 			_flee_timer -= delta
 			steer += _flee_direction * 2.5
 			speed *= FLEE_SPEED_MULT
 
+	if is_leaping() and glides():
+		speed *= GLIDE_SPEED_MULT
 	if art.is_jellyfish and not is_held():
 		# Jellyfish drift forward in pushes, with each squeeze of the bell.
 		speed *= 0.5 + FishArt.soft_squeeze(_swim_phase * FishArt.JELLY_RATE)
@@ -279,6 +343,9 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		heading = velocity.angle()
 	position = Iso.to_screen(ground_position)
 	var wiggle := HELD_WIGGLE_MULT if is_held() else 1.0
+	if is_leaping() and glides():
+		# Gliding, the arms and fins are held spread, barely moving.
+		wiggle = 0.1
 	_swim_phase += delta * (5.0 + velocity.length() / 30.0) * wiggle
 	if can_leap():
 		_update_leap(delta)
@@ -299,11 +366,13 @@ func _update_leap(delta: float) -> void:
 		if _leap >= leap_seconds() or is_held():
 			_leap = -1.0
 			_leap_pause = _next_leap_pause()
+			_rest = 0.0
 			z_as_relative = true
 			z_index = 0
 			splashed.emit(self)
 		return
 	_leap_pause -= delta
+	_rest += delta
 	if _leap_pause <= 0.0 and visible and not is_held():
 		_leap = 0.0
 		Layers.put(self, Layers.SURFACE)
@@ -425,7 +494,7 @@ func _view_transform() -> Transform2D:
 	if is_held():
 		tilt += sin(_swim_phase * 2.0) * 0.2
 	if is_leaping():
-		tilt -= LEAP_PITCH * cos(PI * _leap / leap_seconds())
+		tilt -= _leap_pitch()
 	var foreshorten := lerpf(MIN_FORESHORTEN, 1.0, facing_right.x)
 	var view := Transform2D(tilt, Vector2.ZERO) * Transform2D(Vector2(foreshorten, 0.0), Vector2(0.0, 1.0), Vector2.ZERO)
 	if screen_direction.x < 0.0:

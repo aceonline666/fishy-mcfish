@@ -655,11 +655,16 @@ func _spawn_fish_in(zone_index: int, species_id: String, at: Vector2, heading: f
 	return fish
 
 
-## A dolphin or whale leaving the water (a lighter splash) or crashing back in. Whales throw up
+## A dolphin, whale or flying squid leaving the water (a lighter splash) or crashing back in. Whales throw up
 ## more and bigger spray along their body, a wider ripple and a deeper, longer splash.
 func _on_fish_splashed(fish: SwimmingFish) -> void:
 	if not fish.visible:
 		return
+	if fish.glides() and fish.is_leaping():
+		# Flying squid take off as a school, one after the other.
+		for other in _fish:
+			if other != fish and other.species == fish.species 					and other.ground_position.distance_to(fish.ground_position) < SwimmingFish.SCHOOL_RADIUS * 1.5:
+				other.fly_soon(rng.randf_range(0.05, 0.35))
 	var size := fish.leap_size()
 	var diving_in := not fish.is_leaping()
 	var spray := size if diving_in else size * 0.75

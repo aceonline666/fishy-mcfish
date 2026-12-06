@@ -149,3 +149,36 @@ func test_a_spout_fades_and_frees_itself() -> void:
 	assert_true(spout.is_done())
 	await wait_process_frames(1)
 	assert_false(is_instance_valid(spout), "gone once the mist has faded")
+
+
+func _squid(at: Vector2) -> SwimmingFish:
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species["japanese_flying_squid"]), DataRegistry.zones[0], PlayArea.new(AREA), at, 0.0)
+	return fish
+
+
+func test_chased_flying_squid_take_off_and_glide_low_and_fast() -> void:
+	var squid := _squid(Vector2(0.0, 1000.0))
+	var school: Array[SwimmingFish] = []
+	var start := squid.ground_position.x
+	var heights: Array[float] = []
+	for i in int((0.3 + SwimmingFish.GLIDE_SECONDS) * 30.0):
+		# The wader right behind it.
+		squid.simulate(1.0 / 30.0, squid.ground_position - Vector2(50.0, 0.0), 200.0, school)
+		heights.append(squid.leap_lift())
+	assert_gt(heights.max(), squid.body_length * 0.8, "it flies over the water")
+	var middle := heights[heights.size() / 2]
+	assert_gt(middle, heights.max() * 0.6, "it glides level instead of arching")
+	assert_gt(squid.ground_position.x - start, SwimmingFish.GLIDE_SECONDS * CatchRules.cruise_speed(squid.species) * 2.0,
+			"faster in the air than swimming")
+
+
+func test_a_flying_squid_school_takes_off_together() -> void:
+	var leader := _squid(Vector2(0.0, 1000.0))
+	var other := _squid(Vector2(60.0, 1000.0))
+	other.fly_soon(0.1)
+	var school: Array[SwimmingFish] = []
+	for i in 6:
+		other.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+	assert_true(other.is_leaping(), "it follows the leader")
+	assert_false(leader.is_leaping())
