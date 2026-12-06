@@ -69,7 +69,8 @@ const SIGHTING_DELAY := 5.0
 ## tank, half a cell off it and off the water, once the beach has a drone.
 ##
 ##   row   cols 0..1    2               3                  4               5..8
-##   -16                belt            pier               seller 10       buyer, queue
+##   -13                                                                   buyer, queue
+##   -12                belt            pier               seller 6        buyer, queue
 ##    ..                belt            pier               ..              buyer, queue
 ##    -8                belt            pier, "Hire..."    seller 2        buyer, queue
 ##    -7   (tank 7)     belt            pier, "Sell fish"  player booth,   buyer, queue
@@ -81,14 +82,15 @@ const SIGHTING_DELAY := 5.0
 ##    -2                dock (upper     pier                               .
 ##    -1                half: lower)    pier
 ##
-## Not walkable: cols 0..2 rows -18..-3, cols 4..8 rows -18..-5 and col 4 rows -4..-1 (a wall
+## Not walkable: cols 0..2 rows -13..-3, cols 4..8 rows -13..-5 and col 4 rows -4..-1 (a wall
 ## along the pier).
 ##
 ## The sea's zones (data/zones.csv) lie on the grid too, each 4 rows deep: zone 1 rows 0..3,
 ## zone 2 rows 4..7, zone 3 rows 8..11; the open sea's zones 4 and 5 are 6 rows deep and the last
 ## one 8, with no more fish than the others, so the open and the deep sea feel vast and empty.
 const COLUMNS := 9
-const BEACH_ROWS := 18
+## The beach's rows: up to one row of sand above the last booth (six sellers: row -12).
+const BEACH_ROWS := 13
 const BEACH_TOP := -BEACH_ROWS * Grid.UNIT
 const SPOT_WIDTH := COLUMNS * Grid.UNIT
 ## The zones' fish populations (data/zones.csv) are for a spot this wide; wider spots get more.
