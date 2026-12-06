@@ -3,6 +3,30 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.9.1 (version code 10)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• Full tanks look right: the water stays inside the biggest tank's frame, and spilling water runs down the corner posts.
+• Fish in long tanks spread over the whole floor instead of crowding at the back.
+</en-US>
+<de-DE>
+• Volle Becken sehen richtig aus: Das Wasser bleibt im Rahmen des größten Beckens, und überlaufendes Wasser fließt an den Eckpfosten herab.
+• Fische in langen Becken verteilen sich über den ganzen Boden, statt sich hinten zu drängen.
+</de-DE>
+```
+
+### Changes
+
+- **Biggest tank (Ocean dome)**: its water follows the painted frame, so the surface no longer
+  shows above the back rail.
+- **Spilling water** in a full tank pours from the rim at the west and east posts down to the
+  foot of their corners, in every tank; jumping fish leap from and land on the real surface.
+- **Long tanks** (levels 2, 4 and 7): the fish swim along the long side, in lanes spread from the
+  front to the back glass, instead of crowding along the diagonal at the back.
+
 ## 0.9.0 (version code 9)
 
 ### What's new (Play Console)
