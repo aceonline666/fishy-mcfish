@@ -325,7 +325,6 @@ Rules of thumb:
   - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
   - Cape hake (Merluccius capensis) — realistic style, thin outline
   - Kingklip (Genypterus capensis) — realistic style, thin outline
-  - Antarctic krill (Euphausia superba) — realistic style, no outline
   - Crocodile icefish (Chionodraco hamatus) — realistic style, no outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
