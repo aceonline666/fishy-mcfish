@@ -325,7 +325,6 @@ Rules of thumb:
   - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
   - Ammonite (Kosmoceras jason) — realistic style, thin outline
   - Belemnite (Cylindroteuthis puzosiana) — realistic style, thin outline
-  - Ophthalmosaurus (Ophthalmosaurus icenicus) — realistic style, thin outline
   - Muraenosaurus (Muraenosaurus leedsii) — realistic style, thin outline
   - Leedsichthys (Leedsichthys problematicus) — realistic style, thin outline
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
