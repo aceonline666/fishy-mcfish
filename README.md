@@ -322,7 +322,6 @@ Rules of thumb:
 ## TODOs
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Leafy seadragon (Phycodurus eques) — realistic style, no outline
   - Orange roughy (Hoplostethus atlanticus) — realistic style, no outline
   - Pink ling (Genypterus blacodes) — outline too thin at its size (0.34x the cod's)
   - Red sea bream (Pagrus major) — realistic style, no outline
