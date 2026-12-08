@@ -326,7 +326,6 @@ Rules of thumb:
   - Pholidophorus (Pholidophorus sp.) — cute-comic, but outline too thin at its small size (0.38x the cod's)
   - Antarctic silverfish (Pleuragramma antarctica) — cute-comic, but outline too thin at its small size (0.42x the cod's)
   - Bald notothen (Pagothenia borchgrevinki) — cute-comic, but outline too thin at its small size (0.43x the cod's)
-  - Red lionfish (Pterois volitans) — cute-comic, but outline too thin at its small size (0.38x the cod's)
 
 ### Ideas 
 - Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game.
