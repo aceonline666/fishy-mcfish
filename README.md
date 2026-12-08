@@ -323,7 +323,6 @@ Rules of thumb:
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
-  - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Ocean sunfish (Mola mola) — outline too thick at its size (2.5x the cod's)
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
   - Pholidophorus (Pholidophorus sp.) — cute-comic, but outline too thin at its small size (0.38x the cod's)
