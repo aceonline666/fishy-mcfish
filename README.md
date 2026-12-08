@@ -323,7 +323,6 @@ Rules of thumb:
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
-  - Crocodile icefish (Chionodraco hamatus) — realistic style, no outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
   - Antarctic toothfish (Dissostichus mawsoni) — realistic style, thin outline
