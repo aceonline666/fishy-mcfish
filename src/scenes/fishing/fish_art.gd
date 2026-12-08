@@ -73,8 +73,8 @@ const FLAP_DEPTH := 0.35
 ## much the body bobs with each stroke.
 const PADDLE_SHAPES: Dictionary[String, Array] = {
 	"green_sea_turtle": [Vector2(0.6, 0.57), Vector2(0.27, 0.5), 0.38, Vector2(0.0, 1.0), 0.75, Vector4(0.0, 0.32, 0.42, 0.78)],
-	"loggerhead_turtle": [Vector2(0.62, 0.55), Vector2(0.18, 0.5), 0.38],
-	"leatherback_turtle": [Vector2(0.58, 0.56), Vector2(0.17, 0.54), 0.33, Vector2(0.0, 0.85)],
+	"loggerhead_turtle": [Vector2(0.6, 0.6), Vector2(0.22, 0.48), 0.38],
+	"leatherback_turtle": [Vector2(0.6, 0.66), Vector2(0.2, 0.52), 0.38, Vector2(0.0, 0.85)],
 	"plesiosaurus": [Vector2(0.52, 0.5), Vector2(0.27, 0.47), 0.38, Vector2(0.0, 0.64), 0.6],
 	"liopleurodon": [Vector2(0.52, 0.56), Vector2(0.28, 0.5), 0.4, Vector2(0.0, 0.7), 0.7],
 	"metriorhynchus": [Vector2(0.6, 0.72), Vector2(0.3, 0.68), 0.45, Vector2(0.15, 0.72), 0.8],
@@ -87,8 +87,8 @@ const PADDLE_DEFAULT_SHAPE: Array = [Vector2(0.62, 0.55), Vector2(0.2, 0.55), 0.
 ## flippers keep their shape. The swing, its speed and the bob are PADDLE_SHAPES'.
 const PADDLE_FLIPPERS: Dictionary[String, Array] = {
 	"green_sea_turtle": [Vector2(0.63, 0.63), Vector2(0.5, 0.93), 0.04, Vector2(0.26, 0.55), Vector2(0.09, 0.6), 0.035],
-	"loggerhead_turtle": [Vector2(0.6, 0.6), Vector2(0.47, 0.95), 0.06, Vector2(0.24, 0.53), Vector2(0.1, 0.66), 0.055],
-	"leatherback_turtle": [Vector2(0.6, 0.53), Vector2(0.42, 0.96), 0.085, Vector2(0.25, 0.5), Vector2(0.1, 0.68), 0.06],
+	"loggerhead_turtle": [Vector2(0.6, 0.63), Vector2(0.27, 0.93), 0.065, Vector2(0.24, 0.48), Vector2(0.1, 0.58), 0.05],
+	"leatherback_turtle": [Vector2(0.6, 0.72), Vector2(0.36, 0.92), 0.06, Vector2(0.22, 0.5), Vector2(0.1, 0.68), 0.05],
 }
 ## A flipper's band fades out over this much more than its half width, and its swing grows from
 ## nothing at the shoulder to full at this share of the way to the tip.
@@ -116,9 +116,9 @@ const LURES: Dictionary[String, Vector2] = {
 	# The glowing tip of its chin barbel, curled up over the head.
 	"pacific_blackdragon": Vector2(0.888, 0.254),
 	# The light organ at the tip of its whip-like tail.
-	"pelican_eel": Vector2(0.101, 0.091),
+	"pelican_eel": Vector2(0.335, 0.975),
 	# The glowing tip of the long first ray of its dorsal fin.
-	"sloanes_viperfish": Vector2(0.417, 0.01),
+	"sloanes_viperfish": Vector2(0.56, 0.02),
 }
 ## How big a lure's light is drawn next to the anglerfish's (1.0): a slender fish's lure is a
 ## small bead at the end of a long body.
@@ -158,9 +158,9 @@ const JELLY_BELLS: Dictionary[String, Vector2] = {
 ## how far the arms sway (share of the reach), how far they close up and spread again (share of
 ## their angle to the arms' middle), and how fast.
 const TENTACLES: Dictionary[String, Array] = {
-	"ammonite": [Vector2(0.42, 0.5), Vector2(0.08, 0.5), Vector2(0.7, 0.5), 0.1, 0.06, 0.25, 0.6],
-	"belemnite": [Vector2(0.35, 0.4), Vector2(0.07, 0.4), Vector2(0.7, 0.42), 0.05, 0.05, 0.3, 0.6],
-	"chambered_nautilus": [Vector2(0.55, 0.5), Vector2(0.92, 0.6), Vector2(0.3, 0.5), 0.2, 0.05, 0.2, 0.5],
+	"ammonite": [Vector2(0.5, 0.55), Vector2(0.08, 0.55), Vector2(0.72, 0.5), 0.1, 0.06, 0.25, 0.6],
+	"belemnite": [Vector2(0.4, 0.45), Vector2(0.08, 0.45), Vector2(0.7, 0.45), 0.05, 0.05, 0.3, 0.6],
+	"chambered_nautilus": [Vector2(0.6, 0.55), Vector2(0.92, 0.65), Vector2(0.3, 0.5), 0.2, 0.05, 0.2, 0.5],
 	"vampire_squid": [Vector2(0.45, 0.45), Vector2(0.08, 0.5), Vector2(0.85, 0.45), 0.1, 0.05, 0.3, 0.5],
 	"giant_squid": [Vector2(0.5, 0.42), Vector2(0.03, 0.5), Vector2(0.8, 0.4), 0.03, 0.03, 0.2, 0.6],
 	"colossal_squid": [Vector2(0.5, 0.45), Vector2(0.06, 0.42), Vector2(0.8, 0.45), 0.03, 0.035, 0.25, 0.5],
