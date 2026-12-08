@@ -75,7 +75,7 @@ const PADDLE_SHAPES: Dictionary[String, Array] = {
 	"green_sea_turtle": [Vector2(0.6, 0.57), Vector2(0.27, 0.5), 0.38, Vector2(0.0, 1.0), 0.75, Vector4(0.0, 0.32, 0.42, 0.78)],
 	"loggerhead_turtle": [Vector2(0.6, 0.6), Vector2(0.22, 0.48), 0.38],
 	"leatherback_turtle": [Vector2(0.6, 0.66), Vector2(0.2, 0.52), 0.38, Vector2(0.0, 0.85)],
-	"plesiosaurus": [Vector2(0.52, 0.5), Vector2(0.27, 0.47), 0.38, Vector2(0.0, 0.64), 0.6],
+	"plesiosaurus": [Vector2(0.47, 0.42), Vector2(0.26, 0.42), 0.37, Vector2(0.0, 0.6), 0.6],
 	"liopleurodon": [Vector2(0.52, 0.56), Vector2(0.28, 0.5), 0.4, Vector2(0.0, 0.7), 0.7],
 	"metriorhynchus": [Vector2(0.6, 0.72), Vector2(0.3, 0.68), 0.45, Vector2(0.15, 0.72), 0.8],
 }
