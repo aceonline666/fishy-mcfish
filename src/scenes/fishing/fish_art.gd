@@ -164,11 +164,11 @@ const TENTACLES: Dictionary[String, Array] = {
 	"vampire_squid": [Vector2(0.45, 0.45), Vector2(0.08, 0.5), Vector2(0.85, 0.45), 0.1, 0.05, 0.3, 0.5],
 	"giant_squid": [Vector2(0.5, 0.42), Vector2(0.03, 0.5), Vector2(0.8, 0.4), 0.03, 0.03, 0.2, 0.6],
 	"colossal_squid": [Vector2(0.5, 0.45), Vector2(0.06, 0.42), Vector2(0.8, 0.45), 0.03, 0.035, 0.25, 0.5],
-	"japanese_flying_squid": [Vector2(0.5, 0.42), Vector2(0.05, 0.4), Vector2(0.8, 0.42), 0.03, 0.035, 0.25, 0.6],
+	"japanese_flying_squid": [Vector2(0.38, 0.5), Vector2(0.08, 0.5), Vector2(0.65, 0.5), 0.03, 0.035, 0.25, 0.6],
 	"curled_octopus": [Vector2(0.55, 0.45), Vector2(0.05, 0.5), Vector2(0.85, 0.45), 0.03, 0.045, 0.25, 0.5],
 	"giant_pacific_octopus": [Vector2(0.66, 0.5), Vector2(0.07, 0.5), Vector2(0.9, 0.45), 0.03, 0.04, 0.25, 0.5],
 	"common_octopus": [Vector2(0.6, 0.45), Vector2(0.08, 0.45), Vector2(0.85, 0.45), 0.03, 0.04, 0.25, 0.5],
-	"portuguese_man_o_war": [Vector2(0.62, 0.4), Vector2(0.6, 1.0), Vector2(0.5, 0.15), 0.05, 0.04, 0.0, 0.25],
+	"portuguese_man_o_war": [Vector2(0.5, 0.42), Vector2(0.5, 1.0), Vector2(0.5, 0.15), 0.05, 0.04, 0.0, 0.25],
 }
 const TENTACLES_DEFAULT: Array = [Vector2(0.4, 0.5), Vector2(0.05, 0.5), Vector2(0.8, 0.5), 0.1, 0.05, 0.2, 0.5]
 ## Waves along the arms, and how much neighbouring arms sway out of step (waves around the root).
