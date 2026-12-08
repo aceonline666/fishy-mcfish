@@ -38,6 +38,9 @@ var _face := Vector2.ZERO
 var _horror := false
 ## --birds: with --view, a flight of the location's seabirds sets off right away.
 var _birds := false
+## --species=id,id,...: instead of the store shots, one shot per species: three of it swimming
+## around the wader in the middle of its zone (to compare sprites before and after a redraw).
+var _species := PackedStringArray()
 ## --find: with --view, the wader picks up the location's waiting rare find (Curiosities), and
 ## its page in the Fishpedia opens.
 var _go_to_find := false
@@ -78,6 +81,8 @@ func _ready() -> void:
 			_location = arg.trim_prefix("--location=")
 		elif arg.begins_with("--frames="):
 			_frames = arg.trim_prefix("--frames=").to_int()
+		elif arg.begins_with("--species="):
+			_species = arg.trim_prefix("--species=").split(",")
 		elif arg.begins_with("--every="):
 			_every = arg.trim_prefix("--every=").to_float()
 	DirAccess.make_dir_recursive_absolute(_out_dir)
@@ -93,6 +98,11 @@ func _run() -> void:
 	_viewport.size = SIZE
 	_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(_viewport)
+	if not _species.is_empty():
+		for id in _species:
+			await _shot_species(id)
+		get_tree().quit()
+		return
 	if _view != Vector2.INF:
 		await _shot_view()
 		get_tree().quit()
@@ -180,6 +190,27 @@ func _shot_view() -> void:
 		if frame > 0:
 			await get_tree().create_timer(_every).timeout
 		await _capture("view_%d_%d%s" % [_view.x, _view.y, "" if _frames == 1 else "_%d" % frame])
+
+
+## Three of one species around the wader in the middle of the first zone it lives in, at noon.
+func _shot_species(id: String) -> void:
+	var home: ZoneDef = null
+	for zone: ZoneDef in DataRegistry.zones:
+		if zone.spawns.has(id) or zone.night_spawns.has(id):
+			home = zone
+			break
+	if home == null:
+		push_error("No zone holds %s" % id)
+		return
+	DayCycle.override_hour = 12.0
+	var state := _state([home.location], home.order)
+	state.here().gear_level = maxi(home.gear_level, home.order)
+	var spot := await _start(state)
+	var at := Vector2(1000.0, (home.depth_start + home.depth_end) * 0.5)
+	_place(spot, at)
+	_spawn_around(spot, at, [id, id, id])
+	await get_tree().create_timer(1.0).timeout
+	await _capture("species_" + id)
 
 
 ## Inside the gear shop.
