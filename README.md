@@ -326,7 +326,6 @@ Rules of thumb:
   - Cape hake (Merluccius capensis) — realistic style, thin outline
   - Kingklip (Genypterus capensis) — realistic style, thin outline
   - Sloane's viperfish (Chauliodus sloani) — realistic style, thin outline
-  - Pelican eel (Eurypharynx pelecanoides) — realistic style, thin outline
   - Antarctic krill (Euphausia superba) — realistic style, no outline
   - Crocodile icefish (Chionodraco hamatus) — realistic style, no outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
