@@ -334,6 +334,7 @@ Rules of thumb:
   - Giant oarfish (Regalecus glesne) — realistic style, no outline
   - Knysna seahorse (Hippocampus capensis) — realistic style, thin outline
   - Galjoen (Dichistius capensis) — realistic style, thin outline
+  - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
