@@ -345,6 +345,7 @@ Rules of thumb:
   - Ocean sunfish (Mola mola) — outline too thick at its size (2.5x the cod's)
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
   - Antarctic silverfish (Pleuragramma antarctica) — cute-comic, but outline too thin at its small size (0.42x the cod's)
+  - Japanese flying squid (Todarodes pacificus) — cute-comic, but outline too thin at its small size (0.22x the cod's)
 
 ### Ideas 
 - Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game.
