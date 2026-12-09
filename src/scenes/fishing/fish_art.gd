@@ -74,7 +74,7 @@ const FLAP_DEPTH := 0.35
 const PADDLE_SHAPES: Dictionary[String, Array] = {
 	"green_sea_turtle": [Vector2(0.6, 0.57), Vector2(0.27, 0.5), 0.38, Vector2(0.0, 1.0), 0.75, Vector4(0.0, 0.32, 0.42, 0.78)],
 	"loggerhead_turtle": [Vector2(0.62, 0.55), Vector2(0.18, 0.5), 0.38],
-	"leatherback_turtle": [Vector2(0.6, 0.66), Vector2(0.2, 0.52), 0.38, Vector2(0.0, 0.85)],
+	"leatherback_turtle": [Vector2(0.58, 0.56), Vector2(0.17, 0.54), 0.33, Vector2(0.0, 0.85)],
 	"plesiosaurus": [Vector2(0.47, 0.42), Vector2(0.26, 0.42), 0.37, Vector2(0.0, 0.6), 0.6],
 	"liopleurodon": [Vector2(0.6, 0.5), Vector2(0.38, 0.45), 0.5, Vector2(0.0, 0.78), 0.7],
 	"metriorhynchus": [Vector2(0.6, 0.72), Vector2(0.3, 0.68), 0.45, Vector2(0.15, 0.72), 0.8],
@@ -88,7 +88,7 @@ const PADDLE_DEFAULT_SHAPE: Array = [Vector2(0.62, 0.55), Vector2(0.2, 0.55), 0.
 const PADDLE_FLIPPERS: Dictionary[String, Array] = {
 	"green_sea_turtle": [Vector2(0.63, 0.63), Vector2(0.5, 0.93), 0.04, Vector2(0.26, 0.55), Vector2(0.09, 0.6), 0.035],
 	"loggerhead_turtle": [Vector2(0.6, 0.6), Vector2(0.47, 0.95), 0.06, Vector2(0.24, 0.53), Vector2(0.1, 0.66), 0.055],
-	"leatherback_turtle": [Vector2(0.6, 0.72), Vector2(0.36, 0.92), 0.06, Vector2(0.22, 0.5), Vector2(0.1, 0.68), 0.05],
+	"leatherback_turtle": [Vector2(0.6, 0.53), Vector2(0.42, 0.96), 0.085, Vector2(0.25, 0.5), Vector2(0.1, 0.68), 0.06],
 }
 ## A flipper's band fades out over this much more than its half width, and its swing grows from
 ## nothing at the shoulder to full at this share of the way to the tip.
