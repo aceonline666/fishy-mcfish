@@ -326,6 +326,7 @@ Rules of thumb:
   - Weedy seadragon (Phyllopteryx taeniolatus) — realistic style, no outline
   - Loggerhead turtle (Caretta caretta) — realistic style, no outline
   - Opah (Lampris guttatus) — realistic style, thin outline
+  - Japanese spider crab (Macrocheira kaempferi) — realistic style, no outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
