@@ -341,6 +341,7 @@ Rules of thumb:
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
   - Giant sea spider (Colossendeis megalonyx) — realistic style, no outline
+  - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
