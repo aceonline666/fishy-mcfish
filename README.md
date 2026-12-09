@@ -338,6 +338,7 @@ Rules of thumb:
   - Leatherback turtle (Dermochelys coriacea) — realistic style, thin outline
   - Pelican eel (Eurypharynx pelecanoides) — realistic style, thin outline
   - Whale shark (Rhincodon typus) — realistic texture, thin outline
+  - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
