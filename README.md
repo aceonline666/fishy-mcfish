@@ -328,6 +328,7 @@ Rules of thumb:
   - Opah (Lampris guttatus) — realistic style, thin outline
   - Japanese spider crab (Macrocheira kaempferi) — realistic style, no outline
   - Giant isopod (Bathynomus giganteus) — realistic style, no outline
+  - Frilled shark (Chlamydoselachus anguineus) — realistic style, thin outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
