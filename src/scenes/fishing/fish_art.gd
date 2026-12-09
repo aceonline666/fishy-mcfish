@@ -116,7 +116,7 @@ const LURES: Dictionary[String, Vector2] = {
 	# The glowing tip of its chin barbel, curled up over the head.
 	"pacific_blackdragon": Vector2(0.888, 0.254),
 	# The light organ at the tip of its whip-like tail.
-	"pelican_eel": Vector2(0.335, 0.975),
+	"pelican_eel": Vector2(0.101, 0.091),
 	# The glowing tip of the long first ray of its dorsal fin.
 	"sloanes_viperfish": Vector2(0.56, 0.02),
 }

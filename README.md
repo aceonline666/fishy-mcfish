@@ -336,6 +336,7 @@ Rules of thumb:
   - Galjoen (Dichistius capensis) — realistic style, thin outline
   - Portuguese man o' war (Physalia physalis) — soft glowing style, no outline
   - Leatherback turtle (Dermochelys coriacea) — realistic style, thin outline
+  - Pelican eel (Eurypharynx pelecanoides) — realistic style, thin outline
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
 
 ### Ideas 
