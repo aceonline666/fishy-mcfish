@@ -320,6 +320,8 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Make mako sharks much faster - they are the fastest shark. Maybe in general add some speed attribute to the species.
+- In the "streaming" zones, the fish should just come from the side that matches in which direction the stream goes. That would avoid jellyfish to go against the stream which is totally unrealistic.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Frilled shark (Chlamydoselachus anguineus) — realistic style, thin outline
@@ -347,6 +349,7 @@ Rules of thumb:
 - Add more species - mostly the well known ones:
   - Seals (North Sea)
   - Hammerhead Shark
+  - Swordfish
   - Seasnakes (Australia?)
   - Flying Fish
   - Walrus
