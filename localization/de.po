@@ -914,8 +914,8 @@ msgstr "Seine Larven haben Augen auf langen Stielen, und der schwarze erwachsene
 msgid "Vampire squid"
 msgstr "Vampirtintenfisch"
 
-msgid "Despite its name it eats drifting marine snow, and it turns itself inside out like a cloak when scared."
-msgstr "Trotz seines Namens frisst er treibenden Meeresschnee, und bei Gefahr stülpt er sich wie einen Umhang um."
+msgid "Despite its name it eats drifting marine snow. It has no ink: when scared, it squirts sticky mucus full of glowing blue specks from its arm tips to dazzle attackers."
+msgstr "Trotz seines Namens frisst er treibenden Meeresschnee. Tinte hat er keine: Bei Gefahr spritzt er aus den Armspitzen klebrigen Schleim voller blau leuchtender Pünktchen, der Angreifer blendet."
 
 msgid "West Indian Ocean coelacanth"
 msgstr "Komoren-Quastenflosser"
