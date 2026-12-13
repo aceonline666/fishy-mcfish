@@ -3,6 +3,49 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.10.0 (version code 12)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• 48 sea creatures freshly drawn, from turtles and seadragons to the whale shark.
+• Japanese flying squid glide over the water as a school.
+• The mako is now the fastest shark.
+• In the Kuroshio and the Polar Front, fish come in upstream and swim with the current.
+• The gear shop is one new painting, with a travel desk by the door.
+• The biggest tank has a glass roof.
+</en-US>
+<de-DE>
+• 48 Meerestiere neu gezeichnet, von Schildkröten und Fetzenfischen bis zum Walhai.
+• Japanische Flugkalmare gleiten im Schwarm über das Wasser.
+• Der Makohai ist jetzt der schnellste Hai.
+• Im Kuroshio und an der Polarfront kommen die Fische stromaufwärts und schwimmen mit der Strömung.
+• Der Ausrüstungsladen ist ein neues Gemälde, mit Reiseschalter an der Tür.
+• Das größte Becken hat ein Glasdach.
+</de-DE>
+```
+
+### Changes
+
+- **Species sprites**: 48 species redrawn in the cute-comic style, among them both turtles, the
+  octopus, the seadragons and seahorse, the frilled, goblin and whale shark, the oarfish,
+  snailfish, isopod, spider crab, pelican eel, man o' war and the fossil reptiles. Arm, flipper
+  and lure points follow the new drawings.
+- **Swim speed per species**: a `speed` column in `species.csv` (1.0 when empty) replaces the
+  hard-coded slow jellyfish and crabs; the shortfin mako swims twice as fast as before.
+- **Currents**: in the Kuroshio and the Polar Front, fish enter from the upstream side and are
+  carried downstream; fish swept out of view are replaced upstream. Fleeing fish still dart
+  against the current.
+- **Japanese flying squid** jet out of the water when chased (and now and then on their own),
+  glide low and fast in a flat arc and dive back in; the school takes off together, and jumps away
+  when one of them is caught.
+- **Gear shop**: the room is one painting with a travel desk and both travel pads by the door;
+  the pads are smaller and spread out so the wader can walk between them, and the wader walks
+  behind the middle pile, the travel desk and the basket stack.
+- **Level 7 tank** redrawn with its posts on the corners and a low glass roof on brass ribs.
+- **Beach** ends a row above the last of the six seller booths.
+
 ## 0.9.2 (version code 11)
 
 ### What's new (Play Console)
