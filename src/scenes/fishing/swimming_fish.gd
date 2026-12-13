@@ -34,6 +34,12 @@ const HELD_WIGGLE_MULT := 3.0
 ## A current carries a fish at most this share of its own cruising speed, so even slow swimmers
 ## make headway against it.
 const MAX_CURRENT_SHARE := 0.5
+## In a current fish swim with it: weight of the pull downstream in their steering. They do not
+## turn back at the downstream end of their water but drift out of it (swept_away()).
+const CURRENT_PULL := 1.0
+## How far past the downstream end of its water a fish is out of view, plus half its length: the
+## same distance new fish start off-stage (FishingScene._spawn_group).
+const SWEPT_AWAY_MARGIN := 150.0
 ## Species that leap out of the water now and then, in an arc over the surface: the dolphin, and
 ## the orca and great whales breaching.
 const LEAPERS: Array[String] = [
@@ -283,6 +289,23 @@ func catch_radius() -> float:
 	return body_length * 0.2
 
 
+## True once the current has carried the fish out of the downstream end of its water, out of
+## view: the scene lets it go, and new fish come in upstream.
+func swept_away() -> bool:
+	if current == Vector2.ZERO or is_held():
+		return false
+	var beyond := area.rect.grow(SWEPT_AWAY_MARGIN + body_length * 0.5)
+	return not beyond.has_point(ground_position) and current.dot(ground_position - area.center()) > 0.0
+
+
+## Towards the middle of its water; in a current only across it, so the fish swims on downstream.
+func _way_back() -> Vector2:
+	var back := ground_position.direction_to(area.center())
+	if current != Vector2.ZERO:
+		back -= back.project(current)
+	return back
+
+
 ## Moves the fish one step, keeping to its home area. Fish flee from `threat` (the wader)
 ## within `threat_radius`. `school` holds all swimming fish; only nearby fish of the same
 ## species matter.
@@ -292,7 +315,9 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	var steer := Vector2.from_angle(heading).rotated(_wander * WANDER_ANGLE)
 	# Giants turn back earlier, so their head and tail do not reach far past the zone.
 	if not area.contains(ground_position, maxf(EDGE_MARGIN, body_length * 0.25)):
-		steer += ground_position.direction_to(area.center()) * 2.0
+		steer += _way_back() * 2.0
+	if current != Vector2.ZERO:
+		steer += current.normalized() * CURRENT_PULL
 	# Off screen (hidden by the scene) fish skip schooling and drawing.
 	if visible and CatchRules.swims_in_groups(species):
 		steer += _schooling(school)

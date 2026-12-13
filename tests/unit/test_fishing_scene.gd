@@ -503,6 +503,28 @@ func test_the_reef_has_its_own_business_from_scratch() -> void:
 	assert_eq(reef_tank.fish[0].species_id, "ocellaris_clownfish")
 
 
+## In the Kuroshio, which flows west, new fish come in from the east and swim west with it.
+func test_fish_come_in_upstream_in_a_current() -> void:
+	var state := GameState.state
+	state.unlocked_locations.append("japan")
+	state.current_location = "japan"
+	var japan: Control = FishingSceneFile.instantiate()
+	japan.auto_spawn = false
+	add_child_autofree(japan)
+	await wait_process_frames(2)
+	var index: int = japan._zones.find(DataRegistry.zones.filter(func(z: ZoneDef) -> bool: return z.id == "kuroshio")[0])
+	var area: PlayArea = japan._zone_areas[index]
+	for i in 10:
+		japan._spawn_group(index, false)
+		japan._spawn_group(index, true)
+	var fish: Array = japan._fish.filter(func(f: SwimmingFish) -> bool: return f.zone.id == "kuroshio")
+	assert_gt(fish.size(), 0)
+	for f: SwimmingFish in fish:
+		assert_lt(cos(f.heading), 0.0, "%s swims west, with the current" % f.species.id)
+		if not area.contains(f.ground_position):
+			assert_gt(f.ground_position.x, area.rect.end.x, "%s comes in from the east" % f.species.id)
+
+
 func test_holding_on_the_store_square_walks_the_wader_onto_it() -> void:
 	var store: ActionSquare = _scene.square("store")
 	var square_screen: Vector2 = _scene.ground_to_scene(store.ground_center)

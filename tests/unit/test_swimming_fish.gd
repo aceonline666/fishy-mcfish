@@ -21,16 +21,51 @@ func _travel(fish: SwimmingFish, seconds: float) -> float:
 	return fish.ground_position.x - start
 
 
-func test_current_carries_fish_with_it_faster_than_against_it() -> void:
+func test_current_carries_fish_with_it() -> void:
 	seed(1)
 	var with_current := _travel(_fish(0.0, Vector2(108.0, 0.0)), 1.0)
 	seed(1)
 	var still := _travel(_fish(0.0, Vector2.ZERO), 1.0)
-	seed(1)
-	var against := -_travel(_fish(PI, Vector2(108.0, 0.0)), 1.0)
 	assert_gt(with_current, still)
-	assert_gt(still, against)
-	assert_gt(against, 0.0, "it still makes headway against the current")
+
+
+## Jellyfish and fish do not swim against a current: one heading upstream turns round.
+func test_fish_in_a_current_turn_to_swim_with_it() -> void:
+	seed(1)
+	var fish := _fish(PI, Vector2(108.0, 0.0))
+	_travel(fish, 3.0)
+	assert_gt(fish.velocity.x, 0.0)
+	assert_gt(_travel(fish, 2.0), 0.0)
+
+
+## Chased, a fish still makes headway against the current.
+func test_a_fleeing_fish_makes_headway_against_the_current() -> void:
+	seed(1)
+	var fish := _fish(PI, Vector2(108.0, 0.0))
+	var start := fish.ground_position.x
+	var school: Array[SwimmingFish] = []
+	for i in 30:
+		fish.simulate(1.0 / 30.0, fish.ground_position + Vector2(50.0, 0.0), 200.0, school)
+	assert_lt(fish.ground_position.x, start)
+
+
+## In a current a fish does not turn back at the end of its water but drifts out of it, and is
+## swept away once out of view; without one it keeps to its water.
+func test_a_current_sweeps_fish_out_downstream() -> void:
+	var area := PlayArea.new(Rect2(0.0, 0.0, 1000.0, 1000.0))
+	var swept: SwimmingFish = autofree(SwimmingFish.new())
+	swept.setup(FishArt.for_species(DataRegistry.species["atlantic_mackerel"]), DataRegistry.zones[0], area, Vector2(800.0, 500.0), 0.0)
+	swept.current = Vector2(108.0, 0.0)
+	var kept: SwimmingFish = autofree(SwimmingFish.new())
+	kept.setup(FishArt.for_species(DataRegistry.species["atlantic_mackerel"]), DataRegistry.zones[0], area, Vector2(800.0, 500.0), 0.0)
+	var school: Array[SwimmingFish] = []
+	for i in 300:
+		swept.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+		kept.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+	assert_true(swept.swept_away())
+	assert_gt(swept.ground_position.x, area.rect.end.x)
+	assert_false(kept.swept_away())
+	assert_true(area.contains(kept.ground_position, -300.0), "turned back")
 
 
 ## Simulates `seconds` with the wader far away; returns the highest leap seen and the splashes.

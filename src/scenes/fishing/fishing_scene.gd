@@ -29,7 +29,8 @@ const BAIT_BALLS: Dictionary[String, Array] = {
 }
 ## Zones whose current carries the wader and the fish along, in ground units per second: the
 ## Kuroshio sweeps them westward, about a fifth of the wader's swimming speed there, the Antarctic
-## Circumpolar Current at the polar front eastward. Fish swim faster with it and slower against it.
+## Circumpolar Current at the polar front eastward. Fish come in upstream, swim with it and drift
+## out downstream (SwimmingFish.swept_away()).
 const CURRENTS: Dictionary[String, Vector2] = {"kuroshio": Vector2(-108.0, 0.0), "polar_front": Vector2(108.0, 0.0)}
 ## Zones with ice floes on the surface (IceFloes): how many.
 const ICE_FLOES: Dictionary[String, int] = {"pack_ice": 11}
@@ -573,6 +574,9 @@ func _process(delta: float) -> void:
 		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
 		fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
 		fish.simulate(delta, wader.ground_position, THREAT_RADIUS, _fish)
+	for fish: SwimmingFish in _fish.filter(func(f: SwimmingFish) -> bool: return f.swept_away()):
+		_fish.erase(fish)
+		fish.queue_free()
 	_check_catches(delta)
 	_update_chest(delta)
 	_update_find()
@@ -1106,22 +1110,24 @@ func _zone_fish_count(zone_index: int) -> int:
 
 
 ## Spawns a group (a school, a pod, a pair or a single fish; the species' `group`) in a zone. Beyond the left or right edge of the
-## zone unless `inside` is set, so new fish swim in.
+## zone unless `inside` is set, so new fish swim in. In a current (CURRENTS) they come in upstream
+## and swim with it.
 func _spawn_group(zone_index: int, inside: bool) -> void:
 	var area := _zone_areas[zone_index]
 	var spawns := _zone_night_spawns if DayCycle.darkness() > 0.5 else _zone_spawns
 	var id := spawns[zone_index].pick(rng)
 	var def := DataRegistry.species[id]
+	var current: Vector2 = CURRENTS.get(_zones[zone_index].id, Vector2.ZERO)
 	var rect := area.rect
 	var origin: Vector2
 	var heading: float
 	if inside:
 		origin = area.random_point(rng, 60.0)
-		heading = rng.randf() * TAU
+		heading = current.angle() if current != Vector2.ZERO else rng.randf() * TAU
 	else:
-		var from_left := rng.randf() < 0.5
+		var from_left := current.x > 0.0 if current.x != 0.0 else rng.randf() < 0.5
 		# Giants start further out, so they do not pop up half in view.
-		var offstage := 150.0 + CatchRules.body_length(def) * 0.5
+		var offstage := SwimmingFish.SWEPT_AWAY_MARGIN + CatchRules.body_length(def) * 0.5
 		origin = Vector2(rect.position.x - offstage if from_left else rect.end.x + offstage,
 				rng.randf_range(rect.position.y + 40.0, rect.end.y - 40.0))
 		heading = origin.direction_to(area.center()).angle()
