@@ -3,6 +3,49 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## Unreleased
+
+### What's new (Play Console)
+
+```
+<en-US>
+• A see-through joystick at the bottom of the screen for walking.
+• Squids and octopuses squirt ink and jet away just before your net reaches them.
+• The vampire squid squirts glowing blue mucus instead.
+• Lanternfish, krill, viperfish and other deep-sea animals glow with their own light organs.
+• Find Dad's camp on your own: no more arrow.
+• Simple on/off toggles for sound and music.
+• Only epic and legendary animals sparkle.
+</en-US>
+<de-DE>
+• Ein durchsichtiger Joystick am unteren Bildschirmrand zum Laufen.
+• Kalmare und Kraken spritzen Tinte und schießen davon, kurz bevor dein Kescher sie erreicht.
+• Der Vampirtintenfisch spritzt stattdessen leuchtend blauen Schleim.
+• Laternenfische, Krill, Vipernfische und andere Tiefseetiere leuchten mit eigenen Leuchtorganen.
+• Papas Lager findest du jetzt selbst: kein Pfeil mehr.
+• Einfache An/Aus-Schalter für Ton und Musik.
+• Nur epische und legendäre Tiere funkeln.
+</de-DE>
+```
+
+### Changes
+
+- **Joystick**: a fixed, see-through stick at the bottom centre of the fishing scene and the gear
+  shop (`MoveStick`); the further it is pushed, the faster the wader walks. Tapping to walk still
+  works.
+- **Dad's camp**: the Jurassic Sea's tutorial no longer points an arrow at the camp; the smoke
+  card stays.
+- **Light organs** (`FishArt.PHOTOPHORES`): the skinnycheek lanternfish, Antarctic krill (also in
+  bait balls), vampire squid, Sloane's viperfish and the colossal squid's eyes glow, faint by day
+  and bright at night and in the deep. The pelican eel's light sits on its tail tip again.
+- **Ink**: squids, octopuses and belemnites squirt a cloud of ink towards the net just before it
+  reaches them and jet a few metres away, at most every 5 s; the ink takes on the water's tint.
+  The vampire squid squirts a lingering cloud of glowing blue mucus (fun fact updated).
+- **Sound menu**: sound and music switches are plain toggles, pressed in when on, with white text
+  (the red/green text changed with the button state).
+- **Sparkles** only on epic and legendary species.
+- **Tests**: the current test no longer fails at random.
+
 ## 0.10.0 (version code 12)
 
 ### What's new (Play Console)
