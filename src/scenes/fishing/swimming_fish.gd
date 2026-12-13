@@ -98,10 +98,20 @@ const FLASH_CYCLE := 3.2
 const PHOTOPHORE_DAY := 0.2
 const PHOTOPHORE_MIN_RADIUS := 2.0
 
+## Squids, octopuses and belemnites (which had ink sacs too) squirt ink when the wader scares
+## them, at most once every INK_PAUSE seconds. The vampire squid and the nautilus have no ink sac.
+const INKERS: Array[String] = [
+	"giant_squid", "colossal_squid", "japanese_flying_squid", "belemnite", "curled_octopus",
+	"common_octopus", "giant_pacific_octopus", "southern_blue_ringed_octopus",
+]
+const INK_PAUSE := 8.0
+
 ## The fish broke through the surface, leaving the water or diving back in.
 signal splashed(fish: SwimmingFish)
 ## A great whale blew (SPOUTS): the scene shows the spout at blowhole_position().
 signal blew(fish: SwimmingFish)
+## A squid or octopus squirted ink (INKERS): the scene shows the cloud at ink_position().
+signal inked(fish: SwimmingFish)
 
 var species: SpeciesDef
 var art: FishArt
@@ -136,6 +146,8 @@ var _leap_pause := 0.0
 ## Seconds since the last flight ended (GLIDERS).
 var _rest := 0.0
 var _blow_pause := 0.0
+## Seconds until it can squirt ink again (INKERS).
+var _ink_pause := 0.0
 ## The lure's light of anglerfish (or the pelican eel's light organ), drawn additively over the
 ## fish (Glow), or null.
 var _glow: Node2D
@@ -242,6 +254,31 @@ func blowhole_position() -> Vector2:
 	return position + _view_transform() * at
 
 
+## True for squids and octopuses, which squirt ink when scared (INKERS).
+func inks() -> bool:
+	return INKERS.has(species.id)
+
+
+## Where the ink comes out on screen, in the coordinates of the fish's parent: on the side of
+## the wader, so the cloud hangs between them.
+func ink_position() -> Vector2:
+	return position + ink_drift() * body_length * 0.3
+
+
+## The screen direction the ink drifts: back towards the wader, against the way the fish flees.
+func ink_drift() -> Vector2:
+	var away := _flee_direction if _flee_direction != Vector2.ZERO else Vector2.from_angle(heading)
+	return -Iso.to_screen(away).normalized()
+
+
+## Squirts ink if it can: in view, in the water, free and not too soon after the last time.
+func _squirt_ink() -> void:
+	if not inks() or _ink_pause > 0.0 or not visible or is_leaping():
+		return
+	_ink_pause = INK_PAUSE
+	inked.emit(self)
+
+
 ## 1 if the fish faces right on screen, -1 if left.
 func facing() -> float:
 	return signf(_view_transform().x.x) if _view_transform().x.x != 0.0 else 1.0
@@ -335,8 +372,11 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		speed *= HELD_SPEED_MULT
 	else:
 		if ground_position.distance_to(threat) < threat_radius:
+			var fresh_scare := _flee_timer <= 0.0
 			_flee_timer = FLEE_SECONDS
 			_flee_direction = away_from_threat
+			if fresh_scare:
+				_squirt_ink()
 			fly_soon(randf_range(0.0, 0.25))
 		if _flee_timer > 0.0:
 			_flee_timer -= delta
@@ -369,6 +409,7 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		_update_leap(delta)
 	if spouts():
 		_update_blow(delta)
+	_ink_pause -= delta
 	if visible:
 		_update_water_depth()
 		queue_redraw()

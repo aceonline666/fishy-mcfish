@@ -248,3 +248,48 @@ func test_a_flying_squid_school_takes_off_together() -> void:
 		other.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
 	assert_true(other.is_leaping(), "it follows the leader")
 	assert_false(leader.is_leaping())
+
+
+func _species_fish(id: String) -> SwimmingFish:
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species[id]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	return fish
+
+
+## Squids and octopuses squirt ink when the wader scares them, once, then not again for a while;
+## the vampire squid and the nautilus have no ink sac.
+func test_scared_squids_and_octopuses_squirt_ink_now_and_then() -> void:
+	for id: String in SwimmingFish.INKERS:
+		assert_true(DataRegistry.species.has(id), "%s is a species" % id)
+	for id: String in ["vampire_squid", "chambered_nautilus", "atlantic_mackerel"]:
+		assert_false(_species_fish(id).inks(), "%s has no ink" % id)
+	var octopus := _species_fish("common_octopus")
+	assert_true(octopus.inks())
+	var squirts := [0]
+	octopus.inked.connect(func(_fish: SwimmingFish) -> void: squirts[0] += 1)
+	var school: Array[SwimmingFish] = []
+	var wader := octopus.ground_position + Vector2(-60.0, 0.0)
+	octopus.simulate(1.0 / 30.0, wader, 200.0, school)
+	assert_eq(squirts[0], 1, "squirts when scared")
+	assert_lt(octopus.ink_drift().x, 0.0, "the ink drifts back towards the wader")
+	assert_lt(octopus.ink_position().x, octopus.position.x, "the ink comes out on the wader's side")
+	for i in 60:
+		octopus.simulate(1.0 / 30.0, octopus.ground_position + Vector2(-60.0, 0.0), 200.0, school)
+	assert_eq(squirts[0], 1, "not again while chased")
+	for i in int(SwimmingFish.INK_PAUSE * 30.0):
+		octopus.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+	octopus.simulate(1.0 / 30.0, octopus.ground_position + Vector2(-60.0, 0.0), 200.0, school)
+	assert_eq(squirts[0], 2, "again once the pause is over")
+
+
+func test_an_ink_cloud_fades_and_frees_itself() -> void:
+	var cloud: InkCloud = InkCloud.new()
+	add_child(cloud)
+	cloud.setup(5000.0, Vector2.RIGHT, RandomNumberGenerator.new())
+	assert_eq(cloud.size, InkCloud.MAX_SIZE, "even a giant squid's cloud keeps to a size")
+	cloud._process(InkCloud.DURATION * 0.5)
+	assert_false(cloud.is_done())
+	cloud._process(InkCloud.DURATION)
+	assert_true(cloud.is_done())
+	await wait_process_frames(1)
+	assert_false(is_instance_valid(cloud), "gone once the ink has faded")

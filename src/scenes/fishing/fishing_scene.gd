@@ -668,6 +668,8 @@ func _spawn_fish_in(zone_index: int, species_id: String, at: Vector2, heading: f
 		fish.splashed.connect(_on_fish_splashed)
 	if fish.spouts():
 		fish.blew.connect(_on_fish_blew)
+	if fish.inks():
+		fish.inked.connect(_on_fish_inked)
 	_entities.add_child(fish)
 	_fish.append(fish)
 	return fish
@@ -711,6 +713,15 @@ func _on_fish_blew(fish: SwimmingFish) -> void:
 	_effects.add_child(spout)
 	_ripple(fish.blowhole_position(), fish.body_length * 0.12)
 	Sfx.play(&"blow", rng.randf_range(0.9, 1.05) / sqrt(fish.leap_size()), -4.0)
+
+
+## A scared squid or octopus squirting ink: a dark cloud between it and the wader, and a soft plop.
+func _on_fish_inked(fish: SwimmingFish) -> void:
+	var cloud := InkCloud.new()
+	cloud.setup(fish.body_length, fish.ink_drift(), rng)
+	cloud.position = fish.ink_position()
+	_effects.add_child(cloud)
+	Sfx.play(&"plop", rng.randf_range(0.7, 0.85), -8.0)
 
 
 func fish_count() -> int:

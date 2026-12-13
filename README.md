@@ -112,7 +112,7 @@ A species' room in the tank (`space_l`) and the tank it needs (`min_tank_l`) fol
 or a smaller tank (`tests/unit/test_game_data.gd` checks it).
 
 **Game menu** (cog button): save, load (back to the last save) or start a new game after a
-confirmation; sound effects and music each with an on/off switch and a volume slider; language. Settings are kept in
+confirmation; sound effects and music each with an on/off toggle (pressed in when on) and a volume slider; language. Settings are kept in
 `user://settings.cfg`, apart from the save.
 
 **Day, night and weather:** a whole day passes in 20 minutes (or follows the device clock, or
@@ -126,7 +126,9 @@ of Stars" on Vaadhoo in the Maldives (`GlowingShore`). Glowing species carry the
 organ (`FishArt.LURES`) or rows of small light organs (`FishArt.PHOTOPHORES`: the skinnycheek
 lanternfish, Antarctic krill, vampire squid, Sloane's viperfish and the colossal squid's eyes),
 faint by day and bright at night and in the deep, drawn over the night's tint; krill bait balls
-glimmer as a swarm. The weather comes in random spells of sun,
+glimmer as a swarm. Squids, octopuses and belemnites squirt a cloud of ink between
+themselves and the wader when it scares them (`SwimmingFish.INKERS`, `InkCloud`); the vampire
+squid and the nautilus have no ink sac. The weather comes in random spells of sun,
 rain and storm, or is always one of them, chosen in the menu (`Weather`, `WeatherCycle`): rain
 greys the world, falls in streaks and rings the water, hides the sun and the moon on the water; a
 storm brings lightning with thunder, higher waves and the open sea's swell close in, and keeps
@@ -326,9 +328,7 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Squids squirting out ink when you approach them.
-- 
-- Sound "Off" and "On" buttons are sometimes red / green but not consistent. Should be simple toggle buttons.
+- Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
@@ -342,7 +342,7 @@ Rules of thumb:
   - Red lionfish (Pterois volitans) — cute-comic, but outline too thin at its small size (0.38x the cod's)
 
 ### Ideas 
-- Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game.
+- Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.
 - Add more species - mostly the well known ones:
   - Seals (North Sea)
   - Hammerhead Shark
