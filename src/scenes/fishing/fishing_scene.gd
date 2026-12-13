@@ -2196,12 +2196,10 @@ func _update_tutorial() -> void:
 		_:
 			tutorial.clear_tips()
 			if Finale.is_searching(state, location.id):
+				# No arrow: finding Dad is left to the player.
 				tutorial.show_message(tr("Smoke on the beach!"),
 						tr("A campfire is burning past the tank. Walk along the water to it."))
-				if wader.ground_position.distance_to(CAMP_FIRE) > TALK_LEAVE:
-					_point_tutorial_at(CAMP_FIRE)
-				else:
-					tutorial.clear_arrow()
+				tutorial.clear_arrow()
 			else:
 				tutorial.hide_message()
 				tutorial.clear_arrow()

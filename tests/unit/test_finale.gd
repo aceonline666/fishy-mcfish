@@ -61,6 +61,24 @@ func test_dad_has_a_line_for_every_visit_at_home() -> void:
 	assert_ne(Finale.home_line(0), Finale.home_line(1))
 
 
+func test_no_arrow_points_to_dads_camp() -> void:
+	var state := _state()
+	GameState.replace_state(state)
+	for location in DataRegistry.locations:
+		GameState.open_location(location)
+	GameState.travel_to(DataRegistry.location("jurassic_sea"))
+	Curiosities.record_find(state, Finale.LAST_BOTTLE)
+	for def in DataRegistry.achievements:
+		state.achievements.append(def.id)
+	var scene: Control = FishingSceneFile.instantiate()
+	scene.auto_spawn = false
+	add_child_autofree(scene)
+	await wait_process_frames(3)
+
+	assert_true(Finale.is_searching(state, "jurassic_sea"))
+	assert_false(scene.tutorial.has_arrow(), "finding Dad is left to the player")
+
+
 func test_walking_to_dad_plays_the_reunion_then_the_credits_and_goes_home() -> void:
 	var state := _state()
 	GameState.replace_state(state)

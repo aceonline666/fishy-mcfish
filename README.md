@@ -88,7 +88,8 @@ sighting counts five seconds later, so the goal banner does not spoil the moment
 what became of the wader's father, lost at sea. The last one, in the Jurassic Sea, says he keeps a
 fire burning. Once it is read, the invisible wall at the west end of that beach opens on the rows
 along the water: past the tank lies Dad's camp (`DadCamp`), with Dad on a driftwood log by his
-campfire (three painted flame frames, smoke puffs), and a card with an arrow shows the way.
+campfire (three painted flame frames, smoke puffs). A card tells of the smoke, but no arrow
+points the way: finding him is left to the player.
 Walking up to him plays the reunion dialog (`DadDialog`, Dad stands up to hug), reaches the secret
 goal "Is that you, Dad?" (1B coins), rolls the credits (`CreditsPanel`) and takes both home to the
 North Sea, where Dad's camp stays and he has a kind word whenever the player comes by. The sprites
@@ -355,6 +356,7 @@ Rules of thumb:
 - Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement? Requires new sprites.
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
 - Hand- or Headlamp for "night wader". Requires special night-sprites for the wader.
+- Crabs walking on the beach, doves sit and fly away as you approach them etc. Tourists bathing? More life on the beach.
 - Wader becomes older with every level. In the first he is a child, in the second he's a teeny and so on until he is an adult man with some gray hair in his beard on the jurrasic level. When he finally finds his dad the dad is an old man.
 - Extension level could be Florida (dugongs, bullsharks, aligators?) and Dad is at a retirement home.
 - More languages for internationalization - select the device/playstore language by default.
