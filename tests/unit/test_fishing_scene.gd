@@ -590,14 +590,18 @@ func test_fish_come_in_upstream_in_a_current() -> void:
 	await wait_process_frames(2)
 	var index: int = japan._zones.find(DataRegistry.zones.filter(func(z: ZoneDef) -> bool: return z.id == "kuroshio")[0])
 	var area: PlayArea = japan._zone_areas[index]
+	var in_kuroshio := func(f: SwimmingFish) -> bool: return f.zone.id == "kuroshio"
+	for i in 10:
+		japan._spawn_group(index, true)
+	var placed: Array = japan._fish.filter(in_kuroshio)
+	# Only the refills come in from outside; a school placed inside may spill a body length past an edge.
 	for i in 10:
 		japan._spawn_group(index, false)
-		japan._spawn_group(index, true)
-	var fish: Array = japan._fish.filter(func(f: SwimmingFish) -> bool: return f.zone.id == "kuroshio")
-	assert_gt(fish.size(), 0)
+	var fish: Array = japan._fish.filter(in_kuroshio)
+	assert_gt(fish.size(), placed.size())
 	for f: SwimmingFish in fish:
 		assert_lt(cos(f.heading), 0.0, "%s swims west, with the current" % f.species.id)
-		if not area.contains(f.ground_position):
+		if not placed.has(f):
 			assert_gt(f.ground_position.x, area.rect.end.x, "%s comes in from the east" % f.species.id)
 
 
