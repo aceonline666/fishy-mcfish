@@ -18,7 +18,8 @@ Saves are written to `%APPDATA%\Godot\app_userdata\Fishy McFish\save.json`.
 Delete that file to start a new game.
 
 **How to play:** touch the screen and the wader walks towards your finger; drag to steer, lift
-the finger to stop. Fish that
+the finger to stop. Or use the see-through joystick at the bottom of the screen (`MoveStick`): the
+wader walks the way the knob is pushed, faster the further out. Fish that
 come within reach of the hand net are scooped up automatically and stack up in the backpack.
 Small fish go in at once; bigger ones (herring, mackerel) must stay in the net until the yellow
 ring fills. Catches in quick succession build a combo.

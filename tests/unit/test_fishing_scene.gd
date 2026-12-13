@@ -111,6 +111,82 @@ func test_wader_walks_to_the_touched_spot() -> void:
 	assert_false(_wader.is_walking())
 
 
+func _drag(at: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.position = at
+	_scene._gui_input(event)
+
+
+## Puts the wader in open water, standing still.
+func _wade_in() -> void:
+	_wader.ground_position = Vector2(Scene.SPOT_WIDTH * 0.5, Scene.SHORE_Y + 300.0)
+	_wader.stop()
+	_wader.ground_velocity = Vector2.ZERO
+	await wait_process_frames(2)
+
+
+func test_the_stick_steers_the_wader_the_way_it_is_pushed_on_screen() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	var start := _wader.ground_position
+	var screen_way := Vector2(-1.0, 0.0)
+	var ground_way: Vector2 = (_scene.scene_to_ground(_scene.ground_to_scene(start) + screen_way * 100.0) - start).normalized()
+	_touch(stick.center(), true)
+	_drag(stick.center() + screen_way * MoveStick.RADIUS)
+	await wait_seconds(0.6)
+
+	var moved := _wader.ground_position - start
+	assert_gt(moved.length(), 120.0, "walks at a good pace")
+	assert_gt(moved.normalized().dot(ground_way), 0.95, "left on the stick is left on the screen")
+	_touch(stick.center(), false)
+
+
+func test_letting_go_of_the_stick_stops_the_wader() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	_touch(stick.center(), true)
+	_drag(stick.center() + Vector2(0.0, MoveStick.RADIUS))
+	await wait_seconds(0.3)
+	_touch(stick.center(), false)
+	await wait_seconds(0.3)
+
+	assert_false(stick.is_held())
+	assert_eq(stick.knob, Vector2.ZERO, "the knob springs back")
+	assert_false(_wader.is_walking())
+
+
+func test_a_small_push_on_the_stick_does_not_move_the_wader() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	var start := _wader.ground_position
+	_touch(stick.center(), true)
+	_drag(stick.center() + Vector2(MoveStick.RADIUS * MoveStick.DEAD_ZONE * 0.5, 0.0))
+	await wait_seconds(0.4)
+	_touch(stick.center(), false)
+
+	assert_almost_eq(_wader.ground_position.distance_to(start), 0.0, 2.0)
+
+
+func test_a_push_further_out_walks_faster() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	var start := _wader.ground_position
+	_touch(stick.center(), true)
+	_drag(stick.center() + Vector2(MoveStick.RADIUS * 0.3, 0.0))
+	await wait_seconds(0.5)
+	var gentle := _wader.ground_position.distance_to(start)
+	_touch(stick.center(), false)
+	await _wade_in()
+	start = _wader.ground_position
+	_touch(stick.center(), true)
+	_drag(stick.center() + Vector2(MoveStick.RADIUS, 0.0))
+	await wait_seconds(0.5)
+	var full := _wader.ground_position.distance_to(start)
+	_touch(stick.center(), false)
+
+	assert_gt(full, gentle * 1.5)
+
+
 func test_fish_within_reach_is_scooped_instantly() -> void:
 	_scene.spawn_fish("european_sprat", _wader.scoop_center(), 0.0)
 	await wait_process_frames(2)

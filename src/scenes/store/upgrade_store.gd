@@ -123,6 +123,8 @@ var _title_label := Label.new()
 var _hint_label := Label.new()
 var _camera := Vector2.ZERO
 var _holding := false
+## The joystick at the bottom of the room, above the hint bar (MoveStick).
+var move_stick := MoveStick.new()
 var _current_square: ActionSquare
 var _action_timer := 0.0
 var _action_count := 0
@@ -176,6 +178,8 @@ func _ready() -> void:
 	_world.add_child(_effects)
 	_entities.add_child(wader)
 	_build_hud()
+	add_child(move_stick)
+	_place_stick()
 	_popups.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_popups.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
@@ -232,6 +236,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
+	move_stick.steer(wader, ground_to_scene, scene_to_ground)
 	wader.simulate(delta, walk_area)
 	for solid in SOLIDS:
 		_push_out(Rect2(solid.position * Grid.UNIT, solid.size * Grid.UNIT))
@@ -252,6 +257,12 @@ func _update_steps() -> void:
 
 ## Touch to walk towards the finger, drag to steer; the wader stops when the finger lifts.
 func _gui_input(event: InputEvent) -> void:
+	var stick_was_held := move_stick.is_held()
+	if move_stick.handle(event):
+		if stick_was_held and not move_stick.is_held():
+			wader.stop()
+		accept_event()
+		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.index != 0:
@@ -426,6 +437,11 @@ func _push_out(area: Rect2) -> void:
 	wader.position = Iso.to_screen(at)
 
 
+## Puts the joystick just above the hint bar at the bottom.
+func _place_stick() -> void:
+	move_stick.place(size, PLAY_MARGIN_BOTTOM - MoveStick.BOTTOM_GAP + 20.0)
+
+
 #region Camera
 
 func _on_resized() -> void:
@@ -441,6 +457,7 @@ func _on_resized() -> void:
 			_hud_layout.move_child(_hud_buttons, 1)
 	_world.scale = Vector2.ONE * zoom
 	_goal_banner.coin_radius = 12.0 * zoom
+	_place_stick()
 	_update_camera(0.0, true)
 
 

@@ -429,6 +429,8 @@ var goals := GoalsPanel.new()
 var world_map := WorldMap.new()
 var game_menu := GameMenu.new()
 var goal_banner := GoalBanner.new()
+## The joystick at the bottom of the screen (MoveStick), over the world and under the HUD.
+var move_stick := MoveStick.new()
 var tutorial := TutorialGuide.new()
 var dad_dialog := DadDialog.new()
 var credits := CreditsPanel.new()
@@ -471,6 +473,8 @@ func _ready() -> void:
 	dad_dialog.line_shown.connect(_on_dad_line)
 	dad_dialog.finished.connect(_on_dad_talk_finished)
 	_build_chart_label()
+	add_child(move_stick)
+	move_child(move_stick, $Hud.get_index())
 	_apply_layout()
 	add_child(fishpedia)
 	_fishpedia_button.pressed.connect(fishpedia.open)
@@ -549,6 +553,7 @@ func _notification(what: int) -> void:
 func _process(delta: float) -> void:
 	_update_shake(delta)
 	_update_covers()
+	move_stick.steer(wader, ground_to_scene, scene_to_ground)
 	wader.simulate(delta, walk_area)
 	_update_gear_shop()
 	_push_out(_tank_area().grow(TANK_MARGIN))
@@ -596,8 +601,15 @@ func _process(delta: float) -> void:
 			_refill_zones()
 
 
-## Touch to walk towards the finger, drag to steer; the wader stops when the finger lifts.
+## Touch to walk towards the finger, drag to steer; the wader stops when the finger lifts. A touch
+## on the joystick steers with it instead (MoveStick).
 func _gui_input(event: InputEvent) -> void:
+	var stick_was_held := move_stick.is_held()
+	if move_stick.handle(event):
+		if stick_was_held and not move_stick.is_held():
+			wader.stop()
+		accept_event()
+		return
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
 		if touch.index != 0:
@@ -875,6 +887,7 @@ func _apply_layout() -> void:
 	goal_banner.top_offset = _margin_top + 260.0
 	goal_banner.coin_radius = 12.0 * zoom
 	tutorial.top_offset = _margin_top + 10.0
+	move_stick.place(size, Platform.safe_area_margins(get_viewport()).w)
 	var buttons_home: Container = _top_row if wide else _hud_layout
 	if _hud_buttons.get_parent() != buttons_home:
 		_hud_buttons.reparent(buttons_home, false)
@@ -1407,6 +1420,7 @@ func _update_camp(delta: float) -> void:
 
 func _talk_to_dad() -> void:
 	_holding = false
+	move_stick.release()
 	wader.stop()
 	wader.facing = (CAMP_DAD - wader.ground_position).normalized()
 	var lines: Array[Array] = []
