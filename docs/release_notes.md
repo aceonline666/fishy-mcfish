@@ -3,69 +3,32 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
-## Unreleased
-
-### What's new (Play Console)
-
-```
-<en-US>
-• A see-through joystick at the bottom of the screen for walking.
-• Squids and octopuses squirt ink and jet away just before your net reaches them.
-• The vampire squid squirts glowing blue mucus instead.
-• Lanternfish, krill, viperfish and other deep-sea animals glow with their own light organs.
-• Find Dad's camp on your own: no more arrow.
-• Simple on/off toggles for sound and music.
-• Only epic and legendary animals sparkle.
-</en-US>
-<de-DE>
-• Ein durchsichtiger Joystick am unteren Bildschirmrand zum Laufen.
-• Kalmare und Kraken spritzen Tinte und schießen davon, kurz bevor dein Kescher sie erreicht.
-• Der Vampirtintenfisch spritzt stattdessen leuchtend blauen Schleim.
-• Laternenfische, Krill, Vipernfische und andere Tiefseetiere leuchten mit eigenen Leuchtorganen.
-• Papas Lager findest du jetzt selbst: kein Pfeil mehr.
-• Einfache An/Aus-Schalter für Ton und Musik.
-• Nur epische und legendäre Tiere funkeln.
-</de-DE>
-```
-
-### Changes
-
-- **Joystick**: a fixed, see-through stick at the bottom centre of the fishing scene and the gear
-  shop (`MoveStick`); the further it is pushed, the faster the wader walks. Tapping to walk still
-  works.
-- **Dad's camp**: the Jurassic Sea's tutorial no longer points an arrow at the camp; the smoke
-  card stays.
-- **Light organs** (`FishArt.PHOTOPHORES`): the skinnycheek lanternfish, Antarctic krill (also in
-  bait balls), vampire squid, Sloane's viperfish and the colossal squid's eyes glow, faint by day
-  and bright at night and in the deep. The pelican eel's light sits on its tail tip again.
-- **Ink**: squids, octopuses and belemnites squirt a cloud of ink towards the net just before it
-  reaches them and jet a few metres away, at most every 5 s; the ink takes on the water's tint.
-  The vampire squid squirts a lingering cloud of glowing blue mucus (fun fact updated).
-- **Sound menu**: sound and music switches are plain toggles, pressed in when on, with white text
-  (the red/green text changed with the button state).
-- **Sparkles** only on epic and legendary species.
-- **Tests**: the current test no longer fails at random.
-
 ## 0.10.0 (version code 12)
 
 ### What's new (Play Console)
 
 ```
 <en-US>
-• 48 sea creatures freshly drawn, from turtles and seadragons to the whale shark.
-• Japanese flying squid glide over the water as a school.
+• 48 sea creatures freshly drawn, up to the whale shark.
+• Walk with the new see-through joystick.
+• Squids squirt ink and jet away from your net; the vampire squid squirts glowing mucus.
+• Deep-sea animals glow with their own lights.
+• Flying squid glide over the water.
+• Fish ride the currents of the Kuroshio and Polar Front.
 • The mako is now the fastest shark.
-• In the Kuroshio and the Polar Front, fish come in upstream and swim with the current.
-• The gear shop is one new painting, with a travel desk by the door.
-• The biggest tank has a glass roof.
+• A new gear shop, and a glass roof on the biggest tank.
+• Find Dad's camp on your own.
 </en-US>
 <de-DE>
-• 48 Meerestiere neu gezeichnet, von Schildkröten und Fetzenfischen bis zum Walhai.
-• Japanische Flugkalmare gleiten im Schwarm über das Wasser.
+• 48 Meerestiere neu gezeichnet, bis zum Walhai.
+• Laufen mit dem neuen durchsichtigen Joystick.
+• Kalmare spritzen Tinte und fliehen vor dem Kescher; der Vampirtintenfisch spritzt leuchtenden Schleim.
+• Tiefseetiere leuchten mit eigenen Lichtern.
+• Flugkalmare gleiten über das Wasser.
+• Fische treiben mit der Strömung in Kuroshio und Polarfront.
 • Der Makohai ist jetzt der schnellste Hai.
-• Im Kuroshio und an der Polarfront kommen die Fische stromaufwärts und schwimmen mit der Strömung.
-• Der Ausrüstungsladen ist ein neues Gemälde, mit Reiseschalter an der Tür.
-• Das größte Becken hat ein Glasdach.
+• Ein neuer Ausrüstungsladen und ein Glasdach auf dem größten Becken.
+• Papas Lager findest du selbst.
 </de-DE>
 ```
 
@@ -88,6 +51,21 @@ Newest first. The "What's new" block of each version is pasted into Play Console
   behind the middle pile, the travel desk and the basket stack.
 - **Level 7 tank** redrawn with its posts on the corners and a low glass roof on brass ribs.
 - **Beach** ends a row above the last of the six seller booths.
+- **Joystick**: a fixed, see-through stick at the bottom centre of the fishing scene and the gear
+  shop (`MoveStick`); the further it is pushed, the faster the wader walks. Tapping to walk still
+  works.
+- **Dad's camp**: the Jurassic Sea's tutorial no longer points an arrow at the camp; the smoke
+  card stays.
+- **Light organs** (`FishArt.PHOTOPHORES`): the skinnycheek lanternfish, Antarctic krill (also in
+  bait balls), vampire squid, Sloane's viperfish and the colossal squid's eyes glow, faint by day
+  and bright at night and in the deep. The pelican eel's light sits on its tail tip again.
+- **Ink**: squids, octopuses and belemnites squirt a cloud of ink towards the net just before it
+  reaches them and jet a few metres away, at most every 5 s; the ink takes on the water's tint.
+  The vampire squid squirts a lingering cloud of glowing blue mucus (fun fact updated).
+- **Sound menu**: sound and music switches are plain toggles, pressed in when on, with white text
+  (the red/green text changed with the button state).
+- **Sparkles** only on epic and legendary species.
+- **Tests**: the current test no longer fails at random.
 
 ## 0.9.2 (version code 11)
 
