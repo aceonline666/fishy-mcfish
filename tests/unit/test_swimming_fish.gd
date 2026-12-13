@@ -135,6 +135,38 @@ func test_a_lure_on_a_waving_body_moves_with_the_wave() -> void:
 	assert_false(FishArt.for_species(DataRegistry.species["humpback_anglerfish"]).lure_flashes(), "anglerfish glow steadily")
 
 
+func test_glowing_species_carry_their_light_organs_on_the_body() -> void:
+	for id: String in ["skinnycheek_lanternfish", "antarctic_krill", "vampire_squid", "sloanes_viperfish", "colossal_squid"]:
+		var art := FishArt.for_species(DataRegistry.species[id])
+		assert_true(art.has_photophores(), "%s glows" % id)
+		var length := 300.0
+		var rect := art._body_rect(length)
+		for organ in art.photophores(length):
+			assert_true(rect.has_point(Vector2(organ.x, organ.y)), "%s's light organ lies on its sprite" % id)
+			assert_gt(organ.z, 0.0)
+	assert_false(FishArt.for_species(DataRegistry.species["moon_jellyfish"]).has_photophores(), "moon jellies do not glow")
+
+
+func test_light_organs_follow_the_moving_body() -> void:
+	var squid := FishArt.for_species(DataRegistry.species["vampire_squid"])
+	var resting := squid.photophores(300.0)
+	var swaying := squid.photophores(300.0, 1.3, 1.0)
+	assert_ne(swaying[0], resting[0], "an arm tip sways with its arm")
+	assert_almost_eq(Vector2(swaying[-1].x, swaying[-1].y), Vector2(resting[-1].x, resting[-1].y), Vector2.ONE * 0.01, "the mantle's organs keep still")
+	var lanternfish := FishArt.for_species(DataRegistry.species["skinnycheek_lanternfish"])
+	assert_eq(lanternfish.photophores(300.0, 1.3, 1.0), lanternfish.photophores(300.0), "a tail beater's body keeps still")
+
+
+func test_a_glowing_fish_draws_its_lights_over_the_night() -> void:
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species["skinnycheek_lanternfish"]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	assert_not_null(fish._glow)
+	assert_eq(fish._glow.z_index, Layers.NIGHT_LIGHTS)
+	var plain: SwimmingFish = autofree(SwimmingFish.new())
+	plain.setup(FishArt.for_species(DataRegistry.species["atlantic_cod"]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	assert_null(plain._glow, "a cod has no lights")
+
+
 func test_fish_turn_with_their_heading() -> void:
 	var fish := _fish(0.0, Vector2.ZERO)
 	fish.heading = PI

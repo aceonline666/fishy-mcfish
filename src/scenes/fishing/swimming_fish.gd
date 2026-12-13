@@ -93,6 +93,10 @@ const BLOW_PAUSE_MIN := 12.0
 const BLOW_PAUSE_MAX := 25.0
 ## The pelican eel's tail light flashes red twice once per cycle (seconds).
 const FLASH_CYCLE := 3.2
+## Light organs (FishArt.PHOTOPHORES): how bright they glow by day (1 at night or in the deep sea),
+## and the smallest radius of a light in ground units, so a small fish's organs still show.
+const PHOTOPHORE_DAY := 0.2
+const PHOTOPHORE_MIN_RADIUS := 2.0
 
 ## The fish broke through the surface, leaving the water or diving back in.
 signal splashed(fish: SwimmingFish)
@@ -157,10 +161,12 @@ func setup(fish_art: FishArt, home_zone: ZoneDef, home_area: PlayArea, start: Ve
 	_leap_pause = _next_leap_pause()
 	_rest = GLIDE_REST
 	_blow_pause = randf_range(0.2, 1.0) * BLOW_PAUSE_MAX
-	if art.has_lure():
+	if art.has_lure() or art.has_photophores():
 		_glow = Node2D.new()
 		_glow.material = Glow.material()
-		_glow.draw.connect(_draw_lure)
+		# Over the time of day's tint, so it shines at night.
+		Layers.put(_glow, Layers.NIGHT_LIGHTS)
+		_glow.draw.connect(_draw_lights)
 		add_child(_glow)
 		_flash_offset = randf() * FLASH_CYCLE
 
@@ -453,6 +459,32 @@ func _draw() -> void:
 		_draw_shapes(to_screen)
 	if species.rarity >= SpeciesDef.Rarity.UNCOMMON:
 		_draw_sparkles()
+
+
+## The fish's own lights: its lure or light organ (LURES) and its rows of light organs
+## (PHOTOPHORES).
+func _draw_lights() -> void:
+	if art.has_lure():
+		_draw_lure()
+	if art.has_photophores():
+		_draw_photophores()
+
+
+## Light organs glow faintly by day and brightly at night and in the deep sea's dark, each
+## twinkling a little out of step with its neighbours.
+func _draw_photophores() -> void:
+	var dark := maxf(DayCycle.darkness(), SeaDepth.abyss(ground_position.y))
+	var strength := lerpf(PHOTOPHORE_DAY, 1.0, dark)
+	var color := art.photophore_color()
+	var to_screen := _view_transform()
+	var index := 0
+	for organ in art.photophores(body_length, _swim_phase, 1.0):
+		var at := to_screen * Vector2(organ.x, organ.y)
+		var twinkle := 0.75 + 0.25 * sin(_age * 1.7 + index * 1.3 + _flash_offset)
+		var radius := maxf(organ.z, PHOTOPHORE_MIN_RADIUS)
+		Glow.draw(_glow, at, radius * 2.0, Color(color, 0.18 * strength * twinkle))
+		Glow.draw(_glow, at, radius, Color(color.lightened(0.25), 0.75 * strength * twinkle))
+		index += 1
 
 
 ## The anglerfish's (and viperfish's) lure: a bright point and a soft light around it, lighting the head a little,

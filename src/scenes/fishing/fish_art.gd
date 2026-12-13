@@ -127,6 +127,38 @@ const LURE_SIZES: Dictionary[String, float] = {
 }
 ## Lights that glow pink and flash red now and then instead of the anglerfish's steady blue-white.
 const FLASHING_LURES: Array[String] = ["pelican_eel"]
+## Species lit by small light organs (photophores), drawn as faint glowing dots (SwimmingFish,
+## BaitBall): each organ on the body sprite (x and y as shares of its size, z the light's radius
+## as a share of the body length), and the light's colour. They follow the body's motion.
+const PHOTOPHORES: Dictionary[String, Array] = {
+	# The row painted along its belly and lower flank.
+	"skinnycheek_lanternfish": [[
+		Vector3(0.12, 0.568, 0.02), Vector3(0.15, 0.577, 0.02), Vector3(0.179, 0.591, 0.02),
+		Vector3(0.208, 0.603, 0.02), Vector3(0.237, 0.621, 0.02), Vector3(0.265, 0.636, 0.02),
+		Vector3(0.291, 0.653, 0.02), Vector3(0.319, 0.668, 0.02), Vector3(0.346, 0.682, 0.02),
+		Vector3(0.376, 0.695, 0.02), Vector3(0.404, 0.705, 0.02), Vector3(0.436, 0.715, 0.02),
+		Vector3(0.483, 0.724, 0.02), Vector3(0.52, 0.725, 0.02)], Color(0.45, 0.95, 1.0)],
+	# The row painted along its belly (its dorsal fin's lure is in LURES).
+	"sloanes_viperfish": [[
+		Vector3(0.276, 0.605, 0.008), Vector3(0.296, 0.613, 0.008), Vector3(0.314, 0.613, 0.008),
+		Vector3(0.324, 0.619, 0.008), Vector3(0.344, 0.623, 0.009), Vector3(0.379, 0.631, 0.009),
+		Vector3(0.424, 0.642, 0.01), Vector3(0.457, 0.647, 0.01), Vector3(0.478, 0.652, 0.01),
+		Vector3(0.511, 0.656, 0.011), Vector3(0.55, 0.662, 0.011), Vector3(0.586, 0.668, 0.01)],
+		Color(0.6, 0.85, 1.0)],
+	# Ten organs: under the eye, at the bases of two pairs of legs and under the first four
+	# segments of the tail.
+	"antarctic_krill": [[
+		Vector3(0.6, 0.245, 0.045), Vector3(0.52, 0.42, 0.04), Vector3(0.43, 0.455, 0.04),
+		Vector3(0.35, 0.47, 0.04), Vector3(0.28, 0.48, 0.04), Vector3(0.21, 0.49, 0.04),
+		Vector3(0.14, 0.5, 0.04)], Color(0.2, 1.0, 0.75)],
+	# Glowing tips on its arms, and a big light organ behind each fin.
+	"vampire_squid": [[
+		Vector3(0.128, 0.044, 0.025), Vector3(0.098, 0.3, 0.025), Vector3(0.091, 0.53, 0.025),
+		Vector3(0.109, 0.7, 0.025), Vector3(0.139, 0.907, 0.025), Vector3(0.278, 0.96, 0.025),
+		Vector3(0.74, 0.3, 0.045), Vector3(0.74, 0.66, 0.045)], Color(0.45, 0.8, 1.0)],
+	# The light organs on its eyes.
+	"colossal_squid": [[Vector3(0.567, 0.55, 0.02)], Color(0.55, 0.9, 1.0)],
+}
 const JELLYFISH: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish",
 ]
@@ -229,23 +261,68 @@ func lure_size() -> float:
 	return LURE_SIZES.get(species.id, 1.0)
 
 
-## The lure in fish space (as in draw()) for a fish `length` long, moved by the body's wave like
-## the sprite when drawn with the same `phase` and `swim`.
+## The lure in fish space (as in draw()) for a fish `length` long, moved by the body's motion
+## like the sprite when drawn with the same `phase` and `swim`.
 func lure_point(length: float, phase: float = 0.0, swim: float = 0.0) -> Vector2:
 	return sprite_point(LURES[species.id], length, phase, swim)
 
 
+## True if the species has glowing light organs on its sprite (PHOTOPHORES).
+func has_photophores() -> bool:
+	return body != null and PHOTOPHORES.has(species.id)
+
+
+## The colour of the light organs' glow.
+func photophore_color() -> Color:
+	return PHOTOPHORES[species.id][1]
+
+
+## The light organs in fish space for a fish `length` long, following the body's motion like
+## the sprite drawn with the same arguments: x and y the organ's place, z its light's radius.
+func photophores(length: float, phase: float = 0.0, swim: float = 0.0) -> Array[Vector3]:
+	var lights: Array[Vector3] = []
+	for organ: Vector3 in PHOTOPHORES[species.id][0]:
+		var at := sprite_point(Vector2(organ.x, organ.y), length, phase, swim)
+		lights.append(Vector3(at.x, at.y, organ.z * length))
+	return lights
+
+
 ## Where a point of the body sprite (shares of its width and height, from its top left) is drawn
-## in fish space by draw() with the same arguments, following the body's wave.
+## in fish space by draw() with the same arguments, following the body's motion.
 func sprite_point(share: Vector2, length: float, phase: float = 0.0, swim: float = 0.0) -> Vector2:
+	var body_rect := _body_rect(length)
+	var point := body_rect.position + share * body_rect.size
+	if motion == Motion.TAIL or swim <= 0.0:
+		return point
+	return _warp(body_rect, length, phase * cycle_rate(), swim).call(point)
+
+
+## The body sprite's rectangle in fish space for a fish `length` long.
+func _body_rect(length: float) -> Rect2:
 	var units := length * BODY_SHARE / BODY_SPAN
 	var root_x := length * (0.5 - BODY_SHARE)
 	var body_size := body.get_size() * (BODY_CANVAS_WIDTH / body.get_width()) * units
-	var corner := Vector2(root_x - BODY_ROOT_X * units, -body_size.y * 0.5)
-	var point := corner + share * body_size
-	if motion == Motion.WAVE and swim > 0.0:
-		point = _wave(point, length, phase * cycle_rate(), swim)
-	return point
+	return Rect2(Vector2(root_x - BODY_ROOT_X * units, -body_size.y * 0.5), body_size)
+
+
+## How the species' motion moves a point of its sprite at this point of its cycle.
+func _warp(body_rect: Rect2, length: float, cycle: float, swim: float) -> Callable:
+	match motion:
+		Motion.WAVE:
+			return _wave.bind(length, cycle, swim)
+		Motion.PULSE:
+			return (_jelly_pulse if is_jellyfish else _pulse).bind(body_rect, cycle, swim)
+		Motion.JET:
+			return _jet.bind(body_rect, cycle, swim)
+		Motion.FLAP:
+			return _flap.bind(body_rect, length, cycle, swim)
+		Motion.CRAWL:
+			return _crawl.bind(body_rect, cycle, swim)
+		Motion.PADDLE:
+			return _paddle.bind(body_rect, cycle, swim)
+		Motion.TENTACLES:
+			return _tentacles.bind(body_rect, cycle, swim)
+	return func(point: Vector2) -> Vector2: return point
 
 
 ## How tall draw() makes a fish `length` long (sprite canvases include some empty margin).
@@ -269,8 +346,7 @@ func draw(canvas: CanvasItem, view: Transform2D, length: float, phase: float = 0
 		return
 	var units := length * BODY_SHARE / BODY_SPAN
 	var root_x := length * (0.5 - BODY_SHARE)
-	var body_size := body.get_size() * (BODY_CANVAS_WIDTH / body.get_width()) * units
-	var body_rect := Rect2(Vector2(root_x - BODY_ROOT_X * units, -body_size.y * 0.5), body_size)
+	var body_rect := _body_rect(length)
 	var tail_rect := Rect2()
 	if tail != null:
 		var tail_size := tail.get_size() * (TAIL_CANVAS_WIDTH / tail.get_width()) * units
@@ -283,27 +359,15 @@ func draw(canvas: CanvasItem, view: Transform2D, length: float, phase: float = 0
 		canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 		return
 
-	var cycle := phase * cycle_rate()
-	var warp: Callable
+	var warp := _warp(body_rect, length, phase * cycle_rate(), swim)
 	var grid := Vector2i(MESH_COLUMNS, MESH_ROWS)
 	match motion:
-		Motion.WAVE:
-			warp = _wave.bind(length, cycle, swim)
 		Motion.PULSE:
-			warp = (_jelly_pulse if is_jellyfish else _pulse).bind(body_rect, cycle, swim)
 			if is_jellyfish:
 				grid = TENTACLE_MESH
-		Motion.JET:
-			warp = _jet.bind(body_rect, cycle, swim)
-		Motion.FLAP:
-			warp = _flap.bind(body_rect, length, cycle, swim)
-		Motion.CRAWL:
-			warp = _crawl.bind(body_rect, cycle, swim)
 		Motion.PADDLE:
-			warp = _paddle.bind(body_rect, cycle, swim)
 			grid = PADDLE_MESH
 		Motion.TENTACLES:
-			warp = _tentacles.bind(body_rect, cycle, swim)
 			grid = TENTACLE_MESH
 	# A paddling sea crocodile still beats its tail fin.
 	if motion == Motion.PADDLE:
