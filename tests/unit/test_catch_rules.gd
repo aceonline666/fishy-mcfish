@@ -42,11 +42,18 @@ func test_body_size_is_capped_for_giants() -> void:
 func test_jellyfish_and_crabs_move_slower_than_fish_of_their_size() -> void:
 	var fish := _species(370.0, SpeciesDef.Rarity.RARE)
 	var crab := _species(370.0, SpeciesDef.Rarity.RARE)
-	crab.id = "japanese_spider_crab"
+	crab.speed = DataRegistry.species["japanese_spider_crab"].speed
 	var jelly := _species(30.0)
-	jelly.id = "moon_jellyfish"
+	jelly.speed = DataRegistry.species["moon_jellyfish"].speed
 	assert_lt(CatchRules.cruise_speed(crab), CatchRules.cruise_speed(fish) * 0.5)
 	assert_lt(CatchRules.cruise_speed(jelly), CatchRules.cruise_speed(_species(30.0)) * 0.5)
+
+
+func test_the_mako_is_the_fastest_shark() -> void:
+	var mako := CatchRules.cruise_speed(DataRegistry.species["shortfin_mako"])
+	for id: String in DataRegistry.species:
+		if id != "shortfin_mako" and id.ends_with("_shark"):
+			assert_gt(mako, CatchRules.cruise_speed(DataRegistry.species[id]) * 1.5, id)
 
 
 func test_groups_follow_the_species_group() -> void:

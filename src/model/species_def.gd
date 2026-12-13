@@ -30,6 +30,9 @@ var env: Env
 ## school). Groups keep together while they swim.
 var group_min := 1
 var group_max := 1
+## Share of the usual cruise speed for its size and rarity (CSV column `speed`, empty for 1):
+## drifters and crawlers below 1, sprinters like the mako above.
+var speed := 1.0
 ## Shape colour until real art exists.
 var placeholder_color: Color
 var fun_fact: String
@@ -77,6 +80,12 @@ static func from_row(row: Dictionary, errors: PackedStringArray, where: String) 
 		def.group_max = bounds[-1].to_int()
 	else:
 		errors.append("%s: 'group' must be a count like 1 or a range like 3-5, got '%s'" % [where, group_text])
+
+	var speed_text := str(row.get("speed", ""))
+	if speed_text.is_valid_float() and speed_text.to_float() > 0.0:
+		def.speed = speed_text.to_float()
+	elif not speed_text.is_empty():
+		errors.append("%s: 'speed' must be empty or a positive number, got '%s'" % [where, speed_text])
 
 	var color_text := str(row.get("placeholder_color", ""))
 	if Color.html_is_valid(color_text):
