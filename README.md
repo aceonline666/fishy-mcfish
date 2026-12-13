@@ -122,7 +122,11 @@ sleep, the shallows (the first zone) sparkle faintly where they are stirred (rip
 some species come up from the deep or out of hiding into shallower zones (`night_spawns` in
 `data/zones.csv`; the Fishpedia lists such zones as "(at night)"; they are not needed for
 charting). At the Coral Reef the waves breaking on the beach glow blue at night, like the "Sea
-of Stars" on Vaadhoo in the Maldives (`GlowingShore`). The weather comes in random spells of sun,
+of Stars" on Vaadhoo in the Maldives (`GlowingShore`). Glowing species carry their lights on the sprite: a lure or light
+organ (`FishArt.LURES`) or rows of small light organs (`FishArt.PHOTOPHORES`: the skinnycheek
+lanternfish, Antarctic krill, vampire squid, Sloane's viperfish and the colossal squid's eyes),
+faint by day and bright at night and in the deep, drawn over the night's tint; krill bait balls
+glimmer as a swarm. The weather comes in random spells of sun,
 rain and storm, or is always one of them, chosen in the menu (`Weather`, `WeatherCycle`): rain
 greys the world, falls in streaks and rings the water, hides the sun and the moon on the water; a
 storm brings lightning with thunder, higher waves and the open sea's swell close in, and keeps
@@ -322,6 +326,9 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Squids squirting out ink when you approach them.
+- 
+- Sound "Off" and "On" buttons are sometimes red / green but not consistent. Should be simple toggle buttons.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
@@ -346,7 +353,13 @@ Rules of thumb:
   - Otter (with special swim and lay on the the back sprites and animation)
   - Narwhal
   - Manatee / Dugong (Florida?)
-  - Nightglowing Jellyfish / Squids?
+  - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
+    - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
+    - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
+    - Helmet jellyfish (Periphylla periphylla) – deep sea, glows blue
+    - Crystal jelly (Aequorea victoria) – a ring of green light round its bell rim
+    - Comb jellies (e.g. Mnemiopsis leidyi) – rainbow cilia by day, blue glow at night
+  - Night-glowing squids: Firefly squid (Watasenia scintillans) – Japan, glows blue all over
   - Horseshoe Crabs (Jura)
   - Temnodontosaurus (Jura)
   - Pliosaurus funkei (Jura)
@@ -357,8 +370,7 @@ Rules of thumb:
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
 - Hand- or Headlamp for "night wader". Requires special night-sprites for the wader.
 - Crabs walking on the beach, doves sit and fly away as you approach them etc. Tourists bathing? More life on the beach.
-- Wader becomes older with every level. In the first he is a child, in the second he's a teeny and so on until he is an adult man with some gray hair in his beard on the jurrasic level. When he finally finds his dad the dad is an old man.
-- Extension level could be Florida (dugongs, bullsharks, aligators?) and Dad is at a retirement home.
+- Extension level could be Florida (mangroves, dugongs, bullsharks, aligators?) and Dad is at a retirement home.
 - More languages for internationalization - select the device/playstore language by default.
 - Add "food-cycle" dynamics. For example turtles eating jellyfish, sharks/dolphins/tuna eating smaller fish etc. This should not affect the tanks, but in the open sea so you can also observe their behavior.
 - Connect the achievements to Google Play Games achievements (needs achievement IDs from the Play Console - which requires a Google Cloud Project - which would cause costs)
