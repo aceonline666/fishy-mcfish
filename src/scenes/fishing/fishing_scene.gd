@@ -715,10 +715,14 @@ func _on_fish_blew(fish: SwimmingFish) -> void:
 	Sfx.play(&"blow", rng.randf_range(0.9, 1.05) / sqrt(fish.leap_size()), -4.0)
 
 
-## A scared squid or octopus squirting ink: a dark cloud between it and the wader, and a soft plop.
+## A squid or octopus dodging the net: a cloud of ink between it and the net, and a soft plop;
+## the vampire squid's cloud is glowing mucus.
 func _on_fish_inked(fish: SwimmingFish) -> void:
 	var cloud := InkCloud.new()
-	cloud.setup(fish.body_length, fish.ink_drift(), rng)
+	var glowing := fish.squirts_glowing_mucus()
+	cloud.setup(fish.body_length, fish.ink_drift(), rng, glowing, fish.mucus_strength() if glowing else 1.0)
+	if not glowing and fish.material is ShaderMaterial:
+		cloud.see_through(fish.material)
 	cloud.position = fish.ink_position()
 	_effects.add_child(cloud)
 	Sfx.play(&"plop", rng.randf_range(0.7, 0.85), -8.0)
@@ -1172,10 +1176,15 @@ func _check_catches(delta: float) -> void:
 	var candidates: Array[SwimmingFish] = _fish.duplicate()
 	var gear := GameState.here().gear_level
 	for fish in candidates:
+		var reach := wader.scoop_radius + fish.catch_radius()
+		var distance := fish.ground_position.distance_to(scoop)
+		# Squids and octopuses see the net coming: they squirt ink and jet away just before it
+		# reaches them.
+		if fish.inks() and fish.zone.gear_level <= gear and distance <= reach + SwimmingFish.INK_WARNING:
+			fish.dodge_net(scoop)
 		# The net reaches past the buoy line, but fish behind a closed line stay out of reach, and
 		# so do fish in the air.
-		if fish.zone.gear_level > gear or fish.is_leaping() \
-				or fish.ground_position.distance_to(scoop) > wader.scoop_radius + fish.catch_radius():
+		if fish.zone.gear_level > gear or fish.is_leaping() or distance > reach:
 			fish.hold_time = maxf(fish.hold_time - delta * HOLD_DECAY, 0.0)
 			continue
 		# The net lets fish through that the tank cannot hold yet; they do not count as caught.

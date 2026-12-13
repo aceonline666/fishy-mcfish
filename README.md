@@ -126,9 +126,10 @@ of Stars" on Vaadhoo in the Maldives (`GlowingShore`). Glowing species carry the
 organ (`FishArt.LURES`) or rows of small light organs (`FishArt.PHOTOPHORES`: the skinnycheek
 lanternfish, Antarctic krill, vampire squid, Sloane's viperfish and the colossal squid's eyes),
 faint by day and bright at night and in the deep, drawn over the night's tint; krill bait balls
-glimmer as a swarm. Squids, octopuses and belemnites squirt a cloud of ink between
-themselves and the wader when it scares them (`SwimmingFish.INKERS`, `InkCloud`); the vampire
-squid and the nautilus have no ink sac. The weather comes in random spells of sun,
+glimmer as a swarm. Squids, octopuses and belemnites see the net coming: just before it
+reaches them they squirt a cloud of ink towards it and jet a few metres away, at most every few
+seconds (`SwimmingFish.INKERS`, `dodge_net`, `InkCloud`; the ink takes on the water's tint). The vampire squid has no ink sac: it squirts a cloud of
+glowing blue mucus instead (`SwimmingFish.GLOWING_MUCUS`). The nautilus has no ink. The weather comes in random spells of sun,
 rain and storm, or is always one of them, chosen in the menu (`Weather`, `WeatherCycle`): rain
 greys the world, falls in streaks and rings the water, hides the sun and the moon on the water; a
 storm brings lightning with thunder, higher waves and the open sea's swell close in, and keeps

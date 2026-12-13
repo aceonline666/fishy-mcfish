@@ -98,19 +98,32 @@ const FLASH_CYCLE := 3.2
 const PHOTOPHORE_DAY := 0.2
 const PHOTOPHORE_MIN_RADIUS := 2.0
 
-## Squids, octopuses and belemnites (which had ink sacs too) squirt ink when the wader scares
-## them, at most once every INK_PAUSE seconds. The vampire squid and the nautilus have no ink sac.
+## Squids, octopuses and belemnites (which had ink sacs too) squirt ink just before the net
+## reaches them (within INK_WARNING of its catch reach) and jet away (dodge_net), at most once
+## every INK_PAUSE seconds. The nautilus has no ink sac.
 const INKERS: Array[String] = [
 	"giant_squid", "colossal_squid", "japanese_flying_squid", "belemnite", "curled_octopus",
 	"common_octopus", "giant_pacific_octopus", "southern_blue_ringed_octopus",
 ]
-const INK_PAUSE := 8.0
+const INK_PAUSE := 5.0
+## Ground units outside the net's catch reach where an inker sees it coming and dodges.
+const INK_WARNING := 45.0
+## The jet away after squirting: how long (seconds) and how fast at first (ground units per
+## second, easing off): a few metres, mantle first, faster than the wader walks.
+const JET_SECONDS := 0.5
+const JET_SPEED := 900.0
+## The vampire squid has no ink sac either: instead it squirts sticky mucus full of glowing blue
+## specks from its arm tips (InkCloud.glowing), bright in the deep and at night.
+const GLOWING_MUCUS: Array[String] = ["vampire_squid"]
+## How bright the glowing mucus is by day in shallow water (1 at night or in the deep sea).
+const MUCUS_DAY := 0.35
 
 ## The fish broke through the surface, leaving the water or diving back in.
 signal splashed(fish: SwimmingFish)
 ## A great whale blew (SPOUTS): the scene shows the spout at blowhole_position().
 signal blew(fish: SwimmingFish)
-## A squid or octopus squirted ink (INKERS): the scene shows the cloud at ink_position().
+## A squid or octopus squirted ink (INKERS) or glowing mucus (GLOWING_MUCUS): the scene shows
+## the cloud at ink_position().
 signal inked(fish: SwimmingFish)
 
 var species: SpeciesDef
@@ -148,6 +161,8 @@ var _rest := 0.0
 var _blow_pause := 0.0
 ## Seconds until it can squirt ink again (INKERS).
 var _ink_pause := 0.0
+## Seconds left of the jet away after squirting (dodge_net).
+var _jet := 0.0
 ## The lure's light of anglerfish (or the pelican eel's light organ), drawn additively over the
 ## fish (Glow), or null.
 var _glow: Node2D
@@ -254,29 +269,51 @@ func blowhole_position() -> Vector2:
 	return position + _view_transform() * at
 
 
-## True for squids and octopuses, which squirt ink when scared (INKERS).
+## True for squids and octopuses, which squirt ink (or glowing mucus) when scared.
 func inks() -> bool:
-	return INKERS.has(species.id)
+	return INKERS.has(species.id) or squirts_glowing_mucus()
+
+
+## True for the vampire squid, whose cloud is glowing mucus, not ink (GLOWING_MUCUS).
+func squirts_glowing_mucus() -> bool:
+	return GLOWING_MUCUS.has(species.id)
+
+
+## How bright glowing mucus shines here and now: faint by day near the surface, full at night
+## and in the deep.
+func mucus_strength() -> float:
+	return lerpf(MUCUS_DAY, 1.0, maxf(DayCycle.darkness(), SeaDepth.abyss(ground_position.y)))
 
 
 ## Where the ink comes out on screen, in the coordinates of the fish's parent: on the side of
-## the wader, so the cloud hangs between them.
+## the net, so the cloud hangs between them.
 func ink_position() -> Vector2:
 	return position + ink_drift() * body_length * 0.3
 
 
-## The screen direction the ink drifts: back towards the wader, against the way the fish flees.
+## The screen direction the ink drifts: back towards the net, against the way the fish flees.
 func ink_drift() -> Vector2:
 	var away := _flee_direction if _flee_direction != Vector2.ZERO else Vector2.from_angle(heading)
 	return -Iso.to_screen(away).normalized()
 
 
-## Squirts ink if it can: in view, in the water, free and not too soon after the last time.
-func _squirt_ink() -> void:
+## The net (its centre `scoop`) is about to reach it: squirts ink towards it and jets away, if it
+## can: in view, in the water and not too soon after the last time. True if it did.
+func dodge_net(scoop: Vector2) -> bool:
 	if not inks() or _ink_pause > 0.0 or not visible or is_leaping():
-		return
+		return false
 	_ink_pause = INK_PAUSE
+	_flee_direction = scoop.direction_to(ground_position)
+	if _flee_direction == Vector2.ZERO:
+		_flee_direction = Vector2.from_angle(heading)
+	_flee_timer = FLEE_SECONDS + JET_SECONDS
+	_jet = JET_SECONDS
 	inked.emit(self)
+	return true
+
+
+func is_jetting() -> bool:
+	return _jet > 0.0
 
 
 ## 1 if the fish faces right on screen, -1 if left.
@@ -372,11 +409,8 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		speed *= HELD_SPEED_MULT
 	else:
 		if ground_position.distance_to(threat) < threat_radius:
-			var fresh_scare := _flee_timer <= 0.0
 			_flee_timer = FLEE_SECONDS
 			_flee_direction = away_from_threat
-			if fresh_scare:
-				_squirt_ink()
 			fly_soon(randf_range(0.0, 0.25))
 		if _flee_timer > 0.0:
 			_flee_timer -= delta
@@ -388,7 +422,11 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	if art.is_jellyfish and not is_held():
 		# Jellyfish drift forward in pushes, with each squeeze of the bell.
 		speed *= 0.5 + FishArt.soft_squeeze(_swim_phase * FishArt.JELLY_RATE)
-	if is_leaping() and glides():
+	if is_jetting():
+		# Jetting away, mantle first: straight away from the net, fast, easing off.
+		_jet -= delta
+		velocity = _flee_direction * JET_SPEED * maxf(_jet / JET_SECONDS, 0.25)
+	elif is_leaping() and glides():
 		# In the air it goes straight on at full speed: it shot out of the water at it.
 		var ahead := velocity if velocity.length_squared() > 1.0 else steer
 		velocity = ahead.normalized() * speed
@@ -498,7 +536,7 @@ func _draw() -> void:
 		art.draw(self, to_screen, body_length, _swim_phase, 1.0)
 	else:
 		_draw_shapes(to_screen)
-	if species.rarity >= SpeciesDef.Rarity.UNCOMMON:
+	if has_sparkles():
 		_draw_sparkles()
 
 
@@ -702,7 +740,13 @@ func _draw_face(to_screen: Transform2D) -> void:
 	draw_polyline(to_screen * gill, OUTLINE_COLOR.lerp(species.placeholder_color, 0.4), 2.0, true)
 
 
-## Twinkling stars orbiting fish that are not common.
+## True for epic and legendary species, which twinkling stars orbit: rarer ones would sparkle
+## too often.
+func has_sparkles() -> bool:
+	return species.rarity >= SpeciesDef.Rarity.EPIC
+
+
+## Twinkling stars orbiting epic and legendary fish (has_sparkles).
 func _draw_sparkles() -> void:
 	for k in 3:
 		var angle := _age * 1.7 + k * TAU / 3.0

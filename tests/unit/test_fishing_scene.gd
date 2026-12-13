@@ -213,6 +213,20 @@ func test_big_fish_must_be_held_before_it_is_caught() -> void:
 	assert_eq(_scene.live_well.count(), 1)
 
 
+## An octopus the net is about to reach squirts ink and jets away instead of being scooped up.
+func test_an_octopus_squirts_ink_and_jets_away_from_the_net() -> void:
+	GameState.here().tank.level = 5
+	var scoop := _wader.scoop_center()
+	var octopus: SwimmingFish = _scene.spawn_fish("common_octopus", scoop, 0.0)
+	var reach: float = _wader.scoop_radius + octopus.catch_radius()
+	octopus.ground_position = scoop + Vector2(reach + SwimmingFish.INK_WARNING * 0.5, 0.0)
+	await wait_process_frames(2)
+	assert_true(_scene._effects.get_children().any(func(n: Node) -> bool: return n is InkCloud), "squirted ink")
+	await wait_seconds(SwimmingFish.JET_SECONDS)
+	assert_gt(octopus.ground_position.distance_to(_wader.scoop_center()), reach + 150.0, "got away")
+	assert_eq(_scene.live_well.count(), 0)
+
+
 func test_quick_successive_catches_build_a_combo() -> void:
 	for i in 3:
 		_scene.spawn_fish("european_sprat", _wader.scoop_center() + Vector2(i * 10.0, 0.0), 0.0)

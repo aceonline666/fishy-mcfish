@@ -256,30 +256,66 @@ func _species_fish(id: String) -> SwimmingFish:
 	return fish
 
 
-## Squids and octopuses squirt ink when the wader scares them, once, then not again for a while;
-## the vampire squid and the nautilus have no ink sac.
-func test_scared_squids_and_octopuses_squirt_ink_now_and_then() -> void:
+## Just before the net reaches it, a squid or octopus squirts ink towards it and jets a few metres
+## away, faster than the wader walks; then not again for a while. The nautilus has no ink sac.
+func test_squids_and_octopuses_squirt_ink_and_jet_away_from_the_net() -> void:
 	for id: String in SwimmingFish.INKERS:
 		assert_true(DataRegistry.species.has(id), "%s is a species" % id)
-	for id: String in ["vampire_squid", "chambered_nautilus", "atlantic_mackerel"]:
+	for id: String in ["chambered_nautilus", "atlantic_mackerel"]:
 		assert_false(_species_fish(id).inks(), "%s has no ink" % id)
 	var octopus := _species_fish("common_octopus")
 	assert_true(octopus.inks())
 	var squirts := [0]
 	octopus.inked.connect(func(_fish: SwimmingFish) -> void: squirts[0] += 1)
 	var school: Array[SwimmingFish] = []
-	var wader := octopus.ground_position + Vector2(-60.0, 0.0)
-	octopus.simulate(1.0 / 30.0, wader, 200.0, school)
-	assert_eq(squirts[0], 1, "squirts when scared")
-	assert_lt(octopus.ink_drift().x, 0.0, "the ink drifts back towards the wader")
-	assert_lt(octopus.ink_position().x, octopus.position.x, "the ink comes out on the wader's side")
-	for i in 60:
-		octopus.simulate(1.0 / 30.0, octopus.ground_position + Vector2(-60.0, 0.0), 200.0, school)
-	assert_eq(squirts[0], 1, "not again while chased")
+	var far := Vector2(0.0, -9000.0)
+	var net := octopus.ground_position + Vector2(-100.0, 0.0)
+	assert_true(octopus.dodge_net(net))
+	assert_eq(squirts[0], 1, "squirts as the net comes")
+	assert_lt(octopus.ink_drift().x, 0.0, "the ink drifts back towards the net")
+	assert_lt(octopus.ink_position().x, octopus.position.x, "the ink comes out on the net's side")
+	var start := octopus.ground_position
+	for i in int(SwimmingFish.JET_SECONDS * 30.0) + 1:
+		octopus.simulate(1.0 / 30.0, far, 1.0, school)
+	assert_false(octopus.is_jetting())
+	var jetted := octopus.ground_position - start
+	assert_gt(jetted.x, 200.0, "jets a few metres away from the net")
+	assert_gt(jetted.length() / SwimmingFish.JET_SECONDS, Wader.WALK_SPEED, "faster than the wader walks")
+
+	assert_false(octopus.dodge_net(octopus.ground_position + Vector2(-100.0, 0.0)), "not again so soon")
 	for i in int(SwimmingFish.INK_PAUSE * 30.0):
-		octopus.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
-	octopus.simulate(1.0 / 30.0, octopus.ground_position + Vector2(-60.0, 0.0), 200.0, school)
-	assert_eq(squirts[0], 2, "again once the pause is over")
+		octopus.simulate(1.0 / 30.0, far, 1.0, school)
+	assert_true(octopus.dodge_net(octopus.ground_position + Vector2(-100.0, 0.0)), "again once the pause is over")
+	assert_eq(squirts[0], 2)
+
+
+## The vampire squid has no ink: it squirts glowing mucus, brighter in the deep than by day in
+## the shallows.
+func test_the_vampire_squid_squirts_glowing_mucus() -> void:
+	var vampire := _species_fish("vampire_squid")
+	assert_true(vampire.inks())
+	assert_true(vampire.squirts_glowing_mucus())
+	assert_false(_species_fish("common_octopus").squirts_glowing_mucus())
+	var squirts := [0]
+	vampire.inked.connect(func(_fish: SwimmingFish) -> void: squirts[0] += 1)
+	vampire.dodge_net(vampire.ground_position + Vector2(-60.0, 0.0))
+	assert_eq(squirts[0], 1)
+	DayCycle.override_hour = 12.0
+	vampire.ground_position.y = 0.0
+	var shallow := vampire.mucus_strength()
+	vampire.ground_position.y = 20000.0
+	assert_gt(vampire.mucus_strength(), shallow, "brighter in the deep")
+	DayCycle.override_hour = -1.0
+
+	var cloud: InkCloud = InkCloud.new()
+	add_child(cloud)
+	cloud.setup(vampire.body_length, Vector2.LEFT, RandomNumberGenerator.new(), true, 1.0)
+	assert_eq(cloud.material, Glow.material(), "drawn as light")
+	assert_eq(cloud.z_index, Layers.NIGHT_LIGHTS, "over the night's tint")
+	assert_gt(cloud.duration, InkCloud.DURATION, "lingers longer than ink")
+	cloud._process(cloud.duration * 0.5)
+	await wait_process_frames(1)
+	cloud.free()
 
 
 func test_an_ink_cloud_fades_and_frees_itself() -> void:
@@ -293,3 +329,12 @@ func test_an_ink_cloud_fades_and_frees_itself() -> void:
 	assert_true(cloud.is_done())
 	await wait_process_frames(1)
 	assert_false(is_instance_valid(cloud), "gone once the ink has faded")
+
+
+## Sparkles mark only epic and legendary species: on uncommon and rare ones they were too often seen.
+func test_only_epic_and_legendary_species_sparkle() -> void:
+	assert_false(_species_fish("atlantic_mackerel").has_sparkles(), "common")
+	assert_false(_species_fish("vampire_squid").has_sparkles(), "uncommon")
+	assert_false(_species_fish("common_octopus").has_sparkles(), "rare")
+	assert_true(_species_fish("giant_pacific_octopus").has_sparkles(), "epic")
+	assert_true(_species_fish("giant_squid").has_sparkles(), "legendary")
