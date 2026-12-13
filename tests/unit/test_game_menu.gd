@@ -112,6 +112,16 @@ func test_sound_can_be_turned_down_and_off() -> void:
 	assert_eq(_menu._sound_toggle.text, "Off")
 
 
+func test_sound_switches_are_plain_toggles_like_the_other_choices() -> void:
+	for toggle: Button in [_menu._sound_toggle, _menu._music_toggle]:
+		assert_true(toggle.toggle_mode)
+		var pressed := toggle.get_theme_stylebox("pressed") as StyleBoxTexture
+		assert_eq(pressed.texture, GameMenu.CHOSEN_FRAME, "on: pressed in like a chosen choice")
+		for state: String in ["font_color", "font_pressed_color", "font_hover_color",
+				"font_hover_pressed_color", "font_focus_color"]:
+			assert_false(toggle.has_theme_color_override(state), "%s not coloured" % state)
+
+
 func test_music_settings_exist_and_are_remembered() -> void:
 	_menu._music_slider.value = 0.3
 	_menu._music_toggle.button_pressed = false

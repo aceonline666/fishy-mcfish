@@ -9,7 +9,6 @@ signal game_replaced
 
 const SECTION_COLOR := Color(1.0, 0.86, 0.3)
 const ON_COLOR := Color(0.55, 1.0, 0.65)
-const OFF_COLOR := Color(1.0, 0.6, 0.5)
 const DANGER := Color(0.85, 0.25, 0.2)
 ## The chosen one of a group of choices (language, day cycle): the button pressed in deep.
 const CHOSEN_FRAME := preload("res://assets/ui/frames/button_selected.svg")
@@ -312,18 +311,17 @@ func _audio_card(title: String, toggle: Button, slider: HSlider, note: String) -
 
 func _make_toggle(on_change: Callable) -> Button:
 	var toggle := make_button("", func() -> void: pass)
-	toggle.toggle_mode = true
+	_make_choice(toggle)
 	toggle.custom_minimum_size = Vector2(180.0, 90.0)
 	toggle.toggled.connect(on_change)
 	return toggle
 
 
+## A plain toggle like the other choices: pressed in deep when on, standing out when off, its
+## text always white (no colours, which differed by hover and focus state).
 func _show_toggle(toggle: Button, on: bool) -> void:
 	toggle.set_pressed_no_signal(on)
 	toggle.text = tr("On") if on else tr("Off")
-	toggle.add_theme_color_override("font_color", ON_COLOR if on else OFF_COLOR)
-	toggle.add_theme_color_override("font_pressed_color", ON_COLOR if on else OFF_COLOR)
-	toggle.add_theme_color_override("font_hover_pressed_color", ON_COLOR if on else OFF_COLOR)
 
 
 ## A volume slider from 0 to 1, big enough for a thumb.
