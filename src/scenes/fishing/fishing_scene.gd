@@ -574,7 +574,9 @@ func _process(delta: float) -> void:
 	_update_hums(delta)
 	seabirds.view = Rect2(-_world.position / zoom, size / zoom)
 	var view := Rect2(-_world.position / zoom, size / zoom).grow(CULL_MARGIN)
+	var site := GameState.here()
 	for fish in _fish:
+		fish.locked = not Aquarium.can_ever_hold(site, fish.species)
 		# Whales stick out far past their centre.
 		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
 		fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
@@ -1188,13 +1190,15 @@ func _check_catches(delta: float) -> void:
 		# so do fish in the air.
 		if fish.zone.gear_level > gear or fish.is_leaping() or distance > reach:
 			fish.hold_time = maxf(fish.hold_time - delta * HOLD_DECAY, 0.0)
+			fish.remove_meta(&"netted")
 			continue
-		# The net lets fish through that the tank cannot hold yet; they do not count as caught.
-		if not Aquarium.can_ever_hold(GameState.here(), fish.species):
+		# The net lets fish through that the tank cannot hold yet (locked); they do not count as
+		# caught.
+		if fish.locked:
 			fish.hold_time = 0.0
-			if not fish.has_meta(&"warned"):
-				fish.set_meta(&"warned", true)
-				_warn_too_big(fish)
+			if not fish.has_meta(&"netted"):
+				fish.set_meta(&"netted", true)
+				_slip_through(fish)
 			continue
 		if live_well.is_full():
 			fish.hold_time = 0.0
@@ -1247,13 +1251,13 @@ func _catch(fish: SwimmingFish) -> void:
 	_record_catch(fish)
 
 
-## A fish the tank cannot hold yet slips through the net and stays in the water; a bubble says
-## which tank it needs. It does not count as caught (Fishpedia, charting, goals) until a big enough
-## tank stands on this beach.
-func _warn_too_big(fish: SwimmingFish) -> void:
+## A fish the tank cannot hold yet (locked: black and white, with a lock) slips through the net and
+## stays in the water; its lock pops up. It does not count as caught (Fishpedia, charting, goals)
+## until a big enough tank stands on this beach.
+func _slip_through(fish: SwimmingFish) -> void:
 	_ripple(fish.position, fish.body_length * 0.5)
-	_announce(_world_to_scene(fish.position + Vector2(0.0, -80.0)),
-			tr("Needs a %s L tank") % NumberFormat.compact(Aquarium.tank_needed(fish.species)), WARNING_COLOR, 1.0)
+	fish.pop_lock()
+	Haptics.bump()
 
 
 ## Counts a catch: new species, charted zones and goals are announced.

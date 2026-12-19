@@ -15,6 +15,8 @@ uniform float light = 0.0;
 // Share of the seabed's tint.
 uniform float strength = 0.5;
 uniform float waterline = -100000.0;
+// 1 drains the colour: a fish the tank cannot hold yet swims in black and white.
+uniform float grey = 0.0;
 
 varying vec2 local_position;
 
@@ -34,5 +36,6 @@ void fragment() {
 	// The surface line, where the water cuts the body.
 	float surface = 1.0 - smoothstep(1.0, 3.0, abs(local_position.y - waterline));
 	color = mix(color, vec3(1.0), surface * 0.6);
+	color = mix(color, vec3(dot(color, vec3(0.299, 0.587, 0.114))), grey);
 	COLOR = vec4(color, base.a);
 }

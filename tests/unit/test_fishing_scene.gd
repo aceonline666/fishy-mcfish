@@ -303,6 +303,19 @@ func test_fish_the_tank_cannot_hold_slip_through_the_net_and_do_not_count() -> v
 	assert_false(GameState.state.species_caught.has("atlantic_mackerel"), "and is not caught yet")
 	assert_true(GameState.state.species_caught.has("european_sprat"))
 	assert_eq(Aquarium.tank_needed(DataRegistry.species["atlantic_mackerel"]), 400.0)
+	# It swims in black and white with a lock, no text; the sprat in colour, without one.
+	var mackerel: Array = _scene._fish.filter(func(f: SwimmingFish) -> bool: return f.species.id == "atlantic_mackerel")
+	assert_eq(mackerel.size(), 1)
+	var locked: SwimmingFish = mackerel[0]
+	assert_true(locked.locked)
+	assert_eq((locked.material as ShaderMaterial).get_shader_parameter("grey"), 1.0)
+	assert_not_null(locked._lock, "a lock floats over it")
+	# A big enough tank unlocks it: colour back, lock gone.
+	GameState.here().tank.level = 2
+	await wait_process_frames(2)
+	assert_false(locked.locked)
+	assert_eq((locked.material as ShaderMaterial).get_shader_parameter("grey"), 0.0)
+	assert_null(locked._lock)
 
 
 func test_the_backpack_stays_at_its_location_and_is_saved() -> void:

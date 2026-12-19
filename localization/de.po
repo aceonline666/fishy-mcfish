@@ -1324,9 +1324,6 @@ msgstr "Verkäufer 4"
 msgid "Bigger shop"
 msgstr "Größerer Laden"
 
-msgid "Needs a %s L tank"
-msgstr "Braucht ein %s-L-Becken"
-
 msgid "Fishing gear"
 msgstr "Angelbedarf"
 

@@ -151,6 +151,14 @@ var current := Vector2.ZERO
 ## Ground y of the waterline, set by the scene: the fish never swims past it onto the beach, not
 ## even fleeing, jetting or gliding (stays SHORE_GAP plus a quarter body length out).
 var shore_y := -INF
+## True while the tank cannot hold the fish yet (set by the scene): it swims in black and white
+## with a golden lock over it, and the net lets it through.
+var locked := false:
+	set(value):
+		if value == locked:
+			return
+		locked = value
+		_show_locked()
 
 var _cruise_speed := 0.0
 var _wander := 0.0
@@ -168,6 +176,8 @@ var _blow_pause := 0.0
 var _ink_pause := 0.0
 ## Seconds left of the jet away after squirting (dodge_net).
 var _jet := 0.0
+## The lock over a locked fish, while it is locked.
+var _lock: LockPopup
 ## The lure's light of anglerfish (or the pelican eel's light organ), drawn additively over the
 ## fish (Glow), or null.
 var _glow: Node2D
@@ -212,6 +222,7 @@ func set_water_colors(shallow: Color, deep: Color, clarity: float) -> void:
 	shader_material.set_shader_parameter("deep_color", deep)
 	shader_material.set_shader_parameter("clarity", clarity)
 	material = shader_material
+	_show_locked()
 	_update_water_depth()
 
 
@@ -459,6 +470,32 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		queue_redraw()
 		if _glow != null:
 			_glow.queue_redraw()
+
+
+## The lock's size, as a share of LockPopup's, and how far above the fish's middle it floats
+## (screen pixels, besides half the body).
+const LOCK_SCALE := 0.4
+const LOCK_LIFT := 30.0
+
+
+func _show_locked() -> void:
+	var shader_material := material as ShaderMaterial
+	if shader_material != null:
+		shader_material.set_shader_parameter("grey", 1.0 if locked else 0.0)
+	if locked and _lock == null:
+		_lock = LockPopup.new()
+		_lock.full_scale = LOCK_SCALE
+		_lock.position = Vector2(0.0, -body_height * 0.5 - LOCK_LIFT)
+		add_child(_lock)
+	elif not locked and _lock != null:
+		_lock.queue_free()
+		_lock = null
+
+
+## The net touched a locked fish: its lock pops up again.
+func pop_lock() -> void:
+	if _lock != null:
+		_lock.pop()
 
 
 ## Stops the fish at the waterline (shore_y): it slides along the shore instead, and a flight

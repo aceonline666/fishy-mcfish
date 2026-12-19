@@ -14,6 +14,11 @@ var full_scale := 1.0
 
 
 func _ready() -> void:
+	pop()
+
+
+## Pops in (again) from small to full_scale.
+func pop() -> void:
 	scale = Vector2.ONE * 0.3 * full_scale
 	var tween := create_tween()
 	tween.tween_property(self, "scale", Vector2.ONE * full_scale, POP_IN_S).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

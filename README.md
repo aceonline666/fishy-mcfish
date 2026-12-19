@@ -342,7 +342,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - Slightly tune the "buying curve" for the late levels. Progress here (starting in Japan) feels sometimes frustrating slow. It should be slightly slower than the North Sea and the Coral Reef, but not by much. Progress should be pretty much linear, not logarithmic.
-- If a fish is not catchable due to it's size it should be black and white and have a colored lock symbol (like the locked zones). No text messages.
 - The "put in tank" pad should be centered to the tank and not at the south-east edge.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
