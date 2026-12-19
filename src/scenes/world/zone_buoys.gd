@@ -33,7 +33,7 @@ const ROUGH_LINES := 3
 ## (screen pixels) and tilt with the slope.
 const STORM_LIFT := 48.0
 const STORM_TILT := 0.45
-## Each buoy is moored by a cable running straight down on screen to its anchor on the seafloor,
+## Each line is moored at both ends by a cable running straight down on screen to its anchor on the seafloor,
 ## seen through the water: this many screen pixels per ground unit of the line's depth, so the
 ## lines further out hang on much longer cables. They fade into the water on the way down.
 const CABLE_PER_DEPTH := 0.15
@@ -147,14 +147,14 @@ func _draw_lines(canvas: CanvasItem, first: int, end: int) -> void:
 					Color(FOAM, FOAM.a * (1.0 - ripple)), 2.5)
 
 
-## The mooring cables of all lines: from under each buoy down to its anchor, which stays put while
-## the buoy bobs, so the cable sways a little. Only those in view.
+## The mooring cables of all lines, one at each end: from under the end buoy down to its anchor,
+## which stays put while the buoy bobs, so the cable sways a little. Only those in view.
 func _draw_cables() -> void:
 	var view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	for line in _rests.size():
 		var length := _lines[line].x * CABLE_PER_DEPTH
 		var rests := _rests[line]
-		for i in rests.size():
+		for i: int in [0, rests.size() - 1]:
 			var top := rests[i] + _bob(line, i)
 			var anchor := rests[i] + Vector2(0.0, length)
 			if not view.intersects(Rect2(top, Vector2.ZERO).expand(anchor).grow(SPACING)):
