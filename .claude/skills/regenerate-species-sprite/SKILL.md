@@ -86,7 +86,17 @@ with `info`, `take`, `commit`, `discard` (see its docstring).
 - Cutter problems (a silvery fish losing its belly, checkerboard left between arms) are fixed
   in `tools/extract_species_views.py`; re-cut all view images afterwards and compare with the
   committed sprites before committing the tool change on its own.
-- Sprites are cut at the default scale 0.5 like the other new-style species; mipmaps are already
-  on in the existing body and tail `.import` files. A species without a sprite yet needs mipmaps
-  turned on in its new `.import` files (see the README).
+- Sprites are cut at the default scale 0.5 like the other new-style species. After `take`, import
+  (`godot --headless --path . --import`) and check `mipmaps/generate` in the species' body and
+  tail `.import` files: new species and many older sprites (e.g. the Liopleurodon) have it off.
+  Set it to true and import again before `commit`.
+- When only the outline is wrong (too thick or too thin) or the old sprite was liked and new
+  designs were rejected (ocean sunfish), do not send the cod prompt: attach only the old sprite
+  (`reference_<id>.png`) and ask ChatGPT to redraw that very drawing at a higher resolution with
+  the outlines N times as thick, everything else identical, "a smooth, clean drawing, not pixel
+  art" (it once answered with pixel art). Name small anatomy fixes in the same request (a barbel
+  the species lacks, a smile on a squid). Then `take` and `commit` as usual.
+- Rays (kind `flat`) are drawn straight from above; FishArt's FLAP folds the wings towards the
+  body axis, which reads as a wing beat from above. Check a new ray with
+  `godot --path . -s res://tools/species_sheet.gd -- --out=<dir> --only=<id>`.
 - Close the tab you opened when the run ends, and report per species: done, discarded, or left.

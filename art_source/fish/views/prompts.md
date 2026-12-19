@@ -2355,7 +2355,7 @@ species. Take only the view and style from Image 1, never the cod's shape: the
 head, snout, mouth, body outline, proportions and fins must be those of this species, with its
 characteristic features clearly shown; it must not look like a cod:
 
-Giant guitarfish (Rhynchobatus djiddensis): a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail. Unlike the fish in Image 1, it is seen straight from above, as if photographed from directly above it (not at an angle from the side), gliding to the left: the head points left, the wings (pectoral fins) spread out wide towards the top and the bottom of the picture, perfectly mirror-symmetric about the body's long axis, a straight horizontal middle line, and the tail trails straight back to the right exactly along that line. Both eyes are visible where this species has them (on top of the head, or at the sides of the head); the mouth on the underside is not visible. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
+Giant guitarfish (Rhynchobatus djiddensis): a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
 
 Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where

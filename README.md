@@ -340,8 +340,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Manta Ray and other rays - perspective is bad. You cannot really see the size of it. It should be more from the top (unlike the other fish).
 
 ### Ideas 
 - Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.

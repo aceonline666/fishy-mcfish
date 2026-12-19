@@ -121,7 +121,7 @@ CREATURES = [
     ("european_plaice", "fish", "a flatfish gliding along, showing its eyed brown upper side with bright orange spots: an oval flat body, both eyes on the head, the fins as a fringe all around and a short fan-shaped tail fin"),
     ("reef_manta_ray", "flat", "gliding level to the left, the disc held horizontal (not banking, not tilted up or down): the whole diamond-shaped black disc with white shoulder patches, wide wing tips, the two head fins in front, a short tail"),
     ("smooth_stingray", "flat", "the whole round grey-brown disc, the eyes on top, a long whip-like tail with a spine"),
-    ("giant_guitarfish", "flat", "a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail"),
+    ("giant_guitarfish", "shark", "a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail"),
     ("ocean_sunfish", "fish", "a huge, flat, round fish, the body itself taller than long, with a tall pointed dorsal fin and anal fin and a scalloped, frilly round back end (the clavus) instead of a tail, blue-grey with pale speckles fading into a white belly, a big round eye, a small round pouting mouth, a small pectoral fin; very cute and chubby"),
     # Cephalopods
     ("curled_octopus", "octopus", "an orange-red octopus with a single row of suckers on each arm, only the arm tips curled"),
