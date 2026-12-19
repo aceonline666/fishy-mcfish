@@ -1198,6 +1198,11 @@ func _check_catches(delta: float) -> void:
 	var candidates: Array[SwimmingFish] = _fish.duplicate()
 	var gear := GameState.here().gear_level
 	for fish in candidates:
+		# The net ignores fish the tank cannot hold yet (locked): they swim through it unnoticed
+		# and do not count as caught until a big enough tank stands on this beach.
+		if fish.locked:
+			fish.hold_time = 0.0
+			continue
 		var reach := wader.scoop_radius + fish.catch_radius()
 		var distance := fish.ground_position.distance_to(scoop)
 		# Squids and octopuses see the net coming: they squirt ink and jet away just before it
@@ -1208,15 +1213,6 @@ func _check_catches(delta: float) -> void:
 		# so do fish in the air.
 		if fish.zone.gear_level > gear or fish.is_leaping() or distance > reach:
 			fish.hold_time = maxf(fish.hold_time - delta * HOLD_DECAY, 0.0)
-			fish.remove_meta(&"netted")
-			continue
-		# The net lets fish through that the tank cannot hold yet (locked); they do not count as
-		# caught.
-		if fish.locked:
-			fish.hold_time = 0.0
-			if not fish.has_meta(&"netted"):
-				fish.set_meta(&"netted", true)
-				_slip_through(fish)
 			continue
 		if live_well.is_full():
 			fish.hold_time = 0.0
@@ -1267,15 +1263,6 @@ func _catch(fish: SwimmingFish) -> void:
 		if _combo >= 4:
 			_shake = 3.0 * mini(_combo, 8)
 	_record_catch(fish)
-
-
-## A fish the tank cannot hold yet (locked: black and white, with a lock) slips through the net and
-## stays in the water; its lock pops up. It does not count as caught (Fishpedia, charting, goals)
-## until a big enough tank stands on this beach.
-func _slip_through(fish: SwimmingFish) -> void:
-	_ripple(fish.position, fish.body_length * 0.5)
-	fish.pop_lock()
-	Haptics.bump()
 
 
 ## Counts a catch: new species, charted zones and goals are announced.
@@ -1838,7 +1825,6 @@ func _sync_shops() -> void:
 		_booths.append(null)
 	# The booths form one row: the last one closes it at the north end.
 	for booth in _booth_nodes:
-		booth.level = site.shop_level
 		booth.is_player = booth == _booth_nodes[0] and site.seller_count == 0
 		booth.is_last = booth == _booth_nodes[-1]
 	_move_queue()

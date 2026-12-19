@@ -70,8 +70,8 @@ func test_partial_payment_is_kept() -> void:
 func test_every_upgrade_can_be_bought() -> void:
 	var site := GameState.here()
 	GameState.add_money(Aquarium.backpack_upgrade_cost(site) + Aquarium.net_upgrade_cost(site)
-			+ Aquarium.gear_upgrade_cost(site) + Selling.shop_upgrade_cost(site))
-	for id: String in ["upgrade_backpack", "upgrade_net", "upgrade_gear", "upgrade_shop"]:
+			+ Aquarium.gear_upgrade_cost(site))
+	for id: String in ["upgrade_backpack", "upgrade_net", "upgrade_gear"]:
 		_stand_on(id)
 		await wait_seconds(2.5)
 		_store.wader.ground_position = UpgradeStore.ENTRY
@@ -79,7 +79,6 @@ func test_every_upgrade_can_be_bought() -> void:
 	assert_eq(site.backpack_level, 2)
 	assert_eq(site.net_level, 2)
 	assert_eq(site.gear_level, 2)
-	assert_eq(site.shop_level, 2)
 	assert_eq(_store.wader.gear_level, 2, "the wader wears the new gear")
 
 

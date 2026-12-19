@@ -296,7 +296,7 @@ func test_store_square_moves_the_catch_into_the_tank() -> void:
 	assert_eq(GameState.state.money, 0.0, "storing does not sell")
 
 
-func test_fish_the_tank_cannot_hold_slip_through_the_net_and_do_not_count() -> void:
+func test_the_net_ignores_fish_the_tank_cannot_hold() -> void:
 	# The glass tank (120 L) is too small for mackerel (200 L).
 	await _catch(["atlantic_mackerel", "european_sprat"] as Array[String])
 	assert_eq(_scene.live_well.species_ids, ["european_sprat"] as Array[String], "the mackerel stays in the water")
@@ -613,7 +613,6 @@ func test_a_drone_catches_known_fish_and_brings_them_to_the_tank() -> void:
 
 func test_the_reef_has_its_own_business_from_scratch() -> void:
 	var state := GameState.state
-	state.here().shop_level = 2
 	state.here().gear_level = 3
 	state.unlocked_locations.append("coral_reef")
 	state.current_location = "coral_reef"
@@ -623,7 +622,7 @@ func test_the_reef_has_its_own_business_from_scratch() -> void:
 	await wait_process_frames(2)
 
 	assert_not_null(reef.square("sell"), "the reef has its own shop")
-	assert_eq(GameState.here().shop_level, 1, "a fish stall to start with")
+	assert_eq(GameState.here().gear_level, 1, "its own gear, from scratch")
 	assert_eq(reef.walk_area.rect.end.y, DataRegistry.zones_in("coral_reef")[0].depth_end, "only the first zone is open")
 	var reef_wader: Wader = reef.wader
 	reef.spawn_fish("ocellaris_clownfish", reef_wader.scoop_center(), 0.0)

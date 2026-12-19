@@ -11,8 +11,6 @@ var backpack_level := 1
 var gear_level := 1
 ## Index + 1 into DataRegistry.net_levels; better nets land big fish faster.
 var net_level := 1
-## Index + 1 into DataRegistry.shop_levels: bigger shops make the sellers faster.
-var shop_level := 1
 ## The fish in the backpack, oldest first. It stays at this location's beach when the player
 ## travels, and is kept in the save.
 var backpack: Array[String] = []
@@ -47,7 +45,6 @@ func to_dict() -> Dictionary:
 		"backpack_level": backpack_level,
 		"gear_level": gear_level,
 		"net_level": net_level,
-		"shop_level": shop_level,
 		"seller_count": seller_count,
 		"drone_count": drone_count,
 		"tank": tank.to_dict(),
@@ -59,15 +56,14 @@ func to_dict() -> Dictionary:
 ## Reads a site; also used for the global fields of saves from before locations had their own
 ## business. Saves from before a beach had one tank list several "tanks" in slots: they are
 ## merged into one tank at the highest level. `slot_offset` and `slot_count` pick the slots that
-## belong here from saves from before locations had their own business. Older saves counted
-## shops ("shop_count"); each shop built becomes a shop level.
+## belong here from saves from before locations had their own business. Shop levels of older
+## saves are dropped (the shop upgrade is gone).
 static func from_dict(location: String, data: Dictionary, slot_offset: int = 0, slot_count: int = 1 << 30) -> Site:
 	var site := Site.new()
 	site.location_id = location
 	site.backpack_level = maxi(int(data.get("backpack_level", 1)), 1)
 	site.gear_level = maxi(int(data.get("gear_level", 1)), 1)
 	site.net_level = maxi(int(data.get("net_level", 1)), 1)
-	site.shop_level = maxi(int(data.get("shop_level", data.get("shop_count", 1))), 1)
 	# Saves from before the booths came with the tank keep the sellers they paid for.
 	site.seller_count = clampi(int(data.get("seller_count", 0)), 0, DataRegistry.staff_levels.size())
 	site.drone_count = maxi(int(data.get("drone_count", 0)), 0)

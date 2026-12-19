@@ -108,14 +108,6 @@ func total(field: String) -> int:
 	return sum
 
 
-## The highest value of an integer site field (e.g. "shop_level") at any one location.
-func most(field: String) -> int:
-	var best := 0
-	for s: Site in sites.values():
-		best = maxi(best, int(s.get(field)))
-	return best
-
-
 ## The highest tank level at any one location.
 func best_tank_level() -> int:
 	var best := 0

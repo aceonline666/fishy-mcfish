@@ -160,10 +160,6 @@ func upgrade_net() -> void:
 	here().net_level = mini(here().net_level + 1, DataRegistry.net_levels.size())
 
 
-func upgrade_shop() -> void:
-	here().shop_level = mini(here().shop_level + 1, DataRegistry.shop_levels.size())
-
-
 func hire_seller() -> void:
 	here().seller_count = mini(here().seller_count + 1, DataRegistry.staff_levels.size())
 

@@ -31,8 +31,6 @@ static func progress(state: PlayerState, def: AchievementDef) -> float:
 			return state.total("drone_count")
 		"seller_count":
 			return state.total("seller_count")
-		"shop_level":
-			return state.most("shop_level")
 		"total_earned":
 			return state.total_earned
 		# A counter or best value in the player's stats, named by param.

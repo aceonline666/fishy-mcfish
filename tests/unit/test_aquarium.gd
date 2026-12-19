@@ -74,16 +74,13 @@ func test_every_tank_level_makes_room_for_one_more_seller() -> void:
 	assert_eq(Selling.next_seller_cost(site), -1.0)
 
 
-func test_every_shop_level_makes_the_sellers_faster() -> void:
+func test_every_seller_sells_at_their_own_rate() -> void:
 	var site := _site_with_tank()
 	site.seller_count = 1
-	var first := Selling.seller_rate(site)
-	assert_eq(first, DataRegistry.staff_levels[0].capacity / 60.0, "the fish stall")
-	var last := first
-	for level in range(2, DataRegistry.shop_levels.size() + 1):
-		site.shop_level = level
-		assert_gt(Selling.seller_rate(site), last, "shop level %d" % level)
-		last = Selling.seller_rate(site)
+	assert_eq(Selling.seller_rate(site), DataRegistry.staff_levels[0].capacity / 60.0, "one seller")
+	site.seller_count = 2
+	assert_eq(Selling.seller_rate(site),
+			(DataRegistry.staff_levels[0].capacity + DataRegistry.staff_levels[1].capacity) / 60.0, "two sellers")
 	var sprat := DataRegistry.species["european_sprat"]
 	assert_eq(Selling.sale_price(site, sprat), Economy.sale_price(sprat), "every shop pays the same")
 
@@ -95,8 +92,6 @@ func test_upgrade_prices_run_out_at_the_top_level() -> void:
 	assert_eq(Aquarium.tank_upgrade_cost(site), -1.0)
 	site.backpack_level = DataRegistry.backpack_levels.size()
 	assert_eq(Aquarium.backpack_upgrade_cost(site), -1.0)
-	site.shop_level = DataRegistry.shop_levels.size()
-	assert_eq(Selling.shop_upgrade_cost(site), -1.0)
 
 
 func test_building_at_the_reef_costs_more() -> void:
@@ -106,7 +101,6 @@ func test_building_at_the_reef_costs_more() -> void:
 	assert_gt(Aquarium.tank_upgrade_cost(reef), Aquarium.tank_upgrade_cost(home))
 	assert_eq(Aquarium.tank_upgrade_cost(reef), location.price(Aquarium.tank_upgrade_cost(home)))
 	assert_eq(Aquarium.net_upgrade_cost(reef), location.price(Aquarium.net_upgrade_cost(home)))
-	assert_eq(Selling.shop_upgrade_cost(reef), location.price(Selling.shop_upgrade_cost(home)))
 	assert_eq(Automation.next_drone_cost(reef), location.price(Automation.next_drone_cost(home)))
 
 

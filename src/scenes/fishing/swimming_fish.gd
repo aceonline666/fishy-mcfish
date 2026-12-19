@@ -492,12 +492,6 @@ func _show_locked() -> void:
 		_lock = null
 
 
-## The net touched a locked fish: its lock pops up again.
-func pop_lock() -> void:
-	if _lock != null:
-		_lock.pop()
-
-
 ## Stops the fish at the waterline (shore_y): it slides along the shore instead, and a flight
 ## or jet towards the beach turns sideways.
 func _keep_off_beach() -> void:

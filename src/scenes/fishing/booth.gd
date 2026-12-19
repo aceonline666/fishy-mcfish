@@ -10,7 +10,7 @@ extends Node2D
 ## The booths form one continuous market row: each draws one segment of the painted row
 ## (assets/sprites/props/booth_row.png, cut by tools/import_booth_row.py from
 ## art_source/buildings/booth_row_1.png), which meets its neighbours seamlessly; the first booth
-## adds the row's south end, the last its north end. One look for every shop level for now.
+## adds the row's south end, the last its north end.
 ##
 ## The cashiers (assets/sprites/cashier/cashier_N.png, cut by tools/import_cashiers.py) take turns
 ## in three looks, as tall as the wader. They stand on the pier behind their booth (the painted
@@ -61,8 +61,6 @@ var is_last := false:
 	set(value):
 		is_last = value
 		queue_redraw()
-## The shop's level (data/shop_levels.csv). All levels look the same for now.
-var level := 1
 var _cashier: Texture2D = CASHIERS[0]
 var _frame := 0
 ## Seconds into the current animation, and the sale animation's step (-1 while idle).

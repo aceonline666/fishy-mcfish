@@ -3,10 +3,10 @@ extends Control
 ## The gear shop of the current location (GameState.here()), entered through its door on the
 ## beach: a room in isometric view where the wader buys the upgrades by standing on their pads,
 ## as on the beach: diving gear and nets on the west side in front of their shelves, the backpack
-## by the baskets in the north-east corner, bigger tanks (in front of their shelf) and the market
-## upgrade (at the stall) at the back, drones and the doormat back to the beach at the front. A pad
-## only takes coins once the wader has stood on it a moment (PAY_DELAY_S), so nothing is bought by
-## accident on the way.
+## by the baskets in the north-east corner, bigger tanks (in front of their shelf) and drones (by
+## the ones lying there) at the back, a pile of crates in the middle, and the doormat back to the
+## beach ("Exit") at the front. A pad only takes coins once the wader has stood on it a moment
+## (PAY_DELAY_S), so nothing is bought by accident on the way.
 ## Every location has one; the upgrades are bought for that location. The beach keeps running
 ## behind it (Main), and its drones keep fishing (GameState.in_store).
 
@@ -43,27 +43,24 @@ const WALK_SPEED := 1.5
 ## their middles, in cells. The doormat at the front (StoreRoom.MAT) leads out; the two travel
 ## pads stand by the travel desk.
 ##
-##   spot y   x 1.85   2.1    2.6    3.0    4.1      5.4    5.5    5.65
-##    -4.95                                                      backpack (baskets to the north-east)
-##    -4.85                               market
-##    -4.4                   tank
-##    -3.0            gear
-##    -2.7                                              travel           (travel desk to the east)
+##   spot y   x 1.85   2.1    2.6    3.0    3.85     5.35   5.4    5.5    6.4
+##    -5.05                                        drone                      (drones to the north)
+##    -4.4                   tank                                         backpack (baskets to the north)
+##    -3.0            gear                (pile)
+##    -2.7                                                       travel       (travel desk to the east)
 ##    -1.5     net
 ##    -1.3                         entry
-##    -1.1                                       back
-##    -0.9                                drone
-##    -0.3                         mat
+##    -1.1                                                back
+##    -0.3                         mat (Exit)
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 ## The pads' size, as a share of the beach's (ActionSquare.SIZE).
 const PAD_SCALE := 0.8
 const GEAR_SPOT := Vector2(2.1, -3.0)
 const NET_SPOT := Vector2(1.85, -1.5)
-const BACKPACK_SPOT := Vector2(5.65, -4.95)
-const DRONE_SPOT := Vector2(4.1, -0.9)
+const BACKPACK_SPOT := Vector2(6.4, -4.4)
+const DRONE_SPOT := Vector2(5.35, -5.05)
 const TANK_SPOT := Vector2(2.6, -4.4)
-const SHOP_UPGRADE_SPOT := Vector2(4.1, -4.85)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
 const TRAVEL_SPOT := Vector2(5.5, -2.7)
@@ -78,6 +75,7 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
+	["store_pile.png", Vector2(585.0, 385.0), Vector2(3.85, -3.0)],
 	["store_travel_desk.png", Vector2(793.0, 524.0), Vector2(6.6, -2.8)],
 	["store_baskets.png", Vector2(1169.0, 442.0), Vector2(6.55, -5.4)],
 ]
@@ -85,6 +83,7 @@ const PROPS: Array[Array] = [
 ## where the displays painted along the back walls stand out into the room (the last four: the
 ## diving suit, the stack of tanks, the rope and the shelves on the north wall).
 const SOLIDS: Array[Rect2] = [
+	Rect2(3.225, -3.65, 1.25, 1.3),
 	Rect2(6.2, -4.0, 0.8, 2.4),
 	Rect2(6.1, -5.9, 0.9, 0.95),
 	Rect2(1.0, -3.9, 0.55, 1.9),
@@ -120,6 +119,8 @@ var zoom := ZOOM
 var _world := Node2D.new()
 var _floor := StoreRoom.new()
 var _squares_layer := Node2D.new()
+## "Exit" written over the doormat, like a pad's title.
+var _exit_label := Node2D.new()
 var _entities := Node2D.new()
 var _effects := Node2D.new()
 var _popups := Control.new()
@@ -216,10 +217,12 @@ func _ready() -> void:
 	_add_square("upgrade_backpack", ActionSquare.Kind.BUY, BACKPACK_SPOT)
 	_add_square("buy_drone", ActionSquare.Kind.BUY, DRONE_SPOT)
 	_add_square("upgrade_tank", ActionSquare.Kind.BUY, TANK_SPOT)
-	_add_square("upgrade_shop", ActionSquare.Kind.BUY, SHOP_UPGRADE_SPOT)
 	_add_square("travel_next", ActionSquare.Kind.BUY, TRAVEL_SPOT)
 	_add_square("travel_back", ActionSquare.Kind.BUY, TRAVEL_BACK_SPOT)
 	_place_props()
+	_exit_label.position = Iso.to_screen(_floor.mat().get_center())
+	_exit_label.draw.connect(func() -> void: IsoDraw.label(_exit_label, Vector2.ZERO, tr("Exit"), 40, Color.WHITE, true))
+	_squares_layer.add_child(_exit_label)
 	var site := GameState.here()
 	wader.in_water = false
 	wader.speed_multiplier = WALK_SPEED
@@ -408,6 +411,7 @@ func _on_travel_chosen(def: LocationDef) -> void:
 func _update_texts() -> void:
 	_title_label.text = "%s · %s" % [tr(GameState.here().location().name), tr("Fishing gear")]
 	_hint_label.text = tr("Stand on a pad to buy. Upgrades are for this beach only.")
+	_exit_label.queue_redraw()
 
 
 ## The props cut out of the painting; they take part in the depth sorting, and the wader can walk
@@ -518,11 +522,6 @@ func _refresh_squares() -> void:
 	# Each tank level makes room for one more seller (Selling.seller_slots).
 	if site.tank.level < mini(DataRegistry.tank_levels.size(), DataRegistry.staff_levels.size()):
 		tank_square.subtitle = tr("+1 seller")
-	# Each shop level makes the sellers faster.
-	var shop := _square_by_id("upgrade_shop")
-	_set_purchase(shop, tr("Bigger shop"), Selling.shop_upgrade_cost(site), _prop("shop_%d" % (site.shop_level + 1)))
-	if site.shop_level < DataRegistry.shop_levels.size():
-		shop.subtitle = tr("Sellers %s× as fast") % String.num(DataRegistry.shop_levels[site.shop_level].capacity, 2)
 	_set_purchase(_square_by_id("upgrade_backpack"), tr("Bigger basket"), Aquarium.backpack_upgrade_cost(site),
 			_wader_prop("basket_%d" % (site.backpack_level + 1)))
 	var next_net := DataRegistry.net_levels[mini(site.net_level, DataRegistry.net_levels.size() - 1)]
@@ -669,9 +668,6 @@ func _complete_purchase(target: ActionSquare) -> void:
 		"buy_drone":
 			GameState.buy_drone()
 			message = tr("New drone!\nIt fishes here: %s") % tr(Automation.drone_zone(state, site, site.drone_count - 1).name)
-		"upgrade_shop":
-			GameState.upgrade_shop()
-			message = tr("Bigger shop!\nSellers %s× as fast") % String.num(Selling.shop_speed(site), 2)
 		"upgrade_net":
 			GameState.upgrade_net()
 			wader.net_level = site.net_level
@@ -749,8 +745,6 @@ func _pad_tip(square_id: String) -> String:
 			return tr("Swim further out")
 		"upgrade_tank":
 			return tr("Room for more fish")
-		"upgrade_shop":
-			return tr("More sellers")
 		"buy_drone":
 			return tr("Fishes for you")
 		"travel_next":

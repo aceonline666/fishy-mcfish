@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://0ll3g3ng6s00"
-path="res://.godot/imported/shop_6.png-f71bca599654079a7aea388258ad60c5.ctex"
+uid="uid://d3re6qvct7dqr"
+path="res://.godot/imported/store_pile.png-bf8a329253f0390b92eca596d26c3a2a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/props/shop_6.png"
-dest_files=["res://.godot/imported/shop_6.png-f71bca599654079a7aea388258ad60c5.ctex"]
+source_file="res://assets/sprites/props/store_pile.png"
+dest_files=["res://.godot/imported/store_pile.png-bf8a329253f0390b92eca596d26c3a2a.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=true
+mipmaps/generate=false
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

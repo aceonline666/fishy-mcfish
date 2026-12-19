@@ -17,9 +17,6 @@ var drone_levels: Array[LevelDef] = []
 var staff_levels: Array[LevelDef] = []
 ## Hand nets: capacity = how much faster big fish are landed.
 var net_levels: Array[LevelDef] = []
-## Levels of the beach's shop, index 0 = level 1 (free); capacity = how many times as fast as at
-## the first level the sellers sell.
-var shop_levels: Array[LevelDef] = []
 ## Places to fish, home first.
 var locations: Array[LocationDef] = []
 ## Depth zones of all locations, grouped by location and ordered from the shore outwards.
@@ -46,7 +43,6 @@ func load_all(dir: String) -> void:
 	drone_levels = _load_levels(dir.path_join("drones.csv"))
 	staff_levels = _load_levels(dir.path_join("staff.csv"))
 	net_levels = _load_levels(dir.path_join("nets.csv"))
-	shop_levels = _load_levels(dir.path_join("shop_levels.csv"))
 	_load_locations(dir.path_join("locations.csv"))
 	_load_zones(dir.path_join("zones.csv"))
 	_load_achievements(dir.path_join("achievements.csv"))

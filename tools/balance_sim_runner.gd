@@ -219,7 +219,6 @@ func _buy_cheapest() -> bool:
 	if Automation.next_drone_available(_state, site):
 		_add_option(options, "drone", Automation.next_drone_cost(site))
 	_add_option(options, "net", Aquarium.net_upgrade_cost(site))
-	_add_option(options, "shop", Selling.shop_upgrade_cost(site))
 	_add_option(options, "seller", Selling.next_seller_cost(site))
 	for location: LocationDef in DataRegistry.locations:
 		if Travel.can_unlock(_state, location):
@@ -254,8 +253,6 @@ func _apply(site: Site, id: String) -> void:
 		site.drone_count += 1
 	elif id == "net":
 		site.net_level += 1
-	elif id == "shop":
-		site.shop_level += 1
 	elif id == "seller":
 		site.seller_count += 1
 	elif id.begins_with("unlock_"):
@@ -339,8 +336,8 @@ func _report() -> void:
 		# How busy the sellers were: the share of the fish they could have sold that they did sell.
 		var could: float = _seller_could.get(site.location_id, 0.0)
 		var busy := "" if could <= 0.0 else " (busy %d%%)" % roundi(100.0 * _seller_sold.get(site.location_id, 0.0) / could)
-		_print("          %s: tank %d, %d fish, gear %d, net %d, shop %d, %d sellers%s, %d drones" % [
-			site.location_id, site.tank.level, site.tank.fish.size(), site.gear_level, site.net_level, site.shop_level,
+		_print("          %s: tank %d, %d fish, gear %d, net %d, %d sellers%s, %d drones" % [
+			site.location_id, site.tank.level, site.tank.fish.size(), site.gear_level, site.net_level,
 			site.seller_count, busy, site.drone_count])
 	_seller_sold.clear()
 	_seller_could.clear()

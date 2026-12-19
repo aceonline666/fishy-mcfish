@@ -117,8 +117,7 @@ func _shown_texts() -> Dictionary[String, bool]:
 	for section: Array in CreditsPanel.CREDITS:
 		texts[section[0]] = true
 	for levels: Array[LevelDef] in [DataRegistry.tank_levels, DataRegistry.backpack_levels,
-			DataRegistry.gear_levels, DataRegistry.net_levels, DataRegistry.drone_levels, DataRegistry.staff_levels,
-			DataRegistry.shop_levels]:
+			DataRegistry.gear_levels, DataRegistry.net_levels, DataRegistry.drone_levels, DataRegistry.staff_levels]:
 		for def in levels:
 			texts[def.name] = true
 	texts.erase("")

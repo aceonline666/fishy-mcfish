@@ -101,27 +101,6 @@ msgstr "Vergrößere es im Angelladen."
 msgid "Upgrade your tank"
 msgstr "Vergrößere dein Becken"
 
-msgid "Upgrade your shop"
-msgstr "Vergrößere deinen Laden"
-
-msgid "Fish stall"
-msgstr "Fischstand"
-
-msgid "Fish hut"
-msgstr "Fischhütte"
-
-msgid "Fish shop"
-msgstr "Fischladen"
-
-msgid "Fish market"
-msgstr "Fischmarkt"
-
-msgid "Fish hall"
-msgstr "Fischhalle"
-
-msgid "Seafood palace"
-msgstr "Meeresfrüchte-Palast"
-
 msgid "Bigger basket!\n%d fish"
 msgstr "Größerer Korb!\n%d Fische"
 
@@ -436,9 +415,6 @@ msgstr "Verkaufsteam"
 
 msgid "Hire a seller"
 msgstr "Stelle einen Verkäufer ein"
-
-msgid "Shopkeeper"
-msgstr "Ladenbesitzer"
 
 msgid "Sandbank surveyor"
 msgstr "Sandbank-Vermesser"
@@ -1321,9 +1297,6 @@ msgstr "Verkäufer 4"
 
 
 
-msgid "Bigger shop"
-msgstr "Größerer Laden"
-
 msgid "Fishing gear"
 msgstr "Angelbedarf"
 
@@ -1362,9 +1335,6 @@ msgstr "Weiter hinausschwimmen"
 
 msgid "Room for more fish"
 msgstr "Platz für mehr Fische"
-
-msgid "More sellers"
-msgstr "Mehr Verkäufer"
 
 msgid "Fishes for you"
 msgstr "Fischt für dich"
@@ -1720,12 +1690,6 @@ msgstr "Deine Fische sind im Becken!"
 msgid "Sell them at your booth."
 msgstr "Verkaufe sie an deinem Stand."
 
-msgid "Sellers %s× as fast"
-msgstr "Verkäufer %s× so schnell"
-
-msgid "Bigger shop!\nSellers %s× as fast"
-msgstr "Größerer Laden!\nVerkäufer %s× so schnell"
-
 msgid "Room for one more seller"
 msgstr "Platz für einen weiteren Verkäufer"
 
@@ -1839,3 +1803,6 @@ msgstr "Zurück zum letzten Strand"
 
 msgid "Free"
 msgstr "Gratis"
+
+msgid "Exit"
+msgstr "Ausgang"

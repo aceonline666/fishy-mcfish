@@ -97,7 +97,6 @@ func test_every_business_survives_json_round_trip() -> void:
 	home.tank.fish.append(TankFish.new("european_sprat"))
 	home.backpack_level = 3
 	home.net_level = 2
-	home.shop_level = 2
 	home.seller_count = 1
 	home.build_progress["upgrade_tank"] = 20.0
 	state.site("coral_reef").drone_count = 1
@@ -109,7 +108,6 @@ func test_every_business_survives_json_round_trip() -> void:
 	assert_eq(restored_home.tank.fish[0].species_id, "european_sprat")
 	assert_eq(restored_home.backpack_level, 3)
 	assert_eq(restored_home.net_level, 2)
-	assert_eq(restored_home.shop_level, 2)
 	assert_eq(restored_home.seller_count, 1)
 	assert_eq(restored_home.build_progress["upgrade_tank"], 20.0)
 	assert_eq(restored.site("coral_reef").drone_count, 1)
@@ -128,7 +126,6 @@ func test_saves_from_before_locations_had_their_own_business() -> void:
 	var home := state.here()
 	assert_eq(home.gear_level, 3)
 	assert_eq(home.net_level, 2)
-	assert_eq(home.shop_level, 2, "each shop built becomes a shop level")
 	assert_eq(home.drone_count, 1)
 	assert_eq(home.tank.level, 3, "the temperate tanks stay at home, merged into one")
 	assert_eq(home.tank.fish.size(), 1)
@@ -155,10 +152,8 @@ func test_saves_from_the_visitor_days_keep_their_coins() -> void:
 func test_sellers_that_no_longer_fit_are_paid_back() -> void:
 	var data := PlayerState.new_game().to_dict()
 	data["money"] = 10.0
-	data["sites"]["north_sea"]["shop_level"] = 6
 	data["sites"]["north_sea"]["seller_count"] = 7
 	data["sites"]["coral_reef"] = Site.create("coral_reef").to_dict()
-	data["sites"]["coral_reef"]["shop_level"] = 6
 	data["sites"]["coral_reef"]["seller_count"] = 8
 	var state := PlayerState.from_dict(data)
 	assert_eq(state.site("north_sea").seller_count, 6)
@@ -176,7 +171,7 @@ func test_from_empty_dict_is_a_new_game() -> void:
 	assert_eq(state.here().backpack_level, 1)
 
 
-func test_several_tanks_and_shops_of_older_saves_become_one_tank_and_a_shop_level() -> void:
+func test_several_tanks_of_older_saves_become_one_tank() -> void:
 	var site := Site.from_dict("north_sea", {
 		"shop_count": 3, "seller_count": 2,
 		"tanks": [
@@ -186,5 +181,4 @@ func test_several_tanks_and_shops_of_older_saves_become_one_tank_and_a_shop_leve
 	})
 	assert_eq(site.tank.level, 4, "the biggest tank")
 	assert_eq(site.tank.fish.size(), 2, "with all the fish")
-	assert_eq(site.shop_level, 3)
 	assert_eq(site.seller_count, 2)

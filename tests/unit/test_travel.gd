@@ -44,7 +44,6 @@ func test_the_reef_starts_from_scratch() -> void:
 	var home := state.here()
 	home.gear_level = 3
 	home.net_level = 2
-	home.shop_level = 2
 	home.tank.level = 2
 	state.unlocked_locations.append(_reef().id)
 	GameState.travel_to(_reef())
@@ -54,7 +53,6 @@ func test_the_reef_starts_from_scratch() -> void:
 	assert_eq(reef.location_id, _reef().id)
 	assert_eq(reef.gear_level, 1, "only the first zone is open")
 	assert_eq(reef.net_level, 1, "the smallest net")
-	assert_eq(reef.shop_level, 1)
 	assert_eq(reef.tank.level, 1)
 	assert_eq(home.gear_level, 3, "the North Sea keeps its business")
 
@@ -83,11 +81,10 @@ func test_the_map_offers_travel_once_unlocked() -> void:
 	assert_eq(map.content.get_child_count(), DataRegistry.locations.size())
 
 
-func test_the_free_tank_and_shop_at_the_reef_do_not_reach_goals() -> void:
+func test_the_free_tank_at_the_reef_does_not_reach_goals() -> void:
 	var state := GameState.state
 	state.unlocked_locations.append(_reef().id)
 	GameState.travel_to(_reef())
 	state.here()
-	for goal_id: String in ["second_tank", "second_shop"]:
-		var goal: AchievementDef = DataRegistry.achievements.filter(func(a: AchievementDef) -> bool: return a.id == goal_id)[0]
-		assert_false(Achievements.is_reached(state, goal), goal_id)
+	var goal: AchievementDef = DataRegistry.achievements.filter(func(a: AchievementDef) -> bool: return a.id == "second_tank")[0]
+	assert_false(Achievements.is_reached(state, goal))

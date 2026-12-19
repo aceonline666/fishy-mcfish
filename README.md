@@ -44,14 +44,13 @@ The shop is not a building: its level gives every booth its look:
   one overfills it (e.g. 127 / 120 L) and the water runs over; then nothing more goes in.
 - **Sell fish** in front of the shop is greyed out ("Empty") while the tank is empty, then sells
   the tank's fish, first in first out, to the buyers lining up there from the start. The shop buys
-  every fish. Each **tank** level adds a booth for one more seller (up to 6, `data/staff.csv`), and
-  every **shop** level makes the sellers faster (up to 1.4 times, `capacity` in
-  `data/shop_levels.csv`). The first hired seller takes over your booth and the "Sell fish" pad.
+  every fish. Each **tank** level adds a booth for one more seller (up to 6, `data/staff.csv`). The
+  first hired seller takes over your booth and the "Sell fish" pad.
   While you stand on the pad you sell one fish every 2 s at your own booth; one line of buyers
   feeds the next free booth.
-- **Hire seller**: one seller per free booth, each selling 10 fish a minute at the fish stall,
+- **Hire seller**: one seller per free booth, each selling 10 fish a minute,
   also while the game is closed. The tank's water level shows the balance: if it fills up, hire a
-  seller (or a bigger shop); if it runs empty, buy a drone. The drones refill the tank, so this is a
+  seller; if it runs empty, buy a drone. The drones refill the tank, so this is a
   steady income.
 - **Bigger tank / Bigger backpack / Better net** take coins until paid (partial payments are
   kept). Better nets land big fish faster and are a little wider.
@@ -338,6 +337,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Improve the positioning of the fish-pile in the basket and how it's animated looks a bit unrealistic. It wiggles too much when walking and it is perfectly still when you stand. Both states should be a bit closer to each other. And the wiggle is too periodic.
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):

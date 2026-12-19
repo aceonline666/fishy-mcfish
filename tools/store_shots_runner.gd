@@ -137,7 +137,6 @@ func _shot_business() -> void:
 	var state := _state(["north_sea"], 3)
 	var site := state.here()
 	site.tank.level = 5
-	site.shop_level = 4
 	site.seller_count = 4
 	var spot := await _start(state)
 	_place(spot, BUSINESS_VIEW)
@@ -150,7 +149,6 @@ func _shot_view() -> void:
 	var state := _state([_location], 3)
 	var site := state.here()
 	site.tank.level = _tank
-	site.shop_level = 4
 	site.seller_count = 4
 	site.drone_count = 3
 	if _full:

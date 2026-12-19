@@ -254,6 +254,8 @@ Fishy McFish/
 
 > **As built (no growth):** fish no longer grow: every fish sells straight from the tank, first in first out, for 1.2 times its base value (about 0.4 of the old grown price, so the pacing stays). Money then comes from selling speed: each tank level adds a booth for one more seller (up to 6, 10 fish a minute each), and each shop level makes the sellers faster (up to 1.4 times) instead of paying more. The tank becomes the buffer between drones and sellers, and its water level tells the player what to buy next. In the balance bot, with the biggest tank and all six drones, the tank stays about 70 % full, never empty or full.
 
+> **As built (no shop upgrade, 2026-12-19):** the shop levels were removed. A bigger shop only made the sellers a few percent faster, while one more seller gives more for less money, so the pad was a poor buy. Sellers now always sell at their own rate (`data/staff.csv`); older saves drop their shop level. The gear shop room has the space back: a pile of crates stands in its middle again.
+
 Build M1 before investing in art. If the drag-net does not feel good with grey boxes, iterate there first.
 
 ## Verification
