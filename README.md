@@ -339,7 +339,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 ## TODOs
 - The gear shop's third painting (`art_source/store/shop_room_v3.png`) is in, but its displays are still about 1.4x the wader's scale (the diving suit 1.4x its height). Maybe one more try with the third prompt in `art_source/store/room_sprite_prompt.md`, attaching `shop_room_v3.png` instead of `shop_full_room.png` and saying everything must shrink by another third.
 - When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite.
-- Sometimes there is a bug on the phone (never had it on the PC) that the wader is stuck and basically can just turn around but cannot walk anywhere. The joystick also doesn't work in that case. Maybe it's some external signal that you still press somewhere on the touch area. Please investigate.
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - When the wader is close to the shore-line during night and the shore-line glows it looks like there is a square around the wader. Also the glow sometimes stretches over the peer. Fix this.

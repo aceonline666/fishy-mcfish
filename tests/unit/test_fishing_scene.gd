@@ -155,6 +155,35 @@ func test_letting_go_of_the_stick_stops_the_wader() -> void:
 	assert_false(_wader.is_walking())
 
 
+## On the phone a release can get lost (the finger lifts over a panel that opened under it, or
+## the system cancels the touch): the stick must not stay held and freeze the wader, which could
+## then only turn towards a tap but not walk there.
+func test_a_lost_release_of_the_stick_does_not_freeze_the_wader() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	_touch(stick.center(), true)
+	# Its release never reaches the scene: taps elsewhere still walk the wader.
+	var start := _wader.ground_position
+	var target_screen: Vector2 = _scene.ground_to_scene(start) + Vector2(180.0, -120.0)
+	_touch(target_screen, true)
+	await wait_seconds(0.6)
+	assert_gt(_wader.ground_position.distance_to(start), 100.0, "walks to the tap")
+	_touch(target_screen, false)
+	# A new press on the stick takes it over, so it steers again.
+	start = _wader.ground_position
+	_touch(stick.center(), true)
+	_drag(stick.center() + Vector2(-MoveStick.RADIUS, 0.0))
+	await wait_seconds(0.4)
+	assert_gt(_wader.ground_position.distance_to(start), 80.0, "the stick steers again")
+	# A release that lands elsewhere still lets go of it, and so does leaving the app.
+	var up := InputEventScreenTouch.new()
+	stick._input(up)
+	assert_false(stick.is_held())
+	_touch(stick.center(), true)
+	stick._notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_false(stick.is_held())
+
+
 func test_a_small_push_on_the_stick_does_not_move_the_wader() -> void:
 	await _wade_in()
 	var stick: MoveStick = _scene.move_stick

@@ -6,6 +6,10 @@ extends Control
 ## screen), the further out the faster; lifting the finger stops it. Touches elsewhere still walk
 ## the wader to the finger. Its scene passes the input through handle() and calls steer() every
 ## frame before the wader moves.
+## A lost release must never leave it held (the wader could then only turn on the spot): it lets
+## go on any release of its finger, wherever that lands, when the app loses focus or pauses, and
+## when it is hidden; a new press on it always takes it over; and inside the dead zone it only
+## stops a walk it started itself.
 
 const RADIUS := 110.0
 const KNOB_RADIUS := 46.0
@@ -28,12 +32,30 @@ const PROBE := 100.0
 var _finger := -1
 ## The knob's offset from the centre, at most RADIUS.
 var knob := Vector2.ZERO
+## True while the wader walks where the stick sent it.
+var _steering := false
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	size = Vector2.ONE * RADIUS * 2.0
 	self_modulate.a = IDLE_ALPHA
+	visibility_changed.connect(func() -> void:
+		if not is_visible_in_tree():
+			release())
+
+
+## Sees its finger lift even when the release goes to another control (a panel that opened under
+## the finger, a HUD button) or never reaches the scene.
+func _input(event: InputEvent) -> void:
+	var touch := event as InputEventScreenTouch
+	if touch != null and not touch.pressed and touch.index == _finger:
+		release()
+
+
+func _notification(what: int) -> void:
+	if what in [NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_WINDOW_FOCUS_OUT]:
+		release()
 
 
 ## Puts the stick at the bottom centre of a view this size, clear of a bottom inset (gesture bar).
@@ -57,7 +79,7 @@ func handle(event: InputEvent) -> bool:
 		return false
 	if event is InputEventScreenTouch:
 		var touch := event as InputEventScreenTouch
-		if touch.pressed and _finger < 0 and touch.position.distance_to(center()) <= RADIUS + GRAB_MARGIN:
+		if touch.pressed and touch.position.distance_to(center()) <= RADIUS + GRAB_MARGIN:
 			_finger = touch.index
 			_move_knob(touch.position)
 			return true
@@ -75,6 +97,7 @@ func handle(event: InputEvent) -> bool:
 ## Lets go of the stick: the knob springs back.
 func release() -> void:
 	_finger = -1
+	_steering = false
 	knob = Vector2.ZERO
 	self_modulate.a = IDLE_ALPHA
 	queue_redraw()
@@ -96,8 +119,9 @@ func steer(wader: Wader, to_scene: Callable, to_ground: Callable) -> void:
 		return
 	var pushed := push()
 	if pushed == Vector2.ZERO:
-		if wader.has_target():
+		if _steering and wader.has_target():
 			wader.stop()
+		_steering = false
 		return
 	var here: Vector2 = to_scene.call(wader.ground_position)
 	var ahead: Vector2 = to_ground.call(here + pushed.normalized() * PROBE)
@@ -105,6 +129,7 @@ func steer(wader: Wader, to_scene: Callable, to_ground: Callable) -> void:
 	var pace := lerpf(MIN_PACE, 1.0, inverse_lerp(DEAD_ZONE, 1.0, minf(pushed.length(), 1.0)))
 	var reach := Wader.ARRIVE_DISTANCE + (Wader.SLOWDOWN_DISTANCE - Wader.ARRIVE_DISTANCE) * pace
 	wader.walk_to(wader.ground_position + direction * reach)
+	_steering = true
 
 
 func _move_knob(at: Vector2) -> void:
