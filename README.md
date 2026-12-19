@@ -268,10 +268,11 @@ Tests can also be run from the GUT panel in the editor. CI runs them on every pu
 rules and prints a timeline of purchases, charted zones, goals and income. `tests/unit/test_pacing.gd`
 runs the same bot and checks the pacing targets (first tank upgrade after 5–20 min, snorkel 5–25 min,
 Coral Reef 25–70 min, open sea charted after 55–120 min). The bot moves on once a location's
-gear is maxed and every species there is found: after about 3 h at the North Sea, then 3.5 h at
-the Reef, 4 h in Australia, 5 h in Japan and 6 h each in South Africa and Antarctica (each
-location takes a little longer than the one before); it reaches Antarctica after about 21 h and
-the Jurassic Sea after about 27 h. A tank too small for a zone's fish makes it save for the tank. Its report
+gear is maxed and every species there is found: after about 3 h at the North Sea, then 8.5 h at
+the Reef, 12.5 h in Australia, 10.5 h in Japan, 10 h in South Africa and 11 h in Antarctica
+(measured with `--seed=1`, 2026-12-19); it reaches Antarctica after about 45 h and the Jurassic
+Sea after about 56 h. No zone may need a giant tank for every one of its species: that stalled
+the bot for six hours in Sagami Bay until the Japanese amberjack swam there too. A tank too small for a zone's fish makes it save for the tank. Its report
 every 10 minutes shows how busy each beach's sellers were. Run it after
 changing prices or income:
 
@@ -341,7 +342,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite.
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
-- Slightly tune the "buying curve" for the late levels. Progress here (starting in Japan) feels sometimes frustrating slow. It should be slightly slower than the North Sea and the Coral Reef, but not by much. Progress should be pretty much linear, not logarithmic.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline

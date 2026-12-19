@@ -54,6 +54,17 @@ func test_bigger_species_never_take_less_room_or_a_smaller_tank() -> void:
 					"%s is bigger than %s but needs a smaller tank" % [a.id, b.id])
 
 
+## Every zone has something to catch without the two biggest tanks: a zone whose species all need
+## one stalls the game for hours while the player saves up (Sagami Bay did, before the amberjack).
+func test_every_zone_has_a_species_for_a_smaller_tank() -> void:
+	var limit: float = DataRegistry.tank_levels[-3].capacity
+	for zone: ZoneDef in DataRegistry.zones:
+		var smallest := INF
+		for id: String in zone.spawns:
+			smallest = minf(smallest, Aquarium.tank_needed(DataRegistry.species[id]))
+		assert_lte(smallest, limit, "%s needs a tank of %s L for every species" % [zone.id, smallest])
+
+
 func _size(def: SpeciesDef) -> float:
 	return pow(def.length_cm, 3.0) * def.body_aspect * def.body_aspect
 

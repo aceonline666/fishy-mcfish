@@ -20,7 +20,7 @@ abyss_au,australia,Abyss,6,5760,7680,6,5,blobfish:40;common_fangtooth:20;giant_s
 rocky_shore,japan,Rocky shore,1,0,960,1,10,japanese_horse_mackerel:50;red_sea_bream:30;tiger_puffer:10,japanese_flying_squid:20
 seaweed_bed,japan,Seaweed bed,2,960,1920,2,8,japanese_flying_squid:40;red_sea_bream:20;japanese_amberjack:20;tiger_puffer:10,
 kuroshio,japan,Kuroshio current,3,1920,2880,3,6,japanese_amberjack:30;nomuras_jellyfish:20;opah:5;loggerhead_turtle:4,
-sagami_bay,japan,Sagami Bay,4,2880,4320,4,6,nomuras_jellyfish:30;japanese_spider_crab:10;ocean_sunfish:6;giant_pacific_octopus:3,
+sagami_bay,japan,Sagami Bay,4,2880,4320,4,6,japanese_amberjack:30;nomuras_jellyfish:30;japanese_spider_crab:10;ocean_sunfish:6;giant_pacific_octopus:3,
 deep_slope_jp,japan,Deep slope,5,4320,5760,5,6,giant_isopod:40;frilled_shark:5;goblin_shark:1,
 japan_trench,japan,Japan Trench,6,5760,7680,6,5,mariana_snailfish:40;giant_squid:3;giant_oarfish:1,
 cape_kelp,south_africa,Kelp forest,1,0,960,1,10,hottentot_seabream:50;south_african_sardine:40;common_octopus:20;knysna_seahorse:3,
