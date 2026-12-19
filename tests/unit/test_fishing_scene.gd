@@ -697,6 +697,19 @@ func test_the_wader_goes_behind_a_booth_and_stays_above_the_pads_elsewhere() -> 
 	assert_gt(_wader.z_index, Layers.PAD_TEXT)
 
 
+## The "Put in tank" pad stays beside the middle of the tank as it grows north, not at its
+## south-east corner.
+func test_the_put_in_tank_pad_is_level_with_the_middle_of_the_tank() -> void:
+	var pad: ActionSquare = _scene.square_by_id("store")
+	for level: int in [1, 4, DataRegistry.tank_levels.size()]:
+		GameState.here().tank.level = level
+		_scene._rebuild_from_state()
+		var tank: Rect2 = _scene._tank_area()
+		assert_almost_eq(pad.ground_center.y, tank.get_center().y, 0.01, "level %d" % level)
+		assert_gt(pad.ground_center.x, tank.end.x, "on the pier east of the tank, level %d" % level)
+		assert_eq(pad.position, Iso.to_screen(pad.ground_center))
+
+
 func test_the_pier_is_drawn_in_front_of_the_tank_and_the_belt() -> void:
 	var pier: int = _scene._boardwalk.z_index
 	assert_lt(_scene._tank_node.z_index, pier)

@@ -781,6 +781,10 @@ func _rebuild_from_state() -> void:
 	_tank_node.setup(site.tank, _tank_area(), _art_for)
 	Layers.put(_tank_node, Layers.BEHIND_PIER)
 	_entities.add_child(_tank_node)
+	var store_pad := square_by_id("store")
+	if store_pad != null:
+		store_pad.ground_center = _store_pad_center()
+		store_pad.position = Iso.to_screen(store_pad.ground_center)
 	live_well.capacity = Aquarium.backpack_capacity(site)
 	# The backpack is this location's: the catch waits here while the player is elsewhere.
 	live_well.species_ids = site.backpack
@@ -833,6 +837,12 @@ func _tank_area() -> Rect2:
 	var level := clampi(GameState.here().tank.level, 1, DataRegistry.tank_levels.size())
 	var footprint := DataRegistry.tank_levels[level - 1].footprint
 	return Grid.rect(TANK_CELL - footprint + Vector2i.ONE, footprint)
+
+
+## The "Put in tank" pad: on the pier beside the tank (STORE_CELL's column), level with the
+## tank's middle, which moves north as the tank grows.
+func _store_pad_center() -> Vector2:
+	return Vector2(Grid.center(STORE_CELL).x, _tank_area().get_center().y)
 
 
 ## Opens the zones the gear allows and updates the buoys and the wader's look.
@@ -1498,7 +1508,7 @@ func _build_squares() -> void:
 		var grid := GridOverlay.new()
 		grid.setup(Rect2i(0, -BEACH_ROWS, COLUMNS, BEACH_ROWS + 1))
 		_squares_layer.add_child(grid)
-	_add_square("store", ActionSquare.Kind.STORE, Grid.center(STORE_CELL))
+	_add_square("store", ActionSquare.Kind.STORE, _store_pad_center())
 	_sell_square = _add_square("sell", ActionSquare.Kind.SELL, _booth_pad_center(0))
 	_add_square("hire_seller", ActionSquare.Kind.BUY, _booth_pad_center(_hire_index()))
 	_drone_dock = Sprite2D.new()
@@ -2199,7 +2209,7 @@ func _update_tutorial() -> void:
 		Tutorial.Step.STORE:
 			tutorial.show_message(tr("Basket full!"),
 					tr("Put the fish into the tank."))
-			_point_tutorial_at(Grid.rect(STORE_CELL).position)
+			_point_tutorial_at(_store_pad_center() - Vector2.ONE * Grid.UNIT * 0.5)
 		Tutorial.Step.SELL:
 			tutorial.show_message(tr("Your fish are in the tank!"),
 					tr("Sell them at your booth."))
