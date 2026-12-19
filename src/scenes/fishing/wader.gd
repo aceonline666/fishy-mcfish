@@ -62,6 +62,8 @@ const BAG_SCALE := 0.8
 ## From this gear on the catch is towed in a bag instead of stacked on the back.
 const TOW_FROM_GEAR := 3
 const CATCH_BAG: Texture2D = preload("res://assets/sprites/wader/catch_bag.png")
+## The comic skeleton that flickers in place of the body while lightning strikes the wader (shock).
+const SKELETON: Texture2D = preload("res://assets/sprites/wader/skeleton.png")
 ## In the bag sprite: the middle of its mouth (the ring), where the tow line is tied (the snap
 ## hook), and the ring's width.
 const BAG_MOUTH := Vector2(615.0, 145.0)
@@ -173,6 +175,8 @@ var _walk_phase := 0.0
 var _time := 0.0
 var _dip := 0.0
 var _stack_bounce := 0.0
+## Seconds since lightning struck the wader (shock); INF if it never did.
+var _shocked := INF
 ## Loaded sprites by name.
 var _textures: Dictionary[String, Texture2D] = {}
 ## The see-through copy of the figure, shown above everything while it is covered. A group, so
@@ -329,6 +333,7 @@ func take_from_stack_at(index: int) -> FishArt:
 
 func simulate(delta: float, area: PlayArea) -> void:
 	_time += delta
+	_shocked += delta
 	_dip = maxf(_dip - delta * 5.0, 0.0)
 	_stack_bounce = maxf(_stack_bounce - delta * 4.0, 0.0)
 	var desired := Vector2.ZERO
@@ -430,6 +435,10 @@ func _draw_figure(canvas: CanvasItem) -> void:
 ## walk frame for the point in the step while walking. The submersible floats and turns its
 ## propeller instead.
 func _draw_body(canvas: CanvasItem, view: Array, bob: float, gear: int) -> void:
+	if shows_skeleton():
+		var size := SKELETON.get_size() * FIGURE_HEIGHT / SKELETON.get_height()
+		canvas.draw_texture_rect(SKELETON, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
+		return
 	var outfit := OUTFITS[clampi(gear, 1, OUTFITS.size()) - 1]
 	var texture := _texture("%s_%s" % [outfit, view[0]])
 	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
@@ -438,6 +447,17 @@ func _draw_body(canvas: CanvasItem, view: Array, bob: float, gear: int) -> void:
 	canvas.draw_set_transform(Vector2(0.0, lift), 0.0, Vector2(view[1], 1.0))
 	canvas.draw_texture_rect_region(texture, Rect2(Vector2(-frame_size.x * 0.5, -frame_size.y), frame_size), Rect2(Vector2(frame * frame_size.x, 0.0), frame_size))
 	canvas.draw_set_transform(Vector2.ZERO)
+
+
+## Lightning struck the wader: its skeleton flickers with the flash (Lightning.brightness). A
+## comic shock only; nothing is lost.
+func shock() -> void:
+	_shocked = 0.0
+
+
+## True while the skeleton shows instead of the body: in the flickers of the stroke that struck.
+func shows_skeleton() -> bool:
+	return _shocked < Lightning.DURATION and Lightning.brightness(_shocked) > 0.0
 
 
 ## The headlamp of the submersible or the hard-hat helmet, relative to the node (the feet).

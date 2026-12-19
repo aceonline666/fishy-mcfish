@@ -251,6 +251,8 @@ const STORM_SWELL_SPEED := 0.9
 const STORM_SWELL_ZONE := 1
 ## Thunder follows a stroke of lightning after this many seconds (shortest, longest).
 const THUNDER_DELAY := Vector2(0.4, 2.2)
+## The share of strokes of lightning that strike the wader when it is in the sea and in view.
+const LIGHTNING_HITS_WADER := 0.2
 ## Fish startle when the wader comes this close (ground units). Smaller than the net's reach
 ## (Wader.REACH + scoop radius), so walking straight at fish catches them.
 const THREAT_RADIUS := 130.0
@@ -1106,13 +1108,19 @@ func _update_weather(delta: float) -> void:
 
 
 ## A stroke of lightning: the screen flashes and a bolt strikes the sea in the upper half of the
-## view (none if only the beach is there); thunder follows.
+## view (none if only the beach is there), now and then the wader in the sea instead
+## (LIGHTNING_HITS_WADER), which shows its skeleton (Wader.shock); thunder follows.
 func _on_lightning(strength: float) -> void:
 	if GameState.in_store or not is_visible_in_tree():
 		return
 	var target := Vector2(rng.randf_range(0.15, 0.85) * size.x, rng.randf_range(0.2, 0.5) * size.y)
 	if Iso.to_ground((target - _world.position) / zoom).y < SHORE_Y + 300.0:
 		target = Vector2.INF
+	var head := _world_to_scene(wader.position + Vector2(0.0, -Wader.FIGURE_HEIGHT * 0.8))
+	if wader.in_water and not wader.in_submarine() and Rect2(Vector2.ZERO, size).has_point(head) \
+			and rng.randf() < LIGHTNING_HITS_WADER:
+		target = head
+		wader.shock()
 	add_child(Lightning.new(size, target, strength, DayCycle.darkness(), rng))
 	Haptics.bump()
 	var thunder := StringName("thunder_%d" % rng.randi_range(1, 3))

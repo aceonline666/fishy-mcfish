@@ -932,3 +932,20 @@ func test_sales_are_heard_only_near_the_booths() -> void:
 	assert_almost_eq(_scene.sale_loudness(booth), 0.5, 0.01, "softer further off")
 	_wader.position = booth + Vector2(0.0, Scene.SALE_HEARING + 10.0)
 	assert_eq(_scene.sale_loudness(booth), 0.0, "out of hearing")
+
+
+func test_lightning_strikes_the_wader_in_the_sea_but_not_on_the_beach() -> void:
+	_scene.rng.seed = 7
+	_wader.ground_position = Vector2(Scene.SPOT_WIDTH * 0.5, Scene.SHORE_Y - 300.0)
+	await wait_process_frames(2)
+	for i in 40:
+		_scene._on_lightning(1.0)
+	assert_false(_wader.shows_skeleton(), "no stroke reaches the wader on the beach")
+	await _wade_in()
+	var struck := false
+	for i in 40:
+		_scene._on_lightning(1.0)
+		struck = struck or _wader.shows_skeleton()
+	assert_true(struck, "now and then a stroke strikes the wader in the sea")
+	await wait_seconds(Lightning.DURATION + 0.1)
+	assert_false(_wader.shows_skeleton(), "the skeleton shows only while the stroke flickers")
