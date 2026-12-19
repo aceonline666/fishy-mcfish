@@ -43,29 +43,29 @@ const WALK_SPEED := 1.5
 ## their middles, in cells. The doormat at the front (StoreRoom.MAT) leads out; the two travel
 ## pads stand by the travel desk.
 ##
-##   spot y   x 1.85   2.1    2.6    3.0    3.85     5.35   5.4    5.5    6.4
-##    -5.05                                        drone                      (drones to the north)
-##    -4.4                   tank                                         backpack (baskets to the north)
+##   spot y   x 1.6    2.0    2.6    3.0    3.85     5.35   5.5    6.5    6.55
+##    -5.2                                         drone                      (drones to the north)
+##    -4.6                   tank                                         backpack (baskets to the north)
 ##    -3.0            gear                (pile)
-##    -2.7                                                       travel       (travel desk to the east)
+##    -2.7                                                travel              (travel desk to the east)
 ##    -1.5     net
 ##    -1.3                         entry
-##    -1.1                                                back
-##    -0.3                         mat (Exit)
+##    -0.6                                                       back         (south-east corner)
+##    -0.3                         mat (EXIT)
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 ## The pads' size, as a share of the beach's (ActionSquare.SIZE).
 const PAD_SCALE := 0.8
-const GEAR_SPOT := Vector2(2.1, -3.0)
-const NET_SPOT := Vector2(1.85, -1.5)
-const BACKPACK_SPOT := Vector2(6.4, -4.4)
-const DRONE_SPOT := Vector2(5.35, -5.05)
-const TANK_SPOT := Vector2(2.6, -4.4)
+const GEAR_SPOT := Vector2(2.0, -3.0)
+const NET_SPOT := Vector2(1.6, -1.5)
+const BACKPACK_SPOT := Vector2(6.55, -4.55)
+const DRONE_SPOT := Vector2(5.35, -5.2)
+const TANK_SPOT := Vector2(2.6, -4.6)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
 const TRAVEL_SPOT := Vector2(5.5, -2.7)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(5.4, -1.1)
+const TRAVEL_BACK_SPOT := Vector2(6.5, -0.6)
 ## The wader comes in here, just north of the doormat.
 const ENTRY := Vector2(3.0, -1.3) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
@@ -75,21 +75,20 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
-	["store_pile.png", Vector2(585.0, 385.0), Vector2(3.85, -3.0)],
-	["store_travel_desk.png", Vector2(793.0, 524.0), Vector2(6.6, -2.8)],
-	["store_baskets.png", Vector2(1169.0, 442.0), Vector2(6.55, -5.4)],
+	["store_pile.png", Vector2(585.0, 427.0), Vector2(3.85, -3.0)],
+	["store_travel_desk.png", Vector2(796.0, 582.0), Vector2(6.6, -2.8)],
+	["store_baskets.png", Vector2(1185.0, 480.0), Vector2(6.65, -5.55)],
 ]
 ## The ground the wader cannot walk into, in cells (x, y, width, depth): under the props, and
-## where the displays painted along the back walls stand out into the room (the last four: the
-## diving suit, the stack of tanks, the rope and the shelves on the north wall).
+## where the displays painted along the back walls stand out into the room (the last three:
+## the diving suit, the stack of tanks, and the rope and shelves on the north wall).
 const SOLIDS: Array[Rect2] = [
 	Rect2(3.225, -3.65, 1.25, 1.3),
 	Rect2(6.2, -4.0, 0.8, 2.4),
-	Rect2(6.1, -5.9, 0.9, 0.95),
-	Rect2(1.0, -3.9, 0.55, 1.9),
-	Rect2(1.0, -6.0, 1.2, 2.1),
-	Rect2(2.2, -6.0, 2.0, 0.95),
-	Rect2(4.2, -6.0, 1.8, 0.4),
+	Rect2(6.3, -6.0, 0.7, 0.85),
+	Rect2(1.0, -3.7, 0.45, 1.2),
+	Rect2(1.0, -6.0, 1.0, 2.1),
+	Rect2(2.0, -6.0, 2.0, 0.4),
 ]
 #endregion
 
@@ -119,8 +118,6 @@ var zoom := ZOOM
 var _world := Node2D.new()
 var _floor := StoreRoom.new()
 var _squares_layer := Node2D.new()
-## "Exit" written over the doormat, like a pad's title.
-var _exit_label := Node2D.new()
 var _entities := Node2D.new()
 var _effects := Node2D.new()
 var _popups := Control.new()
@@ -220,9 +217,6 @@ func _ready() -> void:
 	_add_square("travel_next", ActionSquare.Kind.BUY, TRAVEL_SPOT)
 	_add_square("travel_back", ActionSquare.Kind.BUY, TRAVEL_BACK_SPOT)
 	_place_props()
-	_exit_label.position = Iso.to_screen(_floor.mat().get_center())
-	_exit_label.draw.connect(func() -> void: IsoDraw.label(_exit_label, Vector2.ZERO, tr("Exit"), 40, Color.WHITE, true))
-	_squares_layer.add_child(_exit_label)
 	var site := GameState.here()
 	wader.in_water = false
 	wader.speed_multiplier = WALK_SPEED
@@ -411,7 +405,6 @@ func _on_travel_chosen(def: LocationDef) -> void:
 func _update_texts() -> void:
 	_title_label.text = "%s · %s" % [tr(GameState.here().location().name), tr("Fishing gear")]
 	_hint_label.text = tr("Stand on a pad to buy. Upgrades are for this beach only.")
-	_exit_label.queue_redraw()
 
 
 ## The props cut out of the painting; they take part in the depth sorting, and the wader can walk

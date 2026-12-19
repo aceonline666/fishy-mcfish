@@ -1803,6 +1803,3 @@ msgstr "Zurück zum letzten Strand"
 
 msgid "Free"
 msgstr "Gratis"
-
-msgid "Exit"
-msgstr "Ausgang"

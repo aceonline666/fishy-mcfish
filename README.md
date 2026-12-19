@@ -267,10 +267,10 @@ Tests can also be run from the GUT panel in the editor. CI runs them on every pu
 rules and prints a timeline of purchases, charted zones, goals and income. `tests/unit/test_pacing.gd`
 runs the same bot and checks the pacing targets (first tank upgrade after 5–20 min, snorkel 5–25 min,
 Coral Reef 25–70 min, open sea charted after 55–120 min). The bot moves on once a location's
-gear is maxed and every species there is found: after about 3 h at the North Sea, then 8.5 h at
-the Reef, 12.5 h in Australia, 10.5 h in Japan, 10 h in South Africa and 11 h in Antarctica
-(measured with `--seed=1`, 2026-12-19); it reaches Antarctica after about 45 h and the Jurassic
-Sea after about 56 h. No zone may need a giant tank for every one of its species: that stalled
+gear is maxed and every species there is found: after about 3 h at the North Sea, then 9.5 h at
+the Reef, 12.5 h in Australia, 11 h in Japan, 9.5 h in South Africa and 12.5 h in Antarctica
+(measured with `--seed=1`, 2026-12-19, without the shop upgrade); it reaches Antarctica after
+about 45.5 h and the Jurassic Sea after about 58.5 h. No zone may need a giant tank for every one of its species: that stalled
 the bot for six hours in Sagami Bay until the Japanese amberjack swam there too. A tank too small for a zone's fish makes it save for the tank. Its report
 every 10 minutes shows how busy each beach's sellers were. Run it after
 changing prices or income:

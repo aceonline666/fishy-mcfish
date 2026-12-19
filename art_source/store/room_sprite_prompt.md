@@ -265,3 +265,18 @@ was stretched to 109.3 % wide and 91.5 % high; the rim's outer top corners are t
 (126, 503), front (858, 862), right (1552, 509). The suit stands about 1.3 times the wader's
 height on its raised stand. The displays along the back walls stand up to two cells out into the
 room, so the pads moved towards the middle and UpgradeStore.SOLIDS keeps the wader out of them.
+
+## Fifth version: a clean helmet and EXIT on the mat (2026-12-19)
+
+Asked in the same chat: exactly the same room, only the muddled diving helmet replaced by a clean,
+classic round brass deep-sea helmet (front window with bars, two side windows, bolted collar),
+and "EXIT" woven into the doormat in darker brown, following its perspective.
+
+Result: `shop_room_v5.png`. It came on a dark glow instead of transparency; the room was cut out
+along its outline (smooth areas connected to the border are background). Its floor was again
+steeper than 2:1, so it was stretched to 107.5 % wide and 93.1 % high; the rim's outer top
+corners are then left (115, 523), front (849, 880), right (1537, 526). The displays stand closer
+to the walls than in the fourth version. The pile of crates in the middle is the one cut from
+`shop_full_room.png` (second version), with its floor keyed out.
+The signpost on the travel desk was painted out afterwards (floor cloned from further up the same
+planks), because the basket pad's label in front of it hid it half.
