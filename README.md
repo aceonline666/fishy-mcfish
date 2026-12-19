@@ -341,7 +341,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
   - Giant sea spider (Colossendeis megalonyx) — realistic style, no outline
   - Ocean sunfish (Mola mola) — outline too thick at its size (2.5x the cod's)
