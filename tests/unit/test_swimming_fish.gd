@@ -338,3 +338,21 @@ func test_only_epic_and_legendary_species_sparkle() -> void:
 	assert_false(_species_fish("common_octopus").has_sparkles(), "rare")
 	assert_true(_species_fish("giant_pacific_octopus").has_sparkles(), "epic")
 	assert_true(_species_fish("giant_squid").has_sparkles(), "legendary")
+
+
+## Chased towards the beach, fish and jetting squids stop at the waterline and slide along it:
+## none ends up swimming on the sand.
+func test_fleeing_fish_do_not_cross_the_waterline() -> void:
+	seed(1)
+	var school: Array[SwimmingFish] = []
+	for id: String in ["atlantic_mackerel", "common_octopus"]:
+		var fish := _species_fish(id)
+		fish.shore_y = 900.0
+		var start := fish.ground_position
+		# The wader comes from the open sea, right below the fish.
+		if fish.inks():
+			fish.dodge_net(fish.ground_position + Vector2(0.0, 100.0))
+		for i in 90:
+			fish.simulate(1.0 / 30.0, fish.ground_position + Vector2(0.0, 60.0), 200.0, school)
+			assert_gte(fish.ground_position.y, fish.shore_y + SwimmingFish.SHORE_GAP, "%s stays in the water" % id)
+		assert_ne(fish.ground_position.x, start.x, "%s flees along the shore" % id)

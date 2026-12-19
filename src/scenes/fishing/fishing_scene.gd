@@ -663,6 +663,7 @@ func _spawn_fish_in(zone_index: int, species_id: String, at: Vector2, heading: f
 	var fish := SwimmingFish.new()
 	fish.setup(_art_for(species_id), _zones[zone_index], _zone_areas[zone_index], at, heading)
 	fish.current = CURRENTS.get(_zones[zone_index].id, Vector2.ZERO)
+	fish.shore_y = SHORE_Y
 	fish.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 	if fish.can_leap():
 		fish.splashed.connect(_on_fish_splashed)

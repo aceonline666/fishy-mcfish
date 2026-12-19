@@ -28,6 +28,8 @@ const EDGE_MARGIN := 90.0
 const SCHOOL_RADIUS := 200.0
 const FLEE_SECONDS := 0.45
 const FLEE_SPEED_MULT := 1.5
+## Ground units the fish keeps out from the waterline (shore_y), besides a quarter body length.
+const SHORE_GAP := 50.0
 ## A fish in the net is tangled: it wriggles hard but moves slowly, so holding on is doable.
 const HELD_SPEED_MULT := 0.5
 const HELD_WIGGLE_MULT := 3.0
@@ -146,6 +148,9 @@ var body_height := 0.0
 var light := 0.0
 ## The current of its zone (ground units per second): it swims faster with it, slower against it.
 var current := Vector2.ZERO
+## Ground y of the waterline, set by the scene: the fish never swims past it onto the beach, not
+## even fleeing, jetting or gliding (stays SHORE_GAP plus a quarter body length out).
+var shore_y := -INF
 
 var _cruise_speed := 0.0
 var _wander := 0.0
@@ -435,6 +440,7 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	ground_position += velocity * delta
 	if not is_held():
 		ground_position += current.limit_length(_cruise_speed * MAX_CURRENT_SHARE) * delta
+	_keep_off_beach()
 	if velocity.length_squared() > 1.0:
 		heading = velocity.angle()
 	position = Iso.to_screen(ground_position)
@@ -453,6 +459,19 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		queue_redraw()
 		if _glow != null:
 			_glow.queue_redraw()
+
+
+## Stops the fish at the waterline (shore_y): it slides along the shore instead, and a flight
+## or jet towards the beach turns sideways.
+func _keep_off_beach() -> void:
+	var limit := shore_y + SHORE_GAP + body_length * 0.25
+	if ground_position.y >= limit:
+		return
+	ground_position.y = limit
+	velocity.y = maxf(velocity.y, 0.0)
+	if _flee_direction.y < 0.0:
+		var side := signf(_flee_direction.x) if absf(_flee_direction.x) > 0.1 else (1.0 if randf() < 0.5 else -1.0)
+		_flee_direction = Vector2(side, 0.0)
 
 
 ## Leaps now and then while in view and free; drawn over the water's surface while in the air.

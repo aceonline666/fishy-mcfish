@@ -329,8 +329,15 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
+- Move the joystick a few pixels to the top. It's too close at the bottom edge.
+- Make waves much higher during storm. The zone barriers should show big sinus-like waves.
+- To make the depth a bit clearer, the zone barriers should be attached with a cable to the seafloor. The deeper zones should show very long zone barrier cables.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
+- Make deep sea headlamp (hardsuit) slightly stronger, maybe 60 - 70% of the submarines.
+- When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite. 
+- Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
+- Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
+- When the wader is close to the shore-line during night and the shore-line glows it looks like there is a square around the wader. Also the glow sometimes stretches over the peer. Fix this.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
@@ -352,7 +359,7 @@ Rules of thumb:
   - Flying Fish
   - Walrus
   - Otter (with special swim and lay on the the back sprites and animation)
-  - Narwhal
+  - Narwhal ()
   - Manatee / Dugong (Florida?)
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
@@ -369,7 +376,7 @@ Rules of thumb:
 - Cavemen or Dinosaur people instead of cashiers / buyers for the Jura location. Also adjust buyers for other locations - Antarctica buyers should wear warmer stuff than shorts.
 - Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement? Requires new sprites.
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
-- Hand- or Headlamp for "night wader". Requires special night-sprites for the wader.
+- Headlamp for "night wader". Requires special night-sprites for the wader.
 - Crabs walking on the beach, doves sit and fly away as you approach them etc. Tourists bathing? More life on the beach.
 - Extension level could be Florida (mangroves, dugongs, bullsharks, aligators?) and Dad is at a retirement home.
 - More languages for internationalization - select the device/playstore language by default.
