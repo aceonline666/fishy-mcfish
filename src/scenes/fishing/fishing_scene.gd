@@ -230,7 +230,7 @@ const SPAWN_INTERVAL_S := 0.8
 const LIGHT_TURN := 4.0
 const LIGHT_FADE := 1.5
 ## The hard-hat helmet's headlamp lights this share of the submarine's spotlight.
-const HEADLAMP_LIGHT := 0.35
+const HEADLAMP_LIGHT := 0.65
 ## At night (Night): the radius of a lantern's pool of light (ground units), and of a lantern's
 ## and a lit window's glow (screen units).
 const NIGHT_LAMP_RADIUS := 320.0
@@ -976,7 +976,7 @@ func _apply_world_position() -> void:
 
 
 
-## The submarine and the hard-hat helmet carry a headlamp (the helmet's much dimmer): it switches
+## The submarine and the hard-hat helmet carry a headlamp (the helmet's a third dimmer): it switches
 ## on when the wader dives with one and follows the way the wader faces; the water, the seabed's
 ## props and the fish light up in its cone.
 func _update_spotlight(delta: float) -> void:
