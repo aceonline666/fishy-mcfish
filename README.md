@@ -341,7 +341,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Splendid alfonsino (Beryx splendens) — new species, no sprite yet (placeholder)
   - Red roman (Chrysoblephus laticeps) — new species, no sprite yet (placeholder)
   - Chokka squid (Loligo reynaudii) — new species, no sprite yet (placeholder)
   - Broadnose sevengill shark (Notorynchus cepedianus) — new species, no sprite yet (placeholder)
