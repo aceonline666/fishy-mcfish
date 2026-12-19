@@ -41,31 +41,32 @@ const WALK_SPEED := 1.5
 ## between them without stepping on one. Their spots are their middles, in cells. The doormat at
 ## the front (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
-##   spot y   x 1.75   3.1      3.5      5.0
-##    -5.25     tank            market   drone      (baskets to the east)
-##    -3.6                      (pile)   backpack
-##    -3.5      gear                                (travel desk to the east)
-##    -2.1                               travel
+##   spot y   x 1.75   3.3      3.5      5.0
+##    -5.25                     market   drone      (baskets to the east)
+##    -5.0      tank
+##    -3.5      gear            backpack            (travel desk to the east)
+##    -2.6                               travel
 ##    -1.75     net
-##    -1.5               entry
-##    -0.75              mat             back
+##    -1.4               entry
+##    -1.0                               back
+##    -0.3               mat
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 ## The pads' size, as a share of the beach's (ActionSquare.SIZE).
 const PAD_SCALE := 0.8
 const GEAR_SPOT := Vector2(1.75, -3.5)
 const NET_SPOT := Vector2(1.75, -1.75)
-const BACKPACK_SPOT := Vector2(5.0, -3.6)
+const BACKPACK_SPOT := Vector2(3.5, -3.5)
 const DRONE_SPOT := Vector2(5.0, -5.25)
-const TANK_SPOT := Vector2(1.75, -5.25)
+const TANK_SPOT := Vector2(1.75, -5.0)
 const SHOP_UPGRADE_SPOT := Vector2(3.5, -5.25)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.0, -2.1)
+const TRAVEL_SPOT := Vector2(5.0, -2.6)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(5.0, -0.75)
+const TRAVEL_BACK_SPOT := Vector2(5.0, -1.0)
 ## The wader comes in here, just north of the doormat.
-const ENTRY := Vector2(3.1, -1.5) * Grid.UNIT
+const ENTRY := Vector2(3.3, -1.4) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
 const SHOW_GRID := false
 ## What stands on the open floor, cut out of the room's painting (tools/cut_store_props.py) and
@@ -73,15 +74,13 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
-	["store_pile.png", Vector2(601.0, 481.0), Vector2(3.3, -3.45)],
-	["store_travel_desk.png", Vector2(760.0, 632.0), Vector2(6.5, -2.25)],
-	["store_baskets.png", Vector2(1185.0, 570.0), Vector2(6.5, -5.4)],
+	["store_travel_desk.png", Vector2(749.0, 603.0), Vector2(6.75, -2.6)],
+	["store_baskets.png", Vector2(1133.0, 547.0), Vector2(6.6, -5.4)],
 ]
 ## The ground they stand on, in cells (x, y, width, depth), which the wader cannot walk into.
 const SOLIDS: Array[Rect2] = [
-	Rect2(2.7, -4.1, 1.25, 1.3),
-	Rect2(6.0, -3.5, 1.0, 2.5),
-	Rect2(6.0, -6.0, 1.0, 1.2),
+	Rect2(6.4, -4.0, 0.6, 2.8),
+	Rect2(6.2, -6.0, 0.8, 1.2),
 ]
 #endregion
 

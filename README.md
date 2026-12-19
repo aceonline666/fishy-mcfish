@@ -337,7 +337,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
+- The gear shop's third painting (`art_source/store/shop_room_v3.png`) is in, but its displays are still about 1.4x the wader's scale (the diving suit 1.4x its height). Maybe one more try with the third prompt in `art_source/store/room_sprite_prompt.md`, attaching `shop_room_v3.png` instead of `shop_full_room.png` and saying everything must shrink by another third.
 - Make deep sea headlamp (hardsuit) slightly stronger, maybe 60 - 70% of the submarines.
 - When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite.
 - Sometimes there is a bug on the phone (never had it on the PC) that the wader is stuck and basically can just turn around but cannot walk anywhere. The joystick also doesn't work in that case. Maybe it's some external signal that you still press somewhere on the touch area. Please investigate.
@@ -345,6 +345,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - When the wader is close to the shore-line during night and the shore-line glows it looks like there is a square around the wader. Also the glow sometimes stretches over the peer. Fix this.
 - Slightly tune the "buying curve" for the late levels. Progress here (starting in Japan) feels sometimes frustrating slow. It should be slightly slower than the North Sea and the Coral Reef, but not by much. Progress should be pretty much linear, not logarithmic.
+- If a fish is not catchable due to it's size it should be black and white and have a colored lock symbol (like the locked zones). No text messages.
+- The "put in tank" pad should be centered to the tank and not at the south-east edge.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline

@@ -67,7 +67,7 @@ def shapes() -> list:
 # y + 7): tank, market, drone at the back; gear and net on the west side; backpack in the middle;
 # travel on and travel back by the travel desk. Pads are 0.72 cells wide, at least 0.6 cells
 # apart and off the displays. Not drawn: the painting keeps this floor plain.
-PADS = [(1.75, 1.75), (3.5, 1.75), (5.0, 1.75), (1.75, 3.5), (1.75, 5.25), (3.5, 3.5), (5.0, 4.4), (5.0, 6.0)]
+PADS = [(1.75, 2.0), (3.5, 1.75), (5.0, 1.75), (1.75, 3.5), (1.75, 5.25), (3.5, 3.5), (5.0, 4.4), (5.0, 6.0)]
 MAT = (3.1, 6.6)
 # Displays: footprint middle, footprint size (cells) and height (px): the gear rack and the net
 # barrel on the west wall, the aquarium tanks in the back corner, the drone pile in the right

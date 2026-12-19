@@ -9,7 +9,7 @@ Needs Pillow and NumPy. Usage:
   python tools/import_store_art.py <painting.png> <sprite.png> [--clear-below=A] [x,y ...]
 --clear-below=A clears pixels with alpha below A: the painting comes with a faint haze of
 low-alpha pixels around the room.
-  python tools/import_store_art.py art_source/store/shop_room_floor.png assets/sprites/props/store_room.png --clear-below=100 28,622 777,992 1510,638
+  python tools/import_store_art.py art_source/store/shop_room_v3.png assets/sprites/props/store_room.png --clear-below=100 92,584 793,967 1443,589
 """
 import sys
 

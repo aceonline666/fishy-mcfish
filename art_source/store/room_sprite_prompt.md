@@ -179,7 +179,7 @@ on at (5.25, −1.75), travel back at (5.25, −0.5); the drone pad moved to the
 (5.25, −5.25), its drones with it.
 
 
-## Third version: at the wader's scale, with room to walk (planned)
+## Third version: at the wader's scale, with room to walk (2026-12-19)
 
 The second painting came out with everything about twice too large next to the wader (the diving
 suit about 1.7 times the wader's height, the rack twice), crowded the floor, and its painted pad
@@ -243,3 +243,12 @@ outside the room alpha 0. Do not paint a checkerboard or any backdrop.
 On import: `tools/import_store_art.py` (floor corners measured on the painting), then
 `tools/cut_store_props.py` with new outlines for the travel desk and the basket stack (the pile
 is gone; drop it from `UpgradeStore.PROPS` and `SOLIDS`), and the pads to the guide's `PADS`.
+
+Result (2026-12-19): `shop_room_v3.png`, with real transparency; only the first attachment came
+through (ChatGPT Free's attachment limit), so it was painted from `shop_full_room.png` and the
+prompt alone. Everything is smaller and the whole middle is open floor, but the displays are
+still about 1.4 times the wader's scale (the diving suit 1.4 times its height). Its floor is a
+little longer to the front than a true 2:1 diamond: the rim's outer top corners left (92, 584),
+front (793, 967), right (1443, 589) are the room's cells. The pile is gone; the travel desk and
+the basket stack are cut out again. The pads are where the guide's `PADS` puts them, the tank's
+a quarter cell further south, clear of the aquarium crates.
