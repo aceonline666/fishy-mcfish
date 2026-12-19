@@ -337,19 +337,21 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- To make the depth a bit clearer, the zone barriers should be attached with a cable to the seafloor. The deeper zones should show very long zone barrier cables.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Make deep sea headlamp (hardsuit) slightly stronger, maybe 60 - 70% of the submarines.
-- When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite. 
+- When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite.
+- Sometimes there is a bug on the phone (never had it on the PC) that the wader is stuck and basically can just turn around but cannot walk anywhere. The joystick also doesn't work in that case. Maybe it's some external signal that you still press somewhere on the touch area. Please investigate.
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - When the wader is close to the shore-line during night and the shore-line glows it looks like there is a square around the wader. Also the glow sometimes stretches over the peer. Fix this.
+- Slightly tune the "buying curve" for the late levels. Progress here (starting in Japan) feels sometimes frustrating slow. It should be slightly slower than the North Sea and the Coral Reef, but not by much. Progress should be pretty much linear, not logarithmic.
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
+  - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
   - Giant sea spider (Colossendeis megalonyx) — realistic style, no outline
-  - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Ocean sunfish (Mola mola) — outline too thick at its size (2.5x the cod's)
+  - Manta Ray and other rays - perspective is bad. You cannot really see the size of it. It should be more from the top (unlike the other fish).
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
   - Antarctic silverfish (Pleuragramma antarctica) — cute-comic, but outline too thin at its small size (0.42x the cod's)
   - Japanese flying squid (Todarodes pacificus) — cute-comic, but outline too thin at its small size (0.22x the cod's)
@@ -363,7 +365,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Swordfish
   - Seasnakes (Australia?)
   - Flying Fish
-  - Walrus
+  - Walrus (North Sea)
   - Otter (with special swim and lay on the the back sprites and animation)
   - Narwhal (North Sea)
   - Manatee / Dugong (Florida?)
