@@ -145,7 +145,7 @@ CREATURES = [
     ("japanese_spider_crab", "crust", "an orange-red carapace with white spots, very long thin spidery legs spread wide, two claws in front"),
     ("giant_isopod", "crust", "a big armoured pale lilac woodlouse with overlapping plates, small legs below, two short antennae"),
     ("antarctic_krill", "crust", "a tiny see-through pink shrimp with big black eyes, red dots, long antennae"),
-    ("giant_sea_spider", "crust", "a tiny body with eight very long thin orange-red legs spread wide"),
+    ("giant_sea_spider", "crust", "a tiny body with eight very long thin orange-red legs spread wide. A sea spider has no face: a long tube-like proboscis points forward from the front of the tiny body, and its only eyes are four tiny dots on a small bump on top of the body; draw no big eyes and no mouth or smile"),
     # Upright swimmers
     ("weedy_seadragon", "upright", "a red-orange seadragon with yellow spots and purple bands, small leaf-like appendages, a long pipe snout"),
     ("leafy_seadragon", "upright", "a yellow-green seadragon covered in big leaf-like appendages, a long pipe snout"),

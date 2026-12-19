@@ -1181,6 +1181,11 @@ characteristic features clearly shown; it must not look like a cod:
 
 Pacific saury (Cololabis saira): very slim and long like a knife, a short pointed beak-like snout, a dark blue-green back and a silver belly, one small dorsal fin set far back, a row of tiny finlets before the small forked tail. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
 
+Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
+the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
+the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
+come from Image 1 only.
+
 Outlines: bolder than in Image 1, about 1.5 times as thick, because the game shows this creature much smaller than the cod.
 
 One single drawing, centred. Canvas 1536 x 1024 px, a real transparent background (PNG alpha, not
@@ -1204,6 +1209,11 @@ characteristic features clearly shown; it must not look like a cod:
 
 Splendid alfonsino (Beryx splendens): bright scarlet red, a deep oval body, huge golden eyes, a big upturned mouth, red fins and a deeply forked red tail. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
 
+Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
+the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
+the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
+come from Image 1 only.
+
 Outlines: bolder than in Image 1, about 1.5 times as thick, because the game shows this creature much smaller than the cod.
 
 One single drawing, centred. Canvas 1536 x 1024 px, a real transparent background (PNG alpha, not
@@ -1226,6 +1236,11 @@ head, snout, mouth, body outline, proportions and fins must be those of this spe
 characteristic features clearly shown; it must not look like a cod:
 
 Red roman (Chrysoblephus laticeps): a sea bream: a deep oval body, orange-red, a white saddle bar across its back behind the head, a short blue line under the eye, a spiny dorsal fin and a forked tail. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
+
+Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
+the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
+the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
+come from Image 1 only.
 
 Outlines: as thick as in Image 1.
 
@@ -1978,6 +1993,11 @@ characteristic features clearly shown; it must not look like a cod:
 
 Broadnose sevengill shark (Notorynchus cepedianus): a slender silvery-grey to brown shark sprinkled with small black spots, a broad, short, rounded snout, small eyes, seven gill slits, only one dorsal fin set far back, a long upper tail lobe. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
 
+Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
+the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
+the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
+come from Image 1 only.
+
 Outlines: thin, only about two thirds as thick as in Image 1, because the game shows this creature about 1.6 times as long as the cod; thick lines would look clumsy at that size. Fine details may be drawn with even thinner lines.
 
 One single drawing, centred. Canvas 1536 x 1024 px, a real transparent background (PNG alpha, not
@@ -2533,6 +2553,11 @@ characteristic features clearly shown; it must not look like a cod:
 
 Chokka squid (Loligo reynaudii): a slim, pale pinkish-white squid sprinkled with fine red-brown spots, long diamond-shaped fins along the rear half of the mantle, eight arms and two longer tentacles. It swims to the left, mantle first: the mantle at the left, the eyes behind it, and the arms trailing straight back to the right in a loose, slightly spread bundle (so the arms can be animated): no arm curls back over or under the body, the arms do not cross each other or the mantle, and they form no closed loops; arms and tentacles only at that one end.
 
+Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
+the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
+the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
+come from Image 1 only.
+
 Outlines: bolder than in Image 1, about 1.5 times as thick, because the game shows this creature much smaller than the cod.
 
 One single drawing, centred. Canvas 1536 x 1024 px, a real transparent background (PNG alpha, not
@@ -2946,7 +2971,7 @@ species. Take only the view and style from Image 1, never the cod's shape: the
 head, snout, mouth, body outline, proportions and fins must be those of this species, with its
 characteristic features clearly shown; it must not look like a cod:
 
-Giant sea spider (Colossendeis megalonyx): a tiny body with eight very long thin orange-red legs spread wide. It walks to the left on its legs. Its legs are spread apart, none crossing another (the game swings them).
+Giant sea spider (Colossendeis megalonyx): a tiny body with eight very long thin orange-red legs spread wide. A sea spider has no face: a long tube-like proboscis points forward from the front of the tiny body, and its only eyes are four tiny dots on a small bump on top of the body; draw no big eyes and no mouth or smile. It walks to the left on its legs. Its legs are spread apart, none crossing another (the game swings them).
 
 Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
