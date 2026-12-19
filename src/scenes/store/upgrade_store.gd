@@ -42,32 +42,32 @@ const WALK_SPEED := 1.5
 ## their middles, in cells. The doormat at the front (StoreRoom.MAT) leads out; the two travel
 ## pads stand by the travel desk.
 ##
-##   spot y   x 2.0   2.5    2.85   3.0    3.95     4.3      5.2  5.35  5.6
-##    -4.75                                                            drone   (baskets to the east)
-##    -4.4                                       market
-##    -4.35                 tank
-##    -2.95                               backpack
-##    -2.85          gear
-##    -2.65                                                       travel      (travel desk to the east)
-##    -1.45   net
-##    -1.3                         entry
-##    -1.2                                                   back
-##    -0.3                         mat
+##   spot y   x 1.85   2.1    2.6    3.0    3.6      3.9      5.25  5.4   5.5
+##    -5.05                                                    drone              (baskets to the east)
+##    -4.8                                         market
+##    -4.4                   tank
+##    -3.25                               backpack
+##    -3.0            gear
+##    -2.7                                                                   travel (travel desk to the east)
+##    -1.5     net
+##    -1.3                          entry
+##    -1.1                                                           back
+##    -0.3                          mat
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 ## The pads' size, as a share of the beach's (ActionSquare.SIZE).
 const PAD_SCALE := 0.8
-const GEAR_SPOT := Vector2(2.5, -2.85)
-const NET_SPOT := Vector2(2.0, -1.45)
-const BACKPACK_SPOT := Vector2(3.95, -2.95)
-const DRONE_SPOT := Vector2(5.6, -4.75)
-const TANK_SPOT := Vector2(2.85, -4.35)
-const SHOP_UPGRADE_SPOT := Vector2(4.3, -4.4)
+const GEAR_SPOT := Vector2(2.1, -3.0)
+const NET_SPOT := Vector2(1.85, -1.5)
+const BACKPACK_SPOT := Vector2(3.6, -3.25)
+const DRONE_SPOT := Vector2(5.25, -5.05)
+const TANK_SPOT := Vector2(2.6, -4.4)
+const SHOP_UPGRADE_SPOT := Vector2(3.9, -4.8)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.35, -2.65)
+const TRAVEL_SPOT := Vector2(5.5, -2.7)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(5.2, -1.2)
+const TRAVEL_BACK_SPOT := Vector2(5.4, -1.1)
 ## The wader comes in here, just north of the doormat.
 const ENTRY := Vector2(3.0, -1.3) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
