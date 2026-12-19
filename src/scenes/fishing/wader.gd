@@ -387,6 +387,12 @@ func _draw() -> void:
 	_draw_figure(self)
 
 
+## Draws the figure with its net and catch on another canvas, around its origin: for a copy of
+## the wader drawn elsewhere (GlowingShore).
+func draw_figure_on(canvas: CanvasItem) -> void:
+	_draw_figure(canvas)
+
+
 ## The figure with its net and catch, on `canvas`.
 func _draw_figure(canvas: CanvasItem) -> void:
 	var screen_facing := Iso.to_screen(facing)

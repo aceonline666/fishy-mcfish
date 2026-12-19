@@ -1019,9 +1019,10 @@ func _update_night() -> void:
 		if _camp != null:
 			lamps.append(Night.Lamp.new(CAMP_FIRE, NIGHT_LAMP_RADIUS * 1.4, 1.0, Night.LAMP_COLOR, _camp.glow_point(), NIGHT_GLOW_RADIUS * 1.6))
 	var figure := Rect2(wader.position + Vector2(-Wader.FIGURE_HALF_WIDTH, -Wader.FIGURE_HEIGHT), Vector2(Wader.FIGURE_HALF_WIDTH * 2.0, Wader.FIGURE_HEIGHT))
-	_glowing_shore.show_night(dark if GlowingShore.LOCATIONS.has(location.id) else 0.0, Rect2(-_world.position / zoom, size / zoom), SHORE_Y, _pier_area(), figure)
 	var weather := WeatherCycle.state
 	night.show_time(DayCycle.tint() * Weather.tint(weather), dark, lamps, size, _world.position, zoom)
+	_glowing_shore.show_night(dark if GlowingShore.LOCATIONS.has(location.id) else 0.0, Rect2(-_world.position / zoom, size / zoom), SHORE_Y,
+			_pier_area(), wader, night.light_at(wader.ground_position))
 	# Clouds hide the sun and the moon: no light mirrored on the water once they cover half the sky.
 	var glint := DayClock.glint(DayCycle.hour())
 	glint.color.a *= clampf(1.0 - weather.overcast * 2.0, 0.0, 1.0)

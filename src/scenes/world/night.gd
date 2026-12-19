@@ -8,6 +8,8 @@ extends Node2D
 const SHADER := preload("res://src/shaders/night.gdshader")
 ## As many pools as night.gdshader takes.
 const MAX_LIGHTS := 16
+## How much of the night tint is left at the abyss's darkest (night.gdshader's ABYSS_KEEP).
+const ABYSS_KEEP := 0.25
 ## Warm lamplight and the tank's water lit from inside.
 const LAMP_COLOR := Color(1.0, 0.86, 0.62)
 const TANK_COLOR := Color(0.62, 0.95, 1.0)
@@ -41,6 +43,7 @@ class Lamp:
 var shade := ColorRect.new()
 var darkness := 0.0
 var _lamps: Array[Lamp] = []
+var _tint := Color.WHITE
 
 
 func _init() -> void:
@@ -60,6 +63,7 @@ func _init() -> void:
 func show_time(tint: Color, dark: float, lamps: Array[Lamp], rect_size: Vector2, world_origin: Vector2, zoom: float) -> void:
 	darkness = dark
 	_lamps = lamps
+	_tint = tint
 	shade.visible = tint != Color.WHITE
 	visible = dark > 0.0
 	var params := shade.material as ShaderMaterial
@@ -85,6 +89,23 @@ func show_time(tint: Color, dark: float, lamps: Array[Lamp], rect_size: Vector2,
 	params.set_shader_parameter("lights", pools)
 	params.set_shader_parameter("light_colors", colors)
 	queue_redraw()
+
+
+## What the tint multiplies a ground point with, as night.gdshader works it out: the tint, faded
+## in the deep sea, and the lamps' pools of light (not the spotlight nor the mirrored light).
+func light_at(ground: Vector2) -> Color:
+	var deep := SeaDepth.abyss(ground.y)
+	var shade := Color.WHITE.lerp(_tint, lerpf(1.0, ABYSS_KEEP, deep))
+	var lit := shade
+	var pools := 0
+	for lamp: Lamp in _lamps:
+		if lamp.radius <= 0.0 or pools == MAX_LIGHTS:
+			continue
+		pools += 1
+		var pool := (1.0 - smoothstep(0.15, 1.0, ground.distance_to(lamp.ground) / lamp.radius)) * lamp.strength * darkness
+		var mixed := shade.lerp(lamp.color, pool)
+		lit = Color(maxf(lit.r, mixed.r), maxf(lit.g, mixed.g), maxf(lit.b, mixed.b))
+	return Color(lit, 1.0)
 
 
 ## The spotlight of the submarine or the hard-hat helmet, as passed to the water.

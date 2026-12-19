@@ -8,10 +8,11 @@ render_mode blend_add, unshaded;
 uniform float shore_y = 0.0;
 // 0 by day to 1 at night.
 uniform float strength = 1.0;
-// No glow over the pier (ground x from, to; it runs out over the waterline) nor over the wader
-// standing in front of it (a rect in the world: position, size).
-uniform vec2 pier = vec2(0.0, 0.0);
-uniform vec4 hole = vec4(0.0);
+// No glow where the pier hides the water (its ground rect: position, size). Its deck lies on the
+// ground and its posts hang down from it to the water, so it also hides the water that far
+// behind it on screen: up to POSTS ground units (as far east as south) beyond its rect.
+uniform vec4 pier = vec4(0.0);
+const float POSTS = 230.0;
 // How softly the glow ends at the pier's sides (ground units).
 const float PIER_EDGE = 24.0;
 #include "res://src/shaders/waves.gdshaderinc"
@@ -22,7 +23,6 @@ const vec3 GLOW = vec3(0.3, 0.85, 1.0);
 const float SPARK_CELL = 18.0;
 
 varying vec2 ground;
-varying vec2 world;
 
 vec2 to_ground(vec2 screen) {
 	float a = screen.x / 0.70710678;
@@ -36,7 +36,6 @@ float hash(vec2 p) {
 
 void vertex() {
 	ground = to_ground(VERTEX);
-	world = VERTEX;
 }
 
 void fragment() {
@@ -56,8 +55,10 @@ void fragment() {
 	float wet = smoothstep(-80.0, -25.0, d) * (1.0 - smoothstep(10.0, 100.0, d));
 	float sparks = dot_shape * twinkle * wet * step(0.55, h);
 	float light = (front * breaking * 0.85 + surf + sparks) * strength;
-	light *= 1.0 - smoothstep(pier.x - PIER_EDGE, pier.x, g.x) * (1.0 - smoothstep(pier.y, pier.y + PIER_EDGE, g.x));
-	vec2 in_hole = step(hole.xy, world) * step(world, hole.xy + hole.zw);
-	light *= 1.0 - in_hole.x * in_hole.y;
+	// Hidden if g - (s, s) lies on the pier for some s in 0..POSTS: the overlap of those ranges.
+	vec2 pier_end = pier.xy + pier.zw;
+	float from = max(0.0, max(g.x - pier_end.x, g.y - pier_end.y));
+	float to = min(POSTS, min(g.x - pier.x, g.y - pier.y));
+	light *= 1.0 - smoothstep(-PIER_EDGE, 0.0, to - from);
 	COLOR = vec4(GLOW, clamp(light, 0.0, 1.0));
 }

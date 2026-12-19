@@ -5,6 +5,9 @@ extends Node2D
 ## the "Sea of Stars" on Vaadhoo in the Maldives). A strip along the waterline in the world,
 ## drawn additively over the time of day's tint (glowing_shore.gdshader); only the strip's pixels
 ## cost anything, and nothing by day.
+## Over the tint it would shine over the wader too, so while the wader is near the strip a copy of
+## its figure, darkened as the tint darkens it (Night.light_at()), is drawn over the glow: the glow
+## shows around its outline, never over it.
 
 const SHADER := preload("res://src/shaders/glowing_shore.gdshader")
 ## The locations whose beach glows at night.
@@ -14,6 +17,11 @@ const BEACH_SIDE := 110.0
 const WATER_SIDE := 150.0
 
 var _strip := PackedVector2Array()
+## The wader's copy over the glow: a group, so its parts do not show through each other, tinted
+## as a whole.
+var _figure_group := CanvasGroup.new()
+var _figure := Node2D.new()
+var _wader: Wader
 
 
 func _init() -> void:
@@ -22,20 +30,26 @@ func _init() -> void:
 	material = shader_material
 	visible = false
 	Layers.put(self, Layers.NIGHT_LIGHTS)
+	_figure.draw.connect(func() -> void:
+		if _wader != null:
+			_wader.draw_figure_on(_figure))
+	_figure_group.add_child(_figure)
+	add_child(_figure_group)
 
 
 ## Shows the glow at `dark` (0 by day to 1 at night) along the waterline at ground y `shore_y`,
-## over the part of the world in `view` (world coordinates), but not under the pier (`pier`, its
-## ground rect) nor over the wader's figure (`figure`, world rect).
-func show_night(dark: float, view: Rect2, shore_y: float, pier: Rect2, figure: Rect2) -> void:
+## over the part of the world in `view` (world coordinates), but not where the pier hides the
+## water (`pier`, its ground rect). `wader` (in the same coordinates) is drawn over the glow,
+## tinted `wader_light`.
+func show_night(dark: float, view: Rect2, shore_y: float, pier: Rect2, wader: Wader, wader_light: Color) -> void:
 	visible = dark > 0.0
 	if not visible:
 		return
 	var params := material as ShaderMaterial
 	params.set_shader_parameter("shore_y", shore_y)
 	params.set_shader_parameter("strength", dark)
-	params.set_shader_parameter("pier", Vector2(pier.position.x, pier.end.x))
-	params.set_shader_parameter("hole", Vector4(figure.position.x, figure.position.y, figure.size.x, figure.size.y))
+	params.set_shader_parameter("pier", Vector4(pier.position.x, pier.position.y, pier.size.x, pier.size.y))
+	_show_wader(wader, wader_light, shore_y)
 	# The waterline's ground x across the view: from its corners.
 	var low := INF
 	var high := -INF
@@ -50,6 +64,19 @@ func show_night(dark: float, view: Rect2, shore_y: float, pier: Rect2, figure: R
 		Iso.to_screen(Vector2(high, bottom)), Iso.to_screen(Vector2(low, bottom)),
 	])
 	queue_redraw()
+
+
+## The wader's copy, while its figure can reach into the strip.
+func _show_wader(wader: Wader, wader_light: Color, shore_y: float) -> void:
+	_wader = wader
+	var feet_y := wader.ground_position.y
+	_figure_group.visible = feet_y > shore_y - BEACH_SIDE - Wader.FIGURE_HEIGHT and feet_y < shore_y + WATER_SIDE + Wader.FIGURE_HEIGHT
+	if not _figure_group.visible:
+		return
+	_figure.position = wader.position
+	_figure.material = wader.material
+	_figure_group.self_modulate = wader_light
+	_figure.queue_redraw()
 
 
 func _draw() -> void:
