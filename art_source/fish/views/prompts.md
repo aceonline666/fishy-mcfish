@@ -2299,7 +2299,7 @@ species. Take only the view and style from Image 1, never the cod's shape: the
 head, snout, mouth, body outline, proportions and fins must be those of this species, with its
 characteristic features clearly shown; it must not look like a cod:
 
-Reef manta ray (Mobula alfredi): gliding level to the left, the disc held horizontal (not banking, not tilted up or down): the whole diamond-shaped black disc with white shoulder patches, wide wing tips, the two head fins in front, a short tail. Seen from the side and a little from above (a three-quarter view), gliding to the left, so its flat shape shows. Its wings are spread out flat, not bent up or down (the game flaps them).
+Reef manta ray (Mobula alfredi): gliding level to the left, the disc held horizontal (not banking, not tilted up or down): the whole diamond-shaped black disc with white shoulder patches, wide wing tips, the two head fins in front, a short tail. Unlike the fish in Image 1, it is seen from above (a top-down view, tilted only very slightly towards the viewer), gliding to the left: the head points left, the wings (pectoral fins) spread out wide towards the top and the bottom of the picture, mirror-symmetric about the body's long axis, which runs straight from left to right, and the tail trails straight back to the right. The eyes sit on top of the head where this species has them. Its wings are spread out flat, not bent up or down (the game flaps them).
 
 Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
@@ -2327,7 +2327,7 @@ species. Take only the view and style from Image 1, never the cod's shape: the
 head, snout, mouth, body outline, proportions and fins must be those of this species, with its
 characteristic features clearly shown; it must not look like a cod:
 
-Smooth stingray (Bathytoshia brevicaudata): the whole round grey-brown disc, the eyes on top, a long whip-like tail with a spine. Seen from the side and a little from above (a three-quarter view), gliding to the left, so its flat shape shows. Its wings are spread out flat, not bent up or down (the game flaps them).
+Smooth stingray (Bathytoshia brevicaudata): the whole round grey-brown disc, the eyes on top, a long whip-like tail with a spine. Unlike the fish in Image 1, it is seen from above (a top-down view, tilted only very slightly towards the viewer), gliding to the left: the head points left, the wings (pectoral fins) spread out wide towards the top and the bottom of the picture, mirror-symmetric about the body's long axis, which runs straight from left to right, and the tail trails straight back to the right. The eyes sit on top of the head where this species has them. Its wings are spread out flat, not bent up or down (the game flaps them).
 
 Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
@@ -2355,7 +2355,7 @@ species. Take only the view and style from Image 1, never the cod's shape: the
 head, snout, mouth, body outline, proportions and fins must be those of this species, with its
 characteristic features clearly shown; it must not look like a cod:
 
-Giant guitarfish (Rhynchobatus djiddensis): a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins and tail. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
+Giant guitarfish (Rhynchobatus djiddensis): a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail. Unlike the fish in Image 1, it is seen from above (a top-down view, tilted only very slightly towards the viewer), gliding to the left: the head points left, the wings (pectoral fins) spread out wide towards the top and the bottom of the picture, mirror-symmetric about the body's long axis, which runs straight from left to right, and the tail trails straight back to the right. The eyes sit on top of the head where this species has them. The tail fin sits clearly behind a narrow tail root (the game cuts it off there and beats it).
 
 Image 2 shows this species as it looks in the game now, drawn in an older style. Use it only for
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where

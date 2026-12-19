@@ -22,8 +22,9 @@ KIND = {
     "fish": "",
     "eel": "",
     "shark": "",
-    # Rays and flatfish: the game shows them gliding along, seen from the side and a little above.
-    "flat": " Seen from the side and a little from above (a three-quarter view), gliding to the left, so its flat shape shows.",
+    # Rays: the game shows them from above, so their size shows; FishArt's FLAP folds what lies
+    # above and below the body axis (the wings) towards it, which reads as a wing beat from above.
+    "flat": " Unlike the fish in Image 1, it is seen from above (a top-down view, tilted only very slightly towards the viewer), gliding to the left: the head points left, the wings (pectoral fins) spread out wide towards the top and the bottom of the picture, mirror-symmetric about the body's long axis, which runs straight from left to right, and the tail trails straight back to the right. The eyes sit on top of the head where this species has them.",
     "ceph": " It swims to the left, mantle first: the mantle at the left, the eyes behind it, and the arms trailing straight back to the right in a loose, slightly spread bundle (so the arms can be animated): no arm curls back over or under the body, the arms do not cross each other or the mantle, and they form no closed loops; arms and tentacles only at that one end.",
     # The game does not beat a tail for jellyfish: it squeezes the bell around its middle and
     # sways the tentacles below it (FishArt's jelly pulse), so they are drawn straight upright.
@@ -120,7 +121,7 @@ CREATURES = [
     ("european_plaice", "fish", "a flatfish gliding along, showing its eyed brown upper side with bright orange spots: an oval flat body, both eyes on the head, the fins as a fringe all around and a short fan-shaped tail fin"),
     ("reef_manta_ray", "flat", "gliding level to the left, the disc held horizontal (not banking, not tilted up or down): the whole diamond-shaped black disc with white shoulder patches, wide wing tips, the two head fins in front, a short tail"),
     ("smooth_stingray", "flat", "the whole round grey-brown disc, the eyes on top, a long whip-like tail with a spine"),
-    ("giant_guitarfish", "shark", "a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins and tail"),
+    ("giant_guitarfish", "flat", "a flat, wide shark-like body with a pointed wedge-shaped snout, white spots on a sandy back, shark-like dorsal fins along the back and a shark-like tail"),
     ("ocean_sunfish", "fish", "a huge, flat, round fish, the body itself taller than long, with a tall pointed dorsal fin and anal fin and a scalloped, frilly round back end (the clavus) instead of a tail, blue-grey with pale speckles fading into a white belly, a big round eye, a small round pouting mouth, a small pectoral fin; very cute and chubby"),
     # Cephalopods
     ("curled_octopus", "octopus", "an orange-red octopus with a single row of suckers on each arm, only the arm tips curled"),
