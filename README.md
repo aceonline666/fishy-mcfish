@@ -341,7 +341,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
-  - Ocean sunfish (Mola mola) — outline too thick at its size (2.5x the cod's)
   - Manta Ray and other rays - perspective is bad. You cannot really see the size of it. It should be more from the top (unlike the other fish).
   - Basking shark (Cetorhinus maximus) — too low resolution (stretched 1.15x), outline too thick at its size (2.6x the cod's)
   - Antarctic silverfish (Pleuragramma antarctica) — cute-comic, but outline too thin at its small size (0.42x the cod's)
