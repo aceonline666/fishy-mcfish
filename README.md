@@ -337,7 +337,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
@@ -352,7 +351,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Red lionfish (Pterois volitans) — cute-comic, but outline too thin at its small size (0.38x the cod's)
 
 ### Ideas 
-- Remove overal text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.
+- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.
 - Add more species - mostly the well known ones:
   - Seals (North Sea)
   - Hammerhead Shark
@@ -379,7 +378,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement? Requires new sprites.
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
 - Headlamp for "night wader". Requires special night-sprites for the wader.
-- Crabs walking on the beach, doves sit and fly away as you approach them etc. Tourists bathing? More life on the beach.
+- Crabs walking on the beach, doves sit and fly away as you approach them etc. Palm Trees. Tourists bathing? More life on the beach.
 - Extension level could be Florida (mangroves, dugongs, bullsharks, aligators?) and Dad is at a retirement home.
 - More languages for internationalization - select the device/playstore language by default.
 - Add "food-cycle" dynamics. For example turtles eating jellyfish, sharks/dolphins/tuna eating smaller fish etc. This should not affect the tanks, but in the open sea so you can also observe their behavior.

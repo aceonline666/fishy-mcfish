@@ -28,6 +28,13 @@ const EDGE_MARGIN := 90.0
 const SCHOOL_RADIUS := 200.0
 const FLEE_SECONDS := 0.45
 const FLEE_SPEED_MULT := 1.5
+## Pufferfish (FishArt.puffed) see the net coming like the inkers do (within INK_WARNING of its
+## catch reach, puff_up) and blow themselves up: in PUFF_IN_S, staying round for PUFF_SECONDS,
+## then going down in PUFF_OUT_S; round, they swim at PUFF_SPEED_MULT of their speed.
+const PUFF_IN_S := 0.3
+const PUFF_SECONDS := 4.0
+const PUFF_OUT_S := 1.2
+const PUFF_SPEED_MULT := 0.3
 ## Ground units the fish keeps out from the waterline (shore_y), besides a quarter body length.
 const SHORE_GAP := 50.0
 ## A fish in the net is tangled: it wriggles hard but moves slowly, so holding on is doable.
@@ -164,6 +171,9 @@ var _cruise_speed := 0.0
 var _wander := 0.0
 var _swim_phase := 0.0
 var _flee_timer := 0.0
+## How far the fish is puffed up (0 to 1), and the seconds it stays round.
+var puff := 0.0
+var _puff_timer := 0.0
 var _flee_direction := Vector2.ZERO
 var _age := 0.0
 ## Seconds into the current leap out of the water; negative while in the water.
@@ -293,6 +303,17 @@ func inks() -> bool:
 ## True for the vampire squid, whose cloud is glowing mucus, not ink (GLOWING_MUCUS).
 func squirts_glowing_mucus() -> bool:
 	return GLOWING_MUCUS.has(species.id)
+
+
+## True for pufferfish, which blow themselves up when the net comes close (puff_up).
+func puffs() -> bool:
+	return art.puffed != null
+
+
+## The net is about to reach a pufferfish: it blows itself up and stays round for PUFF_SECONDS.
+func puff_up() -> void:
+	if puffs() and visible and not is_leaping():
+		_puff_timer = PUFF_SECONDS
 
 
 ## How bright glowing mucus shines here and now: faint by day near the surface, full at night
@@ -433,6 +454,9 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 			steer += _flee_direction * 2.5
 			speed *= FLEE_SPEED_MULT
 
+	_puff_timer = maxf(_puff_timer - delta, 0.0)
+	puff = move_toward(puff, 1.0, delta / PUFF_IN_S) if _puff_timer > 0.0 else move_toward(puff, 0.0, delta / PUFF_OUT_S)
+	speed *= lerpf(1.0, PUFF_SPEED_MULT, puff)
 	if is_leaping() and glides():
 		speed *= GLIDE_SPEED_MULT
 	if art.is_jellyfish and not is_held():
@@ -582,7 +606,9 @@ func _draw() -> void:
 	# The shadow stays on the seabed, smaller under a leaping fish.
 	var shadow_size := 1.0 - 0.4 * leap_lift() / maxf(leap_height(), 1.0)
 	draw_colored_polygon(Iso.ellipse(Vector2(0.0, SHADOW_DROP), body_length * 0.36 * shadow_size, 16), SHADOW_COLOR)
-	if art.has_sprite():
+	if puff > 0.0 and art.puffed != null:
+		art.draw_puffed(self, to_screen, body_length, puff, _swim_phase)
+	elif art.has_sprite():
 		art.draw(self, to_screen, body_length, _swim_phase, 1.0)
 	else:
 		_draw_shapes(to_screen)

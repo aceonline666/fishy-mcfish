@@ -356,3 +356,28 @@ func test_fleeing_fish_do_not_cross_the_waterline() -> void:
 			fish.simulate(1.0 / 30.0, fish.ground_position + Vector2(0.0, 60.0), 200.0, school)
 			assert_gte(fish.ground_position.y, fish.shore_y + SwimmingFish.SHORE_GAP, "%s stays in the water" % id)
 		assert_ne(fish.ground_position.x, start.x, "%s flees along the shore" % id)
+
+
+func test_a_puffer_blows_itself_up_when_the_net_comes_close_and_goes_down_later() -> void:
+	seed(1)
+	var puffer: SwimmingFish = autofree(SwimmingFish.new())
+	puffer.setup(FishArt.for_species(DataRegistry.species["tiger_puffer"]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	assert_not_null(puffer.art.puffed, "the tiger puffer has a puffed-up sprite")
+	assert_null(FishArt.for_species(DataRegistry.species["atlantic_mackerel"]).puffed, "a mackerel has none")
+	var school: Array[SwimmingFish] = []
+	assert_true(puffer.puffs())
+	var far := Vector2(0.0, -9000.0)
+	for i in 15:
+		puffer.simulate(1.0 / 30.0, far, 1.0, school)
+	assert_eq(puffer.puff, 0.0, "it stays slim while no net comes")
+	puffer.puff_up()
+	for i in 10:
+		puffer.simulate(1.0 / 30.0, far, 1.0, school)
+	assert_eq(puffer.puff, 1.0, "round within a third of a second")
+	var start := puffer.ground_position
+	for i in 30:
+		puffer.simulate(1.0 / 30.0, puffer.ground_position + Vector2(60.0, 0.0), 200.0, school)
+	assert_lt(puffer.ground_position.distance_to(start), 60.0, "a round puffer only drifts slowly, it does not dart away")
+	for i in int((SwimmingFish.PUFF_SECONDS + SwimmingFish.PUFF_OUT_S + 0.2) * 30.0):
+		puffer.simulate(1.0 / 30.0, far, 1.0, school)
+	assert_eq(puffer.puff, 0.0, "it goes down again a few seconds later")

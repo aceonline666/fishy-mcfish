@@ -23,7 +23,7 @@ const PROPS: Dictionary[String, Array] = {
 ## Zones named after what grows or lies there show it: extra props scattered in their depth band,
 ## per zone id, as in PROPS (sprite, screen width, how many).
 const ZONE_PROPS: Dictionary[String, Array] = {
-	"pier_shallows": [["lost_lure", 110.0, 2], ["hermit_crab", 90.0, 3], ["razor_clams", 100.0, 3]],
+	"pier_shallows": [["lost_lure", 110.0, 1], ["hermit_crab", 90.0, 2], ["razor_clams", 100.0, 1]],
 	"sandbanks": [["sand_dollars", 110.0, 6], ["razor_clams", 100.0, 5]],
 	"open_sea": [["sea_cucumbers", 100.0, 4]],
 	"drop_off": [["wall_sponges", 110.0, 5], ["sea_fan", 95.0, 3]],

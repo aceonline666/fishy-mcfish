@@ -24,6 +24,11 @@ const BODY_SPAN := 200.0
 const TAIL_CANVAS_WIDTH := 70.0
 const TAIL_ROOT_X := 62.0
 const OUTLINE_COLOR := Color(0.07, 0.09, 0.15)
+## The puffed-up fish (puffed): its width as a share of the fish's length, where its middle lies
+## along the body (share of the length from the middle, head positive), and the size it grows from.
+const PUFFED_LENGTH := 1.0
+const PUFFED_CENTER := 0.05
+const PUFF_START := 0.7
 
 enum Motion { TAIL, WAVE, PULSE, JET, FLAP, CRAWL, PADDLE, TENTACLES }
 ## Species that do not beat a tail fin; all others do. Waves: height of the wave at the tail
@@ -219,6 +224,9 @@ const TENTACLE_MESH := Vector2i(24, 16)
 var species: SpeciesDef
 var body: Texture2D
 var tail: Texture2D
+## The fish blown up into a ball (pufferfish: <id>_puffed.png, the whole fish, head to the right),
+## or null if it cannot puff up.
+var puffed: Texture2D
 var motion := Motion.TAIL
 var is_jellyfish := false
 ## Always drawn upright and unmirrored (UPRIGHT), whatever its swimming direction.
@@ -239,6 +247,9 @@ static func for_species(def: SpeciesDef) -> FishArt:
 		# Creatures without a cut tail have an empty tail image.
 		if art.motion != Motion.TAIL and art.tail.get_image().is_invisible():
 			art.tail = null
+	var puffed_path := PAINTED_DIR + def.id + "_puffed.png"
+	if ResourceLoader.exists(puffed_path):
+		art.puffed = load(puffed_path)
 	return art
 
 
@@ -376,6 +387,18 @@ func draw(canvas: CanvasItem, view: Transform2D, length: float, phase: float = 0
 	if tail != null and motion != Motion.PADDLE:
 		_draw_mesh(canvas, tail, tail_rect, warp, tint, grid)
 	_draw_mesh(canvas, body, body_rect, warp, tint, grid)
+	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The puffed-up fish (puffed), `puff` 0 to 1 of the way: it grows from PUFF_START of its size
+## and fades in over the normal fish, which fades out.
+func draw_puffed(canvas: CanvasItem, view: Transform2D, length: float, puff: float, phase: float = 0.0, tint: Color = Color.WHITE) -> void:
+	if puff < 1.0:
+		draw(canvas, view, length, phase, 1.0, Color(tint, tint.a * (1.0 - puff)))
+	var width := length * PUFFED_LENGTH * lerpf(PUFF_START, 1.0, puff)
+	var size := Vector2(width, width * puffed.get_height() / puffed.get_width())
+	canvas.draw_set_transform_matrix(view)
+	canvas.draw_texture_rect(puffed, Rect2(Vector2(length * PUFFED_CENTER, 0.0) - size * 0.5, size), false, Color(tint, tint.a * puff))
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

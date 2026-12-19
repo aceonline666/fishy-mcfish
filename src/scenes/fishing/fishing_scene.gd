@@ -1206,9 +1206,12 @@ func _check_catches(delta: float) -> void:
 		var reach := wader.scoop_radius + fish.catch_radius()
 		var distance := fish.ground_position.distance_to(scoop)
 		# Squids and octopuses see the net coming: they squirt ink and jet away just before it
-		# reaches them.
-		if fish.inks() and fish.zone.gear_level <= gear and distance <= reach + SwimmingFish.INK_WARNING:
-			fish.dodge_net(scoop)
+		# reaches them. Pufferfish blow themselves up instead.
+		if fish.zone.gear_level <= gear and distance <= reach + SwimmingFish.INK_WARNING:
+			if fish.inks():
+				fish.dodge_net(scoop)
+			elif fish.puffs():
+				fish.puff_up()
 		# The net reaches past the buoy line, but fish behind a closed line stay out of reach, and
 		# so do fish in the air.
 		if fish.zone.gear_level > gear or fish.is_leaping() or distance > reach:

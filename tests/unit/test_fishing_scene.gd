@@ -256,6 +256,19 @@ func test_an_octopus_squirts_ink_and_jets_away_from_the_net() -> void:
 	assert_eq(_scene.live_well.count(), 0)
 
 
+## A pufferfish the net is about to reach blows itself up, like an octopus squirts ink.
+func test_a_puffer_blows_itself_up_when_the_net_comes_close() -> void:
+	GameState.here().tank.level = 5
+	var scoop := _wader.scoop_center()
+	var puffer: SwimmingFish = _scene.spawn_fish("tiger_puffer", scoop + Vector2(600.0, 0.0), 0.0)
+	await wait_process_frames(2)
+	assert_eq(puffer.puff, 0.0, "slim while the net is far away")
+	var reach: float = _wader.scoop_radius + puffer.catch_radius()
+	puffer.ground_position = _wader.scoop_center() + Vector2(reach + SwimmingFish.INK_WARNING * 0.5, 0.0)
+	await wait_seconds(SwimmingFish.PUFF_IN_S + 0.1)
+	assert_gt(puffer.puff, 0.5, "blew itself up")
+
+
 func test_quick_successive_catches_build_a_combo() -> void:
 	for i in 3:
 		_scene.spawn_fish("european_sprat", _wader.scoop_center() + Vector2(i * 10.0, 0.0), 0.0)
