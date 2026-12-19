@@ -12,7 +12,7 @@ const KNOB_RADIUS := 46.0
 ## A touch this much outside the ring still grabs the stick.
 const GRAB_MARGIN := 30.0
 ## The space between the ring and the bottom edge (above the gesture bar).
-const BOTTOM_GAP := 50.0
+const BOTTOM_GAP := 80.0
 ## Pushes shorter than this share of the radius do not move the wader.
 const DEAD_ZONE := 0.15
 ## The slowest pace (share of the full walking speed) just outside the dead zone.
