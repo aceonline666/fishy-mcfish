@@ -48,8 +48,15 @@ const OUTFITS: Array[String] = ["wader", "snorkel", "scuba", "rebreather", "hard
 const WALK_FRAMES := 4
 ## The submersible floats this high above the ground.
 const SUB_FLOAT := 40.0
-## The catch stack rises from the basket rim.
+## The catch stack rises from the basket rim (seen from behind; STACK_SIDE_SHIFT further back when
+## the basket is seen from the side).
 const STACK_BASE := Vector2(0.0, -136.0)
+const STACK_SIDE_SHIFT := 42.0
+## How far the stack sways (pixels, for the second fish; higher fish more, less than in
+## proportion), standing and walking, and how fast it eases between the two (per second).
+const STACK_IDLE_SWAY := 0.9
+const STACK_WALK_SWAY := 2.2
+const STACK_EASE := 3.0
 ## Each fish on the stack rises this share of its and the one below's mean thickness above it:
 ## below 1 they overlap.
 const STACK_OVERLAP := 0.5
@@ -175,6 +182,10 @@ var _walk_phase := 0.0
 var _time := 0.0
 var _dip := 0.0
 var _stack_bounce := 0.0
+## 0 standing to 1 walking, eased (STACK_EASE), and the stack's lean against the walking
+## direction, which lags behind it.
+var _stack_motion := 0.0
+var _stack_lean := 0.0
 ## Seconds since lightning struck the wader (shock); INF if it never did.
 var _shocked := INF
 ## Loaded sprites by name.
@@ -287,7 +298,16 @@ func stack_top_position() -> Vector2:
 	if tows_bag():
 		return position + _bag_mouth()
 	var rises := _stack_rises(1.0)
-	return position + STACK_BASE + Vector2(0.0, -rises[-1] if not rises.is_empty() else 0.0)
+	return position + _stack_base() + Vector2(0.0, -rises[-1] if not rises.is_empty() else 0.0)
+
+
+## Where the stack rises from: the basket's rim, which hangs behind the body.
+func _stack_base() -> Vector2:
+	var screen_facing := Iso.to_screen(facing).normalized()
+	var view: String = _view(screen_facing)[0]
+	if view == "back" or view == "front":
+		return STACK_BASE
+	return STACK_BASE + Vector2(STACK_SIDE_SHIFT * (1.0 if screen_facing.x < 0.0 else -1.0), 0.0)
 
 
 ## Screen length of a carried fish on the stack (or, times BAG_SCALE, in the bag).
@@ -336,6 +356,8 @@ func simulate(delta: float, area: PlayArea) -> void:
 	_shocked += delta
 	_dip = maxf(_dip - delta * 5.0, 0.0)
 	_stack_bounce = maxf(_stack_bounce - delta * 4.0, 0.0)
+	_stack_motion = move_toward(_stack_motion, 1.0 if is_walking() else 0.0, STACK_EASE * delta)
+	_stack_lean = lerpf(_stack_lean, -Iso.to_screen(ground_velocity).x * 0.004, minf(4.0 * delta, 1.0))
 	var desired := Vector2.ZERO
 	if _has_target:
 		var to_target := _target - ground_position
@@ -513,15 +535,19 @@ func _texture(sprite: String) -> Texture2D:
 	return _textures[sprite]
 
 
-## The stack of caught fish on the back, which sways while walking and leans back against the
-## walking direction.
+## The stack of caught fish in the basket on the back. It sways a little when standing and more
+## when walking, never quite in step (two waves of unrelated periods), and leans back against the
+## walking direction with a lag.
 func _draw_stack(canvas: CanvasItem, bob: float) -> void:
-	var lean := -Iso.to_screen(ground_velocity).x * 0.004
 	var rises := _stack_rises(1.0 - 0.08 * sin(_stack_bounce * PI))
+	var base := _stack_base()
 	for i in carried.size():
-		var sway := sin(_walk_phase * 0.5 + i * 0.4) * 0.5 * i if is_walking() else 0.0
-		var offset_x := (3.0 if i % 2 == 0 else -3.0) + sway + lean * i
-		var at := STACK_BASE + Vector2(offset_x, -bob - rises[i])
+		var weight := pow(float(i), 0.8)
+		var idle := sin(_time * 1.3 + i * 0.9) * 0.6 + sin(_time * 2.3 + i * 1.7) * 0.4
+		var walk := sin(_walk_phase * 0.5 + i * 0.4) * 0.65 + sin(_walk_phase * 0.27 + i * 1.3) * 0.35
+		var sway := weight * lerpf(idle * STACK_IDLE_SWAY, walk * STACK_WALK_SWAY, _stack_motion)
+		var offset_x := (3.0 if i % 2 == 0 else -3.0) + sway + _stack_lean * i
+		var at := base + Vector2(offset_x, -bob - rises[i])
 		var mirror := 1.0 if i % 2 == 0 else -1.0
 		carried[i].draw(canvas, Transform2D(Vector2(mirror, 0.0), Vector2(0.0, 1.0), at), carried_length(carried[i]))
 
