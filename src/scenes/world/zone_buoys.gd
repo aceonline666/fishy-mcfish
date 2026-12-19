@@ -33,11 +33,17 @@ const ROUGH_LINES := 3
 ## (screen pixels) and tilt with the slope.
 const STORM_LIFT := 48.0
 const STORM_TILT := 0.45
-## Each line is moored at both ends by a cable running straight down on screen to its anchor on the seafloor,
+## Each line is moored by two cables running straight down on screen to anchors on the seafloor,
 ## seen through the water: this many screen pixels per ground unit of the line's depth, so the
 ## lines further out hang on much longer cables. They fade into the water on the way down.
 const CABLE_PER_DEPTH := 0.15
 const CABLE_ALPHA := 0.85
+## The anchors lie on the reef walls at the spot's west and east edges, among the edge rocks
+## (SeabedDecor.EDGE_OFFSET): this far outside the edge.
+const ANCHOR_OFFSET := 42.0
+## The lines run on this far (ground units) past both edges of the spot, so their ends are never in
+## view.
+const OVERHANG := 2600.0
 
 ## Set by the scene from the weather (Weather.State.storm): in a storm every line rides the swell.
 var roughness := 0.0
@@ -90,8 +96,8 @@ func setup(lines: Array[Vector2], width: float) -> void:
 		var line := _lines[line_index]
 		var open := line.y > 0.5
 		var rests := PackedVector2Array()
-		var x := 0.0
-		while x <= _width:
+		var x := _first_x()
+		while x <= _width + OVERHANG:
 			rests.append(Iso.to_screen(Vector2(x, line.x)))
 			x += SPACING
 		var buoys: Array[Buoy] = []
@@ -153,13 +159,29 @@ func _draw_cables() -> void:
 	var view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
 	for line in _rests.size():
 		var length := _lines[line].x * CABLE_PER_DEPTH
-		var rests := _rests[line]
-		for i: int in [0, rests.size() - 1]:
-			var top := rests[i] + _bob(line, i)
-			var anchor := rests[i] + Vector2(0.0, length)
-			if not view.intersects(Rect2(top, Vector2.ZERO).expand(anchor).grow(SPACING)):
-				continue
-			_draw_cable(top, anchor)
+		# Straight down on screen is as far east as south on the ground: the cable hangs from the
+		# point of the line that far west of its anchor.
+		var shift := Iso.to_ground(Vector2(0.0, length)).x
+		for edge_x: float in [-ANCHOR_OFFSET, _width + ANCHOR_OFFSET]:
+			var top := _rope_point(line, edge_x - shift)
+			var anchor := Iso.to_screen(Vector2(edge_x - shift, _lines[line].x)) + Vector2(0.0, length)
+			if view.intersects(Rect2(top, Vector2.ZERO).expand(anchor).grow(SPACING)):
+				_draw_cable(top, anchor)
+
+
+## Ground x of each line's first buoy, far past the west edge, on the beat of the buoys from x 0.
+func _first_x() -> float:
+	return -ceilf(OVERHANG / SPACING) * SPACING
+
+
+## The screen point of the line's rope at ground x, between the two bobbing buoys around it.
+func _rope_point(line: int, ground_x: float) -> Vector2:
+	var along := (ground_x - _first_x()) / SPACING
+	var i := clampi(floori(along), 0, _rests[line].size() - 2)
+	var t := along - i
+	var from := _rests[line][i] + _bob(line, i)
+	var to := _rests[line][i + 1] + _bob(line, i + 1)
+	return from.lerp(to, t) + Vector2(0.0, 4.0 * t * (1.0 - t) * SAG)
 
 
 ## A cable fading from the rope colour to nothing, bowed a little by the pull of the buoy.
