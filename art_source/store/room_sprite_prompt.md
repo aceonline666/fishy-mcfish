@@ -252,3 +252,16 @@ little longer to the front than a true 2:1 diamond: the rim's outer top corners 
 front (793, 967), right (1443, 589) are the room's cells. The pile is gone; the travel desk and
 the basket stack are cut out again. The pads are where the guide's `PADS` puts them, the tank's
 a quarter cell further south, clear of the aquarium crates.
+
+## Fourth version: one third smaller (2026-12-19)
+
+Asked in the same ChatGPT chat as the third version (which already held its references): every
+object one third smaller (the diving suit about 127 px tall, barrels about 65 px, crates about
+40 px, the desk about 60 px), the same floor corners, real transparency.
+
+Result: `shop_room_v4.png`. It came back with a painted grey checkerboard instead of
+transparency, keyed out from the edges inwards. Its floor was steeper than 2:1, so the painting
+was stretched to 109.3 % wide and 91.5 % high; the rim's outer top corners are then left
+(126, 503), front (858, 862), right (1552, 509). The suit stands about 1.3 times the wader's
+height on its raised stand. The displays along the back walls stand up to two cells out into the
+room, so the pads moved towards the middle and UpgradeStore.SOLIDS keeps the wader out of them.

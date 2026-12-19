@@ -7,7 +7,7 @@ painting and sorts in among the wader (UpgradeStore.PROPS). Prints each sprite's
 the room sprite (the painting cropped by tools/import_store_art.py by CROP).
 
 Needs Pillow and NumPy. Usage:
-  python tools/cut_store_props.py art_source/store/shop_room_v3.png
+  python tools/cut_store_props.py art_source/store/shop_room_v4.png
 """
 import sys
 
@@ -15,18 +15,18 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 # Where the room sprite starts in the painting (import_store_art.py's crop).
-CROP = (89, 9)
+CROP = (125, 33)
 # Outlines in the painting, around each thing and its shadow on the floor.
 PROPS = {
     "store_travel_desk.png": [
-        (838, 858), (860, 825), (865, 760), (890, 742), (896, 710), (910, 700), (922, 705), (934, 722),
-        (946, 708), (1012, 674), (1020, 680), (1018, 662), (1035, 638), (1058, 630), (1082, 640),
-        (1092, 660), (1104, 640), (1110, 625), (1130, 622), (1135, 612), (1162, 614), (1165, 626),
-        (1188, 640), (1194, 660), (1190, 688), (1185, 700), (1188, 728), (1215, 738), (1222, 780),
-        (935, 918)],
+        (918, 748), (940, 685), (967, 660), (975, 630), (997, 630), (1007, 658), (1018, 645),
+        (1020, 635), (1077, 612), (1083, 625), (1090, 632), (1087, 608), (1110, 581), (1137, 582),
+        (1154, 608), (1155, 628), (1170, 630), (1180, 624), (1200, 626), (1172, 590), (1172, 575),
+        (1200, 559), (1222, 557), (1252, 580), (1252, 622), (1247, 650), (1272, 650), (1272, 672),
+        (1017, 792)],
     "store_baskets.png": [
-        (1223, 650), (1222, 683), (1257, 700), (1290, 692), (1385, 645), (1380, 600), (1372, 572),
-        (1340, 556), (1300, 560), (1262, 578), (1232, 600), (1225, 625)],
+        (1296, 578), (1345, 606), (1380, 598), (1442, 568), (1472, 532), (1470, 495), (1442, 475),
+        (1390, 477), (1372, 494), (1335, 505), (1305, 520), (1294, 545)],
 }
 
 

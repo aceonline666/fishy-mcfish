@@ -338,7 +338,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- The gear shop's third painting (`art_source/store/shop_room_v3.png`) is in, but its displays are still about 1.4x the wader's scale (the diving suit 1.4x its height). Maybe one more try with the third prompt in `art_source/store/room_sprite_prompt.md`, attaching `shop_room_v3.png` instead of `shop_full_room.png` and saying everything must shrink by another third.
 - When the wader is hit by a lightning we should show a comic-stype skeleton flickering. Requires a new sprite.
 - Puffer fish will "puff" when you approach them. Requires a new "round" sprite.
 - Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
