@@ -300,6 +300,14 @@ Rules of thumb:
 - Game logic lives in `src/model/` and `src/sim/` so it can be tested and simulated headless.
 - Platform-specific code only goes into `Platform`.
 
+## License
+
+Source available for noncommercial use only, not open source. The code is under the
+[PolyForm Noncommercial License 1.0.0](LICENSE) and the artwork under [CC BY-NC-SA 4.0](LICENSE-ASSETS.md).
+Third-party music, sounds, fonts and addons keep their own licenses. The name "Fishy McFish" and its
+logo are not licensed. Details are in [LICENSING.md](LICENSING.md), and the terms for contributions
+are in [CONTRIBUTING.md](CONTRIBUTING.md).
+
 ## Credits
 
 - Music: "Feel Good Island Loop" by Brandon Morris, loop edit by AntumDeluge, CC0
@@ -357,7 +365,7 @@ Rules of thumb:
   - Flying Fish
   - Walrus
   - Otter (with special swim and lay on the the back sprites and animation)
-  - Narwhal ()
+  - Narwhal (North Sea)
   - Manatee / Dugong (Florida?)
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
