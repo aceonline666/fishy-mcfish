@@ -111,7 +111,7 @@ const PHOTOPHORE_MIN_RADIUS := 2.0
 ## reaches them (within INK_WARNING of its catch reach) and jet away (dodge_net), at most once
 ## every INK_PAUSE seconds. The nautilus has no ink sac.
 const INKERS: Array[String] = [
-	"giant_squid", "colossal_squid", "japanese_flying_squid", "belemnite", "curled_octopus",
+	"giant_squid", "colossal_squid", "japanese_flying_squid", "chokka_squid", "belemnite", "curled_octopus",
 	"common_octopus", "giant_pacific_octopus", "southern_blue_ringed_octopus",
 ]
 const INK_PAUSE := 5.0

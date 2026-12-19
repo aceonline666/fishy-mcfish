@@ -875,8 +875,8 @@ msgstr "Perlboot"
 msgid "A living fossil: their shelled ancestors swam 500 million years ago, and they float with gas in their shell."
 msgstr "Ein lebendes Fossil: Ihre beschalten Vorfahren schwammen schon vor 500 Millionen Jahren, und sie schweben mit Gas in ihrer Schale."
 
-msgid "Bluntnose sixgill shark"
-msgstr "Stumpfnasen-Sechskiemerhai"
+msgid "Broadnose sevengill shark"
+msgstr "Breitnasen-Siebenkiemerhai"
 
 msgid "An ancient shark with six gill slits instead of five; it hunts in the twilight zone at night."
 msgstr "Ein urtümlicher Hai mit sechs statt fünf Kiemenspalten; er jagt nachts in der Dämmerungszone."
@@ -1120,6 +1120,12 @@ msgstr "Japanischer Kalmar"
 msgid "Chased by predators, these squid shoot out of the water and glide through the air."
 msgstr "Werden sie gejagt, schießen diese Kalmare aus dem Wasser und gleiten durch die Luft."
 
+msgid "Pacific saury"
+msgstr "Pazifischer Makrelenhecht"
+
+msgid "Called sanma, the autumn knife fish: in autumn all of Japan grills it whole with salt."
+msgstr "Er heißt Sanma, Herbst-Messerfisch: Im Herbst grillt ganz Japan ihn im Ganzen mit Salz."
+
 msgid "Opah"
 msgstr "Gotteslachs"
 
@@ -1143,6 +1149,12 @@ msgstr "Pazifischer Riesenkrake"
 
 msgid "The largest octopus in the world; it can recognise people and open jars to get food."
 msgstr "Der größte Krake der Welt; er erkennt Menschen wieder und öffnet Gläser, um an Futter zu kommen."
+
+msgid "Splendid alfonsino"
+msgstr "Alfonsino"
+
+msgid "Its huge golden eyes catch the faint light of the deep; in Japan it is called kinmedai, golden eye."
+msgstr "Seine riesigen goldenen Augen fangen das schwache Licht der Tiefe ein; in Japan heißt er Kinmedai, Goldauge."
 
 msgid "Giant isopod"
 msgstr "Riesenassel"
@@ -1204,6 +1216,12 @@ msgstr "Galjoen"
 msgid "South Africa's national fish; it turns from silver to black depending on where it lives."
 msgstr "Südafrikas Nationalfisch; je nach Lebensraum färbt er sich von silbern bis schwarz."
 
+msgid "Red roman"
+msgstr "Roter Roman"
+
+msgid "Every red roman starts life as a female; the biggest later turn male and guard their own patch of reef."
+msgstr "Jeder Rote Roman kommt als Weibchen zur Welt; die größten werden später Männchen und bewachen ihr eigenes Riffstück."
+
 msgid "Copper shark"
 msgstr "Kupferhai"
 
@@ -1227,6 +1245,12 @@ msgstr "Portugiesische Galeere"
 
 msgid "Not a single animal but a floating colony, drifting with a gas-filled sail."
 msgstr "Kein einzelnes Tier, sondern eine treibende Kolonie mit einem gasgefüllten Segel."
+
+msgid "Chokka squid"
+msgstr "Chokka-Kalmar"
+
+msgid "Every spring chokka squid gather in shallow bays to spawn; fishermen catch them at night under bright lamps."
+msgstr "Jeden Frühling sammeln sich Chokka-Kalmare zum Laichen in flachen Buchten; Fischer fangen sie nachts unter hellen Lampen."
 
 msgid "Shortfin mako"
 msgstr "Kurzflossen-Mako"
@@ -1257,6 +1281,12 @@ msgstr "Kingklip"
 
 msgid "A prized eel-like fish with mottled pink skin from the deep Cape waters."
 msgstr "Ein begehrter aalartiger Fisch mit gefleckter rosa Haut aus den tiefen Kapgewässern."
+
+msgid "Bluntnose sixgill shark"
+msgstr "Stumpfnasen-Sechskiemerhai"
+
+msgid "It has seven gill slits, two more than most sharks, and packs of them hunt seals in the kelp of False Bay."
+msgstr "Er hat sieben Kiemenspalten, zwei mehr als die meisten Haie, und in der False Bay jagen ganze Rudel im Kelp nach Robben."
 
 msgid "Sloane's viperfish"
 msgstr "Viperfisch"

@@ -60,10 +60,12 @@ japanese_horse_mackerel,Japanese horse mackerel,Trachurus japonicus,common,40,30
 tiger_puffer,Tiger puffer,Takifugu rubripes,uncommon,400,40,0.55,15,300,1,crabs,temperate,1,,#5c6670,"The famous fugu: its poison is deadly, so only specially trained chefs may prepare it."
 japanese_amberjack,Japanese amberjack,Seriola quinqueradiata,uncommon,800,100,0.32,80,1200,2,fish,temperate,1,,#7a8fa8,In Japan it gets a new name at each stage of its life as it grows up.
 japanese_flying_squid,Japanese flying squid,Todarodes pacificus,common,200,30,0.25,6,120,0.6,fish,temperate,3-5,,#e0a08a,"Chased by predators, these squid shoot out of the water and glide through the air."
+pacific_saury,Pacific saury,Cololabis saira,common,1500,30,0.12,2,120,0.5,plankton,temperate,3-5,,#6f8fb0,"Called sanma, the autumn knife fish: in autumn all of Japan grills it whole with salt."
 opah,Opah,Lampris guttatus,rare,12000,150,0.8,800,5000,3,squid,temperate,1,,#c0505a,"Also called moonfish: the first fish known to keep its whole body warm, like a mammal."
 nomuras_jellyfish,Nomura's jellyfish,Nemopilema nomurai,rare,5000,200,0.9,1500,16000,2,plankton,temperate,1,0.25,#d9c49a,One of the largest jellyfish: its bell can be two metres wide and it weighs as much as a man.
 japanese_spider_crab,Japanese spider crab,Macrocheira kaempferi,rare,30000,370,0.6,1500,16000,3,shellfish,temperate,1,0.35,#e0703a,The largest crab in the world: its legs can span almost four metres from tip to tip.
 giant_pacific_octopus,Giant Pacific octopus,Enteroctopus dofleini,epic,80000,400,0.6,1500,16000,4,crabs,temperate,1,,#c0503a,The largest octopus in the world; it can recognise people and open jars to get food.
+splendid_alfonsino,Splendid alfonsino,Beryx splendens,uncommon,6000,45,0.4,15,300,1,shrimp,temperate,1,,#d8382e,"Its huge golden eyes catch the faint light of the deep; in Japan it is called kinmedai, golden eye."
 giant_isopod,Giant isopod,Bathynomus giganteus,uncommon,40000,30,0.5,12,200,0.5,marine_snow,temperate,1,,#d9cbb0,A woodlouse the size of a cat that can go for years without eating.
 frilled_shark,Frilled shark,Chlamydoselachus anguineus,epic,300000,200,0.16,150,2000,3,squid,temperate,1,,#6a5a52,An eel-like living fossil with 300 needle teeth; it has barely changed in 80 million years.
 goblin_shark,Goblin shark,Mitsukurina owstoni,legendary,1500000,380,0.3,1500,16000,6,fish,temperate,1,,#e0b0b0,It shoots its jaws forward out of its mouth to snap up prey.
@@ -74,15 +76,18 @@ common_octopus,Common octopus,Octopus vulgaris,rare,800,90,0.7,150,5000,1,crabs,
 knysna_seahorse,Knysna seahorse,Hippocampus capensis,rare,6000,12,0.5,2,40,0.2,shrimp,temperate,1-2,,#b89a5a,"One of the rarest seahorses in the world, living only in a few South African estuaries."
 south_african_sardine,South African sardine,Sardinops sagax,common,100,20,0.28,2,40,0.3,plankton,temperate,3-5,,#8aa8c0,Every winter billions of sardines swim up the coast in the great sardine run.
 galjoen,Galjoen,Dichistius capensis,uncommon,900,70,0.55,80,800,1,mussels,temperate,1,,#3a3e3a,South Africa's national fish; it turns from silver to black depending on where it lives.
+red_roman,Red roman,Chrysoblephus laticeps,uncommon,5000,50,0.45,15,300,1,crabs,temperate,1,,#d2563c,"Every red roman starts life as a female; the biggest later turn male and guard their own patch of reef."
 copper_shark,Copper shark,Carcharhinus brachyurus,rare,15000,300,0.3,1200,5000,4,fish,temperate,1,,#a07a52,Hundreds of copper sharks follow the sardine run to feast on the shoals.
 ragged_tooth_shark,Ragged-tooth shark,Carcharias taurus,rare,40000,300,0.32,1200,5000,4,fish,temperate,1,,#9a8a70,"It gulps air at the surface to float motionless above the reef, like a submarine."
 giant_guitarfish,Giant guitarfish,Rhynchobatus djiddensis,epic,150000,300,0.3,1200,5000,4,crabs,temperate,1,,#9a9a7a,"Half shark, half ray: a flat front with a shark-like tail and fins."
 portuguese_man_o_war,Portuguese man o' war,Physalia physalis,uncommon,20000,30,0.8,15,400,0.6,fish,temperate,1,0.3,#7a8ae0,"Not a single animal but a floating colony, drifting with a gas-filled sail."
+chokka_squid,Chokka squid,Loligo reynaudii,common,30000,40,0.2,8,120,0.6,fish,temperate,3-5,,#e6c3b0,"Every spring chokka squid gather in shallow bays to spawn; fishermen catch them at night under bright lamps."
 shortfin_mako,Shortfin mako,Isurus oxyrinchus,rare,120000,320,0.3,1200,16000,5,fish,temperate,1,2,#3a5a9a,The fastest shark: it can sprint at more than 70 km/h and leap high out of the water.
 leatherback_turtle,Leatherback turtle,Dermochelys coriacea,epic,600000,200,0.5,800,5000,6,jellyfish,temperate,1,,#3a3e46,"The largest turtle: it has a leathery shell instead of a hard one and dives over 1,000 metres."
 southern_right_whale,Southern right whale,Eubalaena australis,legendary,4000000,1500,0.32,12000,50000,20,krill,temperate,1,,#2e333a,Every winter southern right whales come so close to the Cape coast that you can watch them from the cliffs.
 cape_hake,Cape hake,Merluccius capensis,common,30000,100,0.25,50,800,1,fish,temperate,1,,#a8b0b8,The fish in South Africa's fish and chips; it hunts near the seabed by day and rises at night.
 kingklip,Kingklip,Genypterus capensis,uncommon,80000,150,0.2,80,800,1.5,fish,temperate,1,,#d9a07a,A prized eel-like fish with mottled pink skin from the deep Cape waters.
+broadnose_sevengill_shark,Broadnose sevengill shark,Notorynchus cepedianus,epic,600000,300,0.2,400,5000,4,fish,temperate,1,,#7a7468,"It has seven gill slits, two more than most sharks, and packs of them hunt seals in the kelp of False Bay."
 sloanes_viperfish,Sloane's viperfish,Chauliodus sloani,common,120000,35,0.2,6,120,0.5,fish,temperate,1,,#2a3a4a,Its fangs are so long that they do not fit inside its mouth.
 pelican_eel,Pelican eel,Eurypharynx pelecanoides,uncommon,250000,75,0.15,12,200,0.5,shrimp,temperate,1,,#1e1e28,"Its huge mouth opens like a pelican's pouch, and the tip of its tail glows pink."
 colossal_squid,Colossal squid,Mesonychoteuthis hamiltoni,legendary,8000000,1000,0.3,10000,50000,15,fish,temperate,1,,#a0303a,"The heaviest invertebrate on Earth, with swivelling hooks on its tentacles."

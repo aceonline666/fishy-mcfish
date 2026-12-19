@@ -53,6 +53,7 @@ const MOTIONS: Dictionary[String, Motion] = {
 	"common_octopus": Motion.TENTACLES, "curled_octopus": Motion.TENTACLES, "giant_pacific_octopus": Motion.TENTACLES,
 	"southern_blue_ringed_octopus": Motion.PULSE,
 	"giant_squid": Motion.TENTACLES, "colossal_squid": Motion.TENTACLES, "japanese_flying_squid": Motion.TENTACLES,
+	"chokka_squid": Motion.TENTACLES,
 }
 const WAVES: Dictionary[String, Vector2] = {
 	"conger_eel": Vector2(0.07, 1.2), "frilled_shark": Vector2(0.06, 1.0), "giant_oarfish": Vector2(0.05, 1.6),
@@ -202,6 +203,7 @@ const TENTACLES: Dictionary[String, Array] = {
 	"giant_squid": [Vector2(0.5, 0.42), Vector2(0.03, 0.5), Vector2(0.8, 0.4), 0.03, 0.03, 0.2, 0.6],
 	"colossal_squid": [Vector2(0.5, 0.45), Vector2(0.06, 0.42), Vector2(0.8, 0.45), 0.03, 0.035, 0.25, 0.5],
 	"japanese_flying_squid": [Vector2(0.5, 0.42), Vector2(0.05, 0.4), Vector2(0.8, 0.42), 0.03, 0.035, 0.25, 0.6],
+	"chokka_squid": [Vector2(0.5, 0.42), Vector2(0.05, 0.4), Vector2(0.8, 0.42), 0.03, 0.035, 0.25, 0.6],
 	"curled_octopus": [Vector2(0.55, 0.45), Vector2(0.05, 0.5), Vector2(0.85, 0.45), 0.03, 0.045, 0.25, 0.5],
 	"giant_pacific_octopus": [Vector2(0.66, 0.5), Vector2(0.07, 0.5), Vector2(0.9, 0.45), 0.03, 0.04, 0.25, 0.5],
 	"common_octopus": [Vector2(0.6, 0.45), Vector2(0.08, 0.45), Vector2(0.85, 0.45), 0.03, 0.04, 0.25, 0.5],

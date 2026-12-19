@@ -268,9 +268,12 @@ rules and prints a timeline of purchases, charted zones, goals and income. `test
 runs the same bot and checks the pacing targets (first tank upgrade after 5–20 min, snorkel 5–25 min,
 Coral Reef 25–70 min, open sea charted after 55–120 min). The bot moves on once a location's
 gear is maxed and every species there is found: after about 3 h at the North Sea, then 9.5 h at
-the Reef, 12.5 h in Australia, 11 h in Japan, 9.5 h in South Africa and 12.5 h in Antarctica
-(measured with `--seed=1`, 2026-12-19, without the shop upgrade); it reaches Antarctica after
-about 45.5 h and the Jurassic Sea after about 58.5 h. No zone may need a giant tank for every one of its species: that stalled
+the Reef, 12.5 h in Australia, 11 h in Japan, 10.5 h in South Africa and 12.5 h in Antarctica
+(measured with `--seed=1`, 2026-12-19, without the shop upgrade, with the smaller Japanese and
+South African species); it reaches Antarctica after about 46 h and the Jurassic Sea after about
+58.5 h. Japan's and South Africa's middle zones need a catchable small species each (Pacific
+saury, splendid alfonsino, red roman, chokka squid): with only big fish there, the first
+scoops caught nothing the tank could hold. No zone may need a giant tank for every one of its species: that stalled
 the bot for six hours in Sagami Bay until the Japanese amberjack swam there too. A tank too small for a zone's fish makes it save for the tank. Its report
 every 10 minutes shows how busy each beach's sellers were. Run it after
 changing prices or income:
@@ -337,8 +340,12 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Add new species to fill the "hard" levels japan and south africa with smaller, catcheable fish. The hard-suite zone should have at least one large species. Requires new sprites
 - Regenerate the species sprites that are not yet in the new cute-comic format (one image per species in `art_source/fish/views/`, prompts in `art_source/fish/views/prompts.md`, cut with `tools/extract_species_views.py`):
+  - Pacific saury (Cololabis saira) — new species, no sprite yet (placeholder)
+  - Splendid alfonsino (Beryx splendens) — new species, no sprite yet (placeholder)
+  - Red roman (Chrysoblephus laticeps) — new species, no sprite yet (placeholder)
+  - Chokka squid (Loligo reynaudii) — new species, no sprite yet (placeholder)
+  - Broadnose sevengill shark (Notorynchus cepedianus) — new species, no sprite yet (placeholder)
   - Liopleurodon (Liopleurodon ferox) — realistic style, thin outline
   - Leopard seal (Hydrurga leptonyx) — realistic style, thin outline
   - Southern elephant seal (Mirounga leonina) — realistic style, thin outline
