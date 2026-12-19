@@ -29,6 +29,11 @@ const SURFACE_FROM := 1
 ## and falling slowly and much further, and rocking side to side.
 const ROUGH_LINES := 3
 
+## In a storm every line rides big waves running along it: the buoys rise and fall this far
+## (screen pixels) and tilt with the slope.
+const STORM_LIFT := 48.0
+const STORM_TILT := 0.45
+
 ## Set by the scene from the weather (Weather.State.storm): in a storm every line rides the swell.
 var roughness := 0.0
 
@@ -36,6 +41,9 @@ var roughness := 0.0
 var _lines: Array[Vector2] = []
 var _width := 0.0
 var _time := 0.0
+## How far the swell has rolled along the lines (radians), faster in a storm; summed up, so a
+## change of speed never makes the waves jump.
+var _swell := 0.0
 ## Per line: where each buoy meets the calm water, and the buoy nodes standing there.
 var _rests: Array[PackedVector2Array] = []
 var _buoys: Array[Array] = []
@@ -92,11 +100,14 @@ func setup(lines: Array[Vector2], width: float) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_swell += delta * lerpf(1.2, 1.7, roughness)
 	for line in _buoys.size():
 		var rests := _rests[line]
 		var buoys := _buoys[line]
 		for i in buoys.size():
-			(buoys[i] as Node2D).position = rests[i] + _bob(line, i)
+			var buoy := buoys[i] as Node2D
+			buoy.position = rests[i] + _bob(line, i)
+			buoy.rotation = _tilt(line, i)
 	queue_redraw()
 	_surface.queue_redraw()
 
@@ -124,14 +135,29 @@ func _draw_lines(canvas: CanvasItem, first: int, end: int) -> void:
 
 
 ## Each buoy bobs on its own beat; in the swell of the last lines, the swell's crests run along
-## the line.
+## the line. In a storm (roughness) the crests of every line rise high, a big sine wave rolling
+## along the rope.
 func _bob(line: int, index: int) -> Vector2:
 	var calm := Vector2(0.0, sin(_time * 2.0 + index * 1.7) * 2.0)
 	var rough := 1.0 if line >= _rests.size() - ROUGH_LINES else roughness
 	if rough <= 0.0:
 		return calm
-	var roll := _time * 1.2 + index * 0.45 + line * 1.3
-	return calm.lerp(Vector2(cos(roll) * 3.0, sin(roll) * 8.0), rough)
+	var roll := _roll(line, index)
+	var lift := lerpf(8.0, STORM_LIFT, roughness)
+	return calm.lerp(Vector2(cos(roll) * 3.0 * (1.0 + roughness), sin(roll) * lift), rough)
+
+
+## Where along its wave the buoy is: the swell runs along the line, in a storm faster and in
+## shorter waves, so several crests are in view at once.
+func _roll(line: int, index: int) -> float:
+	return _swell + index * lerpf(0.45, 0.9, roughness) + line * 1.3
+
+
+## In a storm the buoys lean with the slope of the wave they ride.
+func _tilt(line: int, index: int) -> float:
+	if roughness <= 0.0:
+		return 0.0
+	return cos(_roll(line, index)) * STORM_TILT * roughness
 
 
 func _draw_rope(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:

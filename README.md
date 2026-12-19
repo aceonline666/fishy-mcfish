@@ -329,7 +329,6 @@ Rules of thumb:
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Make waves much higher during storm. The zone barriers should show big sinus-like waves.
 - To make the depth a bit clearer, the zone barriers should be attached with a cable to the seafloor. The deeper zones should show very long zone barrier cables.
 - Repaint the gear shop at the wader's scale, with the third prompt in `art_source/store/room_sprite_prompt.md` (no pad placeholders, no middle pile, layout guide spaced for walking): in `shop_full_room.png` everything is about twice too large (the diving suit ~1.7x the wader's height). Then import it and move the pads and props as the prompt's last paragraph says.
 - Make deep sea headlamp (hardsuit) slightly stronger, maybe 60 - 70% of the submarines.

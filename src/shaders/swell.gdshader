@@ -49,8 +49,10 @@ void fragment() {
 	float swell = smoothstep(swell_start - 200.0, swell_start + SWELL_BUILD, d);
 	float main = main_train(g, t);
 	float h = swell_height(g, t, main);
-	vec3 light = vec3(0.04, 0.09, 0.13) * smoothstep(0.4, 1.0, h) * swell * (1.0 + rough * 0.5);
-	float dark = swell * (1.0 - h) * 0.3 * (1.0 + rough * 0.8);
+	// A storm piles the waves up high: much darker troughs and brighter slopes.
+	float storm = rough * rough;
+	vec3 light = vec3(0.04, 0.09, 0.13) * smoothstep(0.4, 1.0, h) * swell * (1.0 + rough * 0.5 + storm * 2.0);
+	float dark = min(swell * (1.0 - h) * 0.3 * (1.0 + rough * 0.8 + storm * 1.6), 0.75);
 	// Foam lies along the crests in long streaks, broken up slowly along the crest (low
 	// frequencies only, so it reads as foam on the waves and not as specks on the floor), with a
 	// faint lace trailing down the back of each wave.
