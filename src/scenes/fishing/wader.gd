@@ -102,11 +102,18 @@ const HARDHAT_LAMPS: Dictionary[String, Vector2] = {
 	"front": Vector2(84.0, 24.0), "towards": Vector2(56.0, 35.0), "side": Vector2(55.0, 28.0),
 	"away": Vector2(68.0, 27.0), "back": Vector2(81.0, 30.0),
 }
-## The night headlamp on the wading wader's beanie (night_lamp, wader_lamp_* sprites from
-## art_source/characters/wader_zone_1_headlamp.png), as HARDHAT_LAMPS.
-const WADER_LAMPS: Dictionary[String, Vector2] = {
-	"front": Vector2(63.0, 40.0), "towards": Vector2(26.0, 45.0), "side": Vector2(20.0, 45.0),
-	"away": Vector2(40.0, 40.0), "back": Vector2(64.0, 30.0),
+## The night headlamp on the beanie of the outfits before the hard-hat helmet (night_lamp,
+## <outfit>_lamp_* sprites from art_source/characters/wader_zone_N_headlamp.png), per outfit as
+## HARDHAT_LAMPS; in the away and back views the lamp is hidden behind the head.
+const NIGHT_LAMPS: Dictionary[String, Dictionary] = {
+	"wader": {"front": Vector2(63.0, 40.0), "towards": Vector2(25.0, 45.0), "side": Vector2(15.0, 39.0),
+			"away": Vector2(40.0, 40.0), "back": Vector2(64.0, 30.0)},
+	"snorkel": {"front": Vector2(72.0, 47.0), "towards": Vector2(50.0, 47.0), "side": Vector2(22.0, 42.0),
+			"away": Vector2(60.0, 42.0), "back": Vector2(72.0, 35.0)},
+	"scuba": {"front": Vector2(62.0, 32.0), "towards": Vector2(46.0, 42.0), "side": Vector2(14.0, 34.0),
+			"away": Vector2(56.0, 37.0), "back": Vector2(66.0, 28.0)},
+	"rebreather": {"front": Vector2(75.0, 41.0), "towards": Vector2(34.0, 41.0), "side": Vector2(18.0, 35.0),
+			"away": Vector2(44.0, 36.0), "back": Vector2(75.0, 30.0)},
 }
 const LAMP_COLOR := Color(1.0, 0.95, 0.8)
 ## The beam reaches the seabed this far ahead of the sub (ground units), as wide as the cone
@@ -181,7 +188,8 @@ var surface_hides: Callable
 ## Set by the scene; drawn as the beam from the submersible's headlamp.
 var light_dir := Vector2(1.0, 1.0).normalized()
 var light_on := 0.0
-## Set by the scene when night falls: the wading wader puts on a headlamp (wears_night_lamp()).
+## Set by the scene when night falls: the wader puts on a headlamp, unless the outfit has one
+## already (wears_night_lamp()).
 var night_lamp := false
 
 var _target := Vector2.ZERO
@@ -268,9 +276,10 @@ func has_headlamp() -> bool:
 	return _gear() >= OUTFITS.find("hardhat") + 1 or wears_night_lamp()
 
 
-## True when the wader wades (or walks the beach) at night, with the headlamp on the beanie.
+## True at night in an outfit without a lamp of its own (up to the rebreather): then a headlamp
+## sits on the beanie.
 func wears_night_lamp() -> bool:
-	return night_lamp and _gear() == 1 and not shows_skeleton()
+	return night_lamp and _gear() < OUTFITS.find("hardhat") + 1 and not shows_skeleton()
 
 
 ## The gear worn: each zone calls for its gear (snorkel in the second, scuba in the third, and so
@@ -476,8 +485,8 @@ func _draw_body(canvas: CanvasItem, view: Array, bob: float, gear: int) -> void:
 		canvas.draw_texture_rect(SKELETON, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
 		return
 	var outfit := OUTFITS[clampi(gear, 1, OUTFITS.size()) - 1]
-	if outfit == "wader" and wears_night_lamp():
-		outfit = "wader_lamp"
+	if NIGHT_LAMPS.has(outfit) and wears_night_lamp():
+		outfit += "_lamp"
 	var texture := _texture("%s_%s" % [outfit, view[0]])
 	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
 	var frame := 1 + posmod(floori(_walk_phase / (PI * 0.5)), WALK_FRAMES) if is_walking() else 0
@@ -502,10 +511,11 @@ func shows_skeleton() -> bool:
 func lamp_position() -> Vector2:
 	var view := _view(Iso.to_screen(facing).normalized())
 	var sub := in_submarine()
-	var wading := wears_night_lamp()
-	var texture := _texture("%s_%s" % ["sub" if sub else ("wader_lamp" if wading else "hardhat"), view[0]])
+	var night := wears_night_lamp()
+	var outfit := OUTFITS[clampi(_gear(), 1, OUTFITS.size()) - 1]
+	var texture := _texture("%s_%s" % ["sub" if sub else (outfit + "_lamp" if night else "hardhat"), view[0]])
 	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
-	var lamps := SUB_LAMPS if sub else (WADER_LAMPS if wading else HARDHAT_LAMPS)
+	var lamps: Dictionary = SUB_LAMPS if sub else (NIGHT_LAMPS[outfit] if night else HARDHAT_LAMPS)
 	var lamp: Vector2 = lamps[view[0]] - Vector2(frame_size.x * 0.5, frame_size.y)
 	var lift := sin(_time * 2.0) * 4.0 + SUB_FLOAT if sub else 0.0
 	return Vector2(lamp.x * view[1], lamp.y - lift)

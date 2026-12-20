@@ -232,7 +232,8 @@ const LIGHT_TURN := 4.0
 const LIGHT_FADE := 1.5
 ## The hard-hat helmet's headlamp lights this share of the submarine's spotlight.
 const HEADLAMP_LIGHT := 0.65
-## From this darkness on (DayCycle.darkness()) the wading wader wears a headlamp at night.
+## From this darkness on (DayCycle.darkness()) the wader wears a headlamp at night (the outfits
+## up to the rebreather; the hard-hat helmet and the submersible have their own).
 const NIGHT_LAMP_DARKNESS := 0.35
 ## At night (Night): the radius of a lantern's pool of light (ground units), and of a lantern's
 ## and a lit window's glow (screen units).

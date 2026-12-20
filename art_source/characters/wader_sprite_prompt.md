@@ -385,12 +385,22 @@ of its front (left) end. First EMPTY and limp, then HALF FULL, then FULL and rou
 inside only as dark blurry shapes behind the mesh). No fish outside the bag, no shadow, no text.
 ```
 
-## Night headlamp (zone 1) – `wader_zone_1_headlamp.png`
+## Night headlamp (zones 1–4) – `wader_zone_N_headlamp.png`
 
-At night the wading wader wears a headlamp (`Wader.night_lamp`). Attach `wader_zone_1.png`
-(shrunk to 768 px tall) and ask for the same sheet with only the lamp added. Cut with
-`python tools/extract_wader_sheet.py art_source/characters/wader_zone_1_headlamp.png wader_lamp --sheet-body=234`
-(its figures came out a little bigger than the original's).
+At night the outfits without a lamp of their own (wader, snorkel, scuba, rebreather) wear a
+headlamp on the beanie (`Wader.night_lamp`, `Wader.NIGHT_LAMPS`). Attach `wader_zone_N.png`
+(shrunk to 768 px tall) and ask for the same sheet with only the lamp added (the prompt below is
+zone 1's; for the divers it names their mask and gear and puts the lamp just above the mask). Cut
+each so its figures are as tall as the original's:
+
+    python tools/extract_wader_sheet.py art_source/characters/wader_zone_1_headlamp.png wader_lamp --sheet-body=234
+    python tools/extract_wader_sheet.py art_source/characters/wader_zone_2_headlamp.png snorkel_lamp --sheet-body=229
+    python tools/extract_wader_sheet.py art_source/characters/wader_zone_3_headlamp.png scuba_lamp --sheet-body=237
+    python tools/extract_wader_sheet.py art_source/characters/wader_zone_4_headlamp.png rebreather_lamp --sheet-body=237
+
+Zone 3's rows 4 and 5 touched, so the sheet has a transparent gap at y 1022–1028. Zone 4's first
+drawing had a drawn checkerboard and grainy outlines; the second, asked for "a clear gap of empty
+space between the figures", is the one used.
 
 ```
 Redraw the attached character sprite sheet EXACTLY as it is: the same character, the same canvas
