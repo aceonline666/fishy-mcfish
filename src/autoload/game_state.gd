@@ -9,6 +9,9 @@ extends Node
 ## so drones fish and sellers sell over the whole time.
 const OFFLINE_MIN_STEP_S := 60.0
 const OFFLINE_MAX_STEPS := 24
+## Shorter times away (an ad, a glance at the notifications) still pay, but bring no "Welcome
+## back" card.
+const OFFLINE_CARD_MIN_S := 60.0
 ## Catches before this hour of the night (local time) count for the "Night owl" goal.
 const NIGHT_END_HOUR := 4
 
@@ -254,9 +257,13 @@ func _on_offline_progress(seconds: float) -> void:
 	var steps := clampi(ceili(seconds / OFFLINE_MIN_STEP_S), 1, OFFLINE_MAX_STEPS)
 	var step := seconds / steps
 	var earned := 0.0
+	var stored := 0
 	for i in steps:
-		last_offline_stored += Automation.run_drones_offline(state, step, rng)
+		stored += Automation.run_drones_offline(state, step, rng)
 		earned += Selling.run_sellers(state, step)
 	if earned > 0.0:
-		last_offline_earned += earned
 		EventBus.money_changed.emit(state.money)
+	if seconds < OFFLINE_CARD_MIN_S:
+		return
+	last_offline_earned += earned
+	last_offline_stored += stored

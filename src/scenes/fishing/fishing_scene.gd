@@ -467,6 +467,8 @@ func _ready() -> void:
 	_world.add_child(_glowing_shore)
 	WeatherCycle.lightning.connect(_on_lightning)
 	EventBus.money_changed.connect(_on_money_changed)
+	# Back from the background: the card shows now, not at the next travel.
+	EventBus.offline_progress.connect(_on_offline_progress)
 	EventBus.state_replaced.connect(_rebuild_from_state)
 	resized.connect(_on_resized)
 	fishpedia.art_for = _art_for
@@ -916,7 +918,12 @@ func _update_location_label() -> void:
 
 
 ## A card like a reached goal's: what the sellers made and the drones caught while the player was
-## away. It stays until tapped.
+## away. It stays until tapped. Shown when the scene opens (the game started) and when the game
+## comes back from the background.
+func _on_offline_progress(_seconds: float) -> void:
+	_show_offline_earnings.call_deferred()
+
+
 func _show_offline_earnings() -> void:
 	goal_banner.welcome_back(GameState.last_offline_earned, GameState.last_offline_stored)
 	GameState.last_offline_earned = 0.0

@@ -129,3 +129,17 @@ func test_drone_prices_run_out() -> void:
 	assert_eq(Automation.next_drone_cost(site), DataRegistry.drone_levels[0].cost)
 	site.drone_count = DataRegistry.drone_levels.size()
 	assert_eq(Automation.next_drone_cost(site), -1.0)
+
+
+func test_a_short_time_away_pays_without_a_welcome_back_card() -> void:
+	var state := _charted_state()
+	state.here().drone_count = 1
+	GameState.replace_state(state)
+	GameState.last_offline_stored = 0
+	GameState.last_offline_earned = 0.0
+	EventBus.offline_progress.emit(GameState.OFFLINE_CARD_MIN_S - 30.0)
+	assert_eq(GameState.last_offline_stored, 0, "a glance away brings no card")
+	EventBus.offline_progress.emit(3600.0)
+	assert_gt(GameState.last_offline_stored, 0, "an hour away does")
+	GameState.last_offline_stored = 0
+	GameState.last_offline_earned = 0.0
