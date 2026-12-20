@@ -97,11 +97,16 @@ const LONG_SWING := 0.07
 const LONG_SHORE_CLEARANCE := 330.0
 const LONG_WAVE := 4.5
 ## Fish (and the wader) passing a swaying prop push it aside: within their size plus this many
-## ground units, its top gives way by up to PUSH of its height, and it springs back slowly.
+## ground units, its top gives way by up to PUSH of its height. It moves lazily, on a soft,
+## damped spring (PUSH_SPRING, PUSH_DAMPING): it takes a few seconds to lean away, sways back
+## slowly once the fish has passed and overshoots a little.
 const PUSH_RANGE := 110.0
-const PUSH := 0.3
-const PUSH_FOLLOW := 5.0
-const PUSH_RETURN := 1.5
+const PUSH := 0.2
+const PUSH_SPRING := 1.2
+const PUSH_DAMPING := 1.4
+## How fast the plants sway on their own (radians per second); the giant kelp more slowly.
+const SWAY_SPEED := 1.3
+const LONG_SWAY_SPEED := 0.7
 ## Rows a swaying prop is bent in.
 const BEND_ROWS := 6
 const LONG_BEND_ROWS := 18
@@ -289,8 +294,9 @@ func _push_props(delta: float) -> void:
 				var side := signf(Iso.to_screen(offset).x)
 				target += (side if side != 0.0 else 1.0) * closeness * closeness * 2.0
 		target = clampf(target, -1.0, 1.0)
-		var rate := PUSH_FOLLOW if absf(target) > absf(prop.push) else PUSH_RETURN
-		prop.push = lerpf(prop.push, target, 1.0 - exp(-rate * delta))
+		prop.push_speed += (target - prop.push) * PUSH_SPRING * delta
+		prop.push_speed *= exp(-PUSH_DAMPING * delta)
+		prop.push += prop.push_speed * delta
 
 
 ## Where a glowing prop's light sits on screen.
@@ -346,33 +352,32 @@ func _draw() -> void:
 
 
 ## A swaying prop, cut into rows that shift sideways: nothing at its base, more towards the top,
-## in a wave running up it, plus the push of passing fish.
+## in a wave running up it, plus the push of passing fish. Each row is its own quad, so a bent
+## prop never turns into a polygon that cannot be triangulated (and would vanish for a frame).
 func _draw_bent(prop: Prop, tint: Color) -> void:
 	var rows := LONG_BEND_ROWS if prop.long else BEND_ROWS
 	var swing := LONG_SWING if prop.long else SWING
 	var wave := LONG_WAVE if prop.long else WAVE
+	var speed := LONG_SWAY_SPEED if prop.long else SWAY_SPEED
 	var top := prop.at.y - prop.size.y * (1.0 - PROP_BASE)
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	var left_uv := PackedVector2Array()
-	var right_uv := PackedVector2Array()
+	var colors := PackedColorArray([tint, tint, tint, tint])
+	var below_left := Vector2.ZERO
+	var below_right := Vector2.ZERO
+	var below_v := 0.0
 	for row in rows + 1:
 		var v := 1.0 - float(row) / rows
 		var y := top + v * prop.size.y
 		# How high up the prop the row is, from the ground point (0) to the top (1).
 		var up := clampf((prop.at.y - y) / (prop.size.y * (1.0 - PROP_BASE)), 0.0, 1.0)
-		var shift := (sin(_time * 1.3 + prop.phase - up * wave) * swing * pow(up, 1.5) + prop.push * PUSH * up * up) * prop.size.y
-		var x := prop.at.x + shift
-		left.append(Vector2(x - prop.size.x * 0.5, y))
-		right.append(Vector2(x + prop.size.x * 0.5, y))
-		left_uv.append(Vector2(0.0, v))
-		right_uv.append(Vector2(1.0, v))
-	right.reverse()
-	right_uv.reverse()
-	var colors := PackedColorArray()
-	colors.resize((rows + 1) * 2)
-	colors.fill(tint)
-	draw_polygon(left + right, colors, left_uv + right_uv, prop.texture)
+		var shift := (sin(_time * speed + prop.phase - up * wave) * swing * pow(up, 1.5) + prop.push * PUSH * up * up) * prop.size.y
+		var left := Vector2(prop.at.x + shift - prop.size.x * 0.5, y)
+		var right := Vector2(prop.at.x + shift + prop.size.x * 0.5, y)
+		if row > 0:
+			draw_primitive(PackedVector2Array([below_left, below_right, right, left]), colors,
+					PackedVector2Array([Vector2(0.0, below_v), Vector2(1.0, below_v), Vector2(1.0, v), Vector2(0.0, v)]), prop.texture)
+		below_left = left
+		below_right = right
+		below_v = v
 
 
 class Prop extends RefCounted:
@@ -384,8 +389,9 @@ class Prop extends RefCounted:
 	var sways := false
 	## Giant kelp: long, in a wavy bend (LONG).
 	var long := false
-	## How far fish push it aside, -1 (left) to 1 (right).
+	## How far fish push it aside, -1 (left) to 1 (right), and how fast that changes.
 	var push := 0.0
+	var push_speed := 0.0
 	var phase := 0.0
 	var tint := Color.WHITE
 
