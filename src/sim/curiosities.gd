@@ -6,6 +6,9 @@ extends RefCounted
 ## Five locations also hide a curiosity on the seabed of their second zone, there once that zone
 ## is charted. One find of a location shows at a time, the bottle first; the net picks it up like
 ## the treasure chest. Not shown during the tutorial.
+## Two secrets lie on the coral reef's drop-off, once it is charted: a sunken pineapple and, after
+## it, a pink starfish right next to it (SECRETS, NEIGHBOURS). The curiosities page keeps them out
+## of sight, and out of its count, until they are found; finding both is a hidden goal.
 
 enum Kind { BOTTLE, ITEM }
 
@@ -13,13 +16,18 @@ enum Kind { BOTTLE, ITEM }
 ## it lies in.
 const FINDS: Dictionary[String, Array] = {
 	"north_sea": [["bottle_north_sea", "message_in_a_bottle", 1], ["ships_bell", "ships_bell", 2]],
-	"coral_reef": [["bottle_coral_reef", "message_in_a_bottle", 1], ["pirate_coin", "pirate_coin", 2]],
+	"coral_reef": [["bottle_coral_reef", "message_in_a_bottle", 1], ["pirate_coin", "pirate_coin", 2],
+			["pineapple", "pineapple", 3], ["pink_starfish", "pink_starfish", 3]],
 	"australia": [["bottle_australia", "message_in_a_bottle", 1], ["sea_glass", "sea_glass", 2]],
 	"japan": [["bottle_japan", "message_in_a_bottle", 1], ["rubber_duck", "rubber_duck", 2]],
 	"south_africa": [["bottle_south_africa", "message_in_a_bottle", 1], ["old_compass", "old_compass", 2]],
 	"antarctica": [["bottle_antarctica", "message_in_a_bottle", 1]],
 	"jurassic_sea": [["bottle_jurassic_sea", "message_in_a_bottle", 1]],
 }
+## Finds the curiosities page hides until they are found (art_source/props/secret_finds_sheet.png).
+const SECRETS: Array[String] = ["pineapple", "pink_starfish"]
+## Finds lying next to another one: find id -> [that find, offset on the ground].
+const NEIGHBOURS: Dictionary[String, Array] = {"pink_starfish": ["pineapple", Vector2(150.0, 70.0)]}
 const SPRITE_DIR := "res://assets/sprites/props/"
 ## A find keeps this far from its zone's edges (ground units).
 const EDGE_MARGIN := 200.0
@@ -31,6 +39,8 @@ const ITEM_NAMES: Dictionary[String, String] = {
 	"sea_glass": "Sea glass",
 	"rubber_duck": "Rubber duck",
 	"old_compass": "Old compass",
+	"pineapple": "Sunken pineapple",
+	"pink_starfish": "Pink starfish",
 }
 const ITEM_TEXTS: Dictionary[String, String] = {
 	"ships_bell": "A ship's bell, green with age and crusted with barnacles. Somewhere out there lies the ship it once rang for.",
@@ -38,6 +48,8 @@ const ITEM_TEXTS: Dictionary[String, String] = {
 	"sea_glass": "Smooth, frosted pieces of glass in green, blue and white, rolled round by the waves for many years.",
 	"rubber_duck": "A faded rubber duck, scuffed from a long journey. Lost bath toys drift across whole oceans with the currents.",
 	"old_compass": "A brass pocket compass with its lid open. The needle still points north, steady as ever.",
+	"pineapple": "A whole pineapple, sitting upright on the sea floor as if someone lived nearby. Pineapples float, so how it got down here is a mystery.",
+	"pink_starfish": "A plump pink sea star, resting right next to the pineapple. Sea stars have no brain at all, and they get along fine without one.",
 }
 ## The letters, by location, in the order of the locations.
 const LETTERS: Dictionary[String, String] = {
@@ -58,6 +70,11 @@ static func all_ids() -> Array[String]:
 		for find: Array in FINDS.get(location.id, []):
 			ids.append(find[0])
 	return ids
+
+
+## The finds the curiosities page shows: all but the secrets not found yet.
+static func shown_ids(state: PlayerState) -> Array[String]:
+	return all_ids().filter(func(id: String) -> bool: return not SECRETS.has(id) or state.curiosities.has(id))
 
 
 static func is_bottle(find_id: String) -> bool:
@@ -118,6 +135,8 @@ static func waiting(state: PlayerState, location_id: String) -> String:
 
 ## Where the find lies in its zone's area: always the same spot.
 static func spot(find_id: String, area: PlayArea) -> Vector2:
+	if NEIGHBOURS.has(find_id):
+		return spot(NEIGHBOURS[find_id][0], area) + NEIGHBOURS[find_id][1]
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(find_id)
 	return area.random_point(rng, EDGE_MARGIN)

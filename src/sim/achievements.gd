@@ -36,6 +36,9 @@ static func progress(state: PlayerState, def: AchievementDef) -> float:
 		# A counter or best value in the player's stats, named by param.
 		"stat":
 			return state.stats.get(def.param, 0)
+		# How many of the finds named in param (separated by ";") were found.
+		"finds":
+			return Array(def.param.split(";")).filter(func(id: String) -> bool: return state.curiosities.has(id)).size()
 		"chest_locations":
 			return state.chest_found_at.size()
 		"locations_unlocked":

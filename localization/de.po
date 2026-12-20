@@ -1833,3 +1833,21 @@ msgstr "Zurück zum letzten Strand"
 
 msgid "Free"
 msgstr "Gratis"
+
+msgid "Sunken pineapple"
+msgstr "Versunkene Ananas"
+
+msgid "Pink starfish"
+msgstr "Rosa Seestern"
+
+msgid "A whole pineapple, sitting upright on the sea floor as if someone lived nearby. Pineapples float, so how it got down here is a mystery."
+msgstr "Eine ganze Ananas, aufrecht auf dem Meeresboden, als ob hier jemand wohnt. Ananas schwimmen, wie sie hier heruntergekommen ist, bleibt ein Rätsel."
+
+msgid "A plump pink sea star, resting right next to the pineapple. Sea stars have no brain at all, and they get along fine without one."
+msgstr "Ein dicker rosa Seestern, direkt neben der Ananas. Seesterne haben überhaupt kein Gehirn, und sie kommen gut ohne aus."
+
+msgid "Odd neighbours"
+msgstr "Seltsame Nachbarn"
+
+msgid "Find the two secrets on the reef's sea floor"
+msgstr "Finde die zwei Geheimnisse auf dem Meeresboden des Riffs"

@@ -62,7 +62,7 @@ func _refresh() -> void:
 	var species_list := DataRegistry.species.values()
 	set_title(tr("Fishpedia  %d / %d") % [caught.size(), species_list.size()])
 	_species_title.text = tr("Species")
-	var finds := Curiosities.all_ids()
+	var finds := Curiosities.shown_ids(GameState.state)
 	var found := GameState.state.curiosities
 	_curio_title.text = tr("Curiosities  %d / %d") % [finds.filter(func(id: String) -> bool: return found.has(id)).size(), finds.size()]
 	for find_id in finds:

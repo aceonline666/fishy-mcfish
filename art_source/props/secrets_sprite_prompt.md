@@ -61,3 +61,35 @@ large, pale blue, round eyes; 4. a cluster of six tiny white eyes like a spider'
 a soft glow around it (partial alpha) and there is nothing else: no face, no body, no outline
 around the eyes.
 ```
+
+## 3. The reef secrets – `secret_finds_sheet.png`
+
+The sunken pineapple and the pink starfish (`Curiosities.SECRETS`), hidden on the coral reef's
+drop-off. Attach `art_source/props/curiosities_sheet.png` (shrunk to 768 px wide) as the style
+reference. Cut with
+`python tools/extract_magenta_sheet.py art_source/props/secret_finds_sheet.png assets/sprites/props 2 1 pineapple pink_starfish --scale=0.4`.
+
+```
+Sprite sheet of two secret finds for a cozy mobile idle game about catching fish at a beach,
+shown as collectible icons. Match the painted cartoon style, the bold dark outline weight, the
+colour palette and the light direction (from the upper left) of the attached sheet of finds
+exactly. Each find lies on its own, seen from the same 2:1 isometric camera, slightly from above.
+
+1. SUNKEN PINEAPPLE: one whole, ripe pineapple fruit standing upright, its crown of spiky green
+   leaves on top, golden-orange diamond-patterned skin, a few tiny barnacles and a strand of green
+   seaweed on it, as if it had sat on the sea floor for a while. A plain fruit: no face, no door,
+   no windows.
+2. PINK STARFISH: one plump, pink five-armed sea star lying flat, seen slightly from above, with
+   little bumps along its arms and slightly lighter arm tips. A real animal: no face, no eyes, no
+   mouth, no clothes.
+
+Layout: canvas 1536 x 1024 px, two columns of 768 x 1024 px, one find centred in each column,
+about 420 px wide, nothing within 60 px of a column's edges.
+
+Background: a perfectly flat, uniform magenta #FF00FF everywhere, also between the leaves, with
+no gradient, texture, vignette, grid lines, checkerboard or cell borders. Never use magenta
+anywhere on the finds (the starfish is a warm coral pink, clearly different from magenta). No
+shadows on the ground.
+
+Do not draw: water, sand, hands, text, labels, numbers, a frame. Two finds only, nothing cropped.
+```

@@ -57,3 +57,30 @@ func test_finds_are_saved() -> void:
 	Curiosities.record_find(state, "bottle_north_sea")
 	var loaded := PlayerState.from_dict(JSON.parse_string(JSON.stringify(state.to_dict())))
 	assert_eq(loaded.curiosities, ["bottle_north_sea"] as Array[String])
+
+
+func test_the_reef_secrets_stay_off_the_page_until_found_and_lie_side_by_side() -> void:
+	var state := _state()
+	for secret in Curiosities.SECRETS:
+		assert_true(Curiosities.all_ids().has(secret), secret)
+		assert_false(Curiosities.shown_ids(state).has(secret), "hidden: " + secret)
+		assert_not_null(Curiosities.texture(secret))
+	assert_eq(Curiosities.zone("pineapple").id, "drop_off")
+	var area := PlayArea.new(Rect2(0.0, 1920.0, 2160.0, 960.0))
+	assert_almost_eq(Curiosities.spot("pink_starfish", area).distance_to(Curiosities.spot("pineapple", area)), 166.0, 1.0)
+	Curiosities.record_find(state, "pineapple")
+	assert_true(Curiosities.shown_ids(state).has("pineapple"))
+	assert_false(Curiosities.shown_ids(state).has("pink_starfish"))
+
+
+func test_finding_both_secrets_reaches_the_hidden_goal() -> void:
+	var state := _state()
+	var goal: AchievementDef
+	for def in DataRegistry.achievements:
+		if def.id == "odd_neighbours":
+			goal = def
+	assert_true(goal.hidden)
+	Curiosities.record_find(state, "pineapple")
+	assert_false(Achievements.is_reached(state, goal))
+	Curiosities.record_find(state, "pink_starfish")
+	assert_true(Achievements.is_reached(state, goal))
