@@ -13,7 +13,8 @@ extends Node2D
 ## adds the row's south end, the last its north end.
 ##
 ## The cashiers (assets/sprites/cashier/cashier_N.png, cut by tools/import_cashiers.py) take turns
-## in three looks, as tall as the wader. They stand on the pier behind their booth (the painted
+## in three looks, as tall as the wader; the Jurassic sea and Antarctica have their own three
+## (CASHIER_SETS, art_source/characters/location_people_prompt.md). They stand on the pier behind their booth (the painted
 ## row has a closed back wall), on a child node of their own, so the depth sorting puts the wader
 ## in front of or behind them like any other figure (the booth is y-sorted with its parent).
 
@@ -33,7 +34,16 @@ const CASHIERS: Array[Texture2D] = [
 	preload("res://assets/sprites/cashier/cashier_1.png"),
 	preload("res://assets/sprites/cashier/cashier_2.png"),
 	preload("res://assets/sprites/cashier/cashier_3.png"),
+	preload("res://assets/sprites/cashier/cashier_4.png"),
+	preload("res://assets/sprites/cashier/cashier_5.png"),
+	preload("res://assets/sprites/cashier/cashier_6.png"),
+	preload("res://assets/sprites/cashier/cashier_7.png"),
+	preload("res://assets/sprites/cashier/cashier_8.png"),
+	preload("res://assets/sprites/cashier/cashier_9.png"),
 ]
+## Cashiers per location: the index of the first of its three in CASHIERS; the rest have 0.
+const CASHIER_SETS: Dictionary[String, int] = {"jurassic_sea": 3, "antarctica": 6}
+const CASHIER_LOOKS := 3
 ## A cashier strip: frames side by side, each this big, the feet at CASHIER_FEET; the standing
 ## frame's figure is CASHIER_FIGURE pixels tall.
 const CASHIER_FRAMES := 5
@@ -79,15 +89,21 @@ func _init() -> void:
 
 ## `index` 0 is the player's booth, n the n-th seller's. The cashier who sells here is the
 ## (index + 1)-th seller, so the looks follow the "Hire seller" pad's icons.
-func setup(foot: Vector2, index: int) -> void:
+func setup(foot: Vector2, index: int, location_id: String = "") -> void:
 	ground_position = foot
 	position = Iso.to_screen(foot)
 	is_player = index == 0
 	is_first = index == 0
-	_cashier = CASHIERS[index % CASHIERS.size()]
+	_cashier = CASHIERS[cashier_index(location_id, index)]
 	_time = index * 0.3
 	queue_redraw()
 	_figure.queue_redraw()
+
+
+## Which of CASHIERS sells at the `index`-th booth of the location (also the pad icon
+## assets/sprites/props/cashier_<index + 1>.png).
+static func cashier_index(location_id: String, index: int) -> int:
+	return CASHIER_SETS.get(location_id, 0) + index % CASHIER_LOOKS
 
 
 ## Ground position where the buyer at this booth stands.

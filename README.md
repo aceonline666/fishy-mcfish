@@ -340,12 +340,11 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Better plant animations - e.g. really long and wavy kelp forests. Maybe even pushed away by passing fish.
-- Cavemen or Dinosaur people instead of cashiers / buyers for the Jura location. Also adjust buyers for other locations - Antarctica buyers should wear warmer stuff than shorts.
 - Secret "pineapple" and starfish hidden somewhere? Maybe with an achievement? Requires new sprites.
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
 - Headlamp for "night wader". Requires special night-sprites for the wader.
 - Crabs walking on the beach, doves sit and fly away as you approach them etc. Palm Trees. Tourists bathing? More life on the beach.
+- When you travel from level to level often a message re-appears that you earned a lot of money that was already displayed when you entered the game.
 
 ### Ideas 
 - Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.

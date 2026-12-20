@@ -179,8 +179,6 @@ const PIER_WALL := Rect2((PIER_COLUMN + 1) * Grid.UNIT, GEAR_SHOP_CELL.y * Grid.
 const CUSTOMER_OFFSTAGE_X := SPOT_WIDTH + 150.0
 ## Ground distance between buyers in line.
 const QUEUE_SPACING := 90.0
-## Painted cashiers (assets/sprites/props/cashier_N), shown on the "Hire seller" pad.
-const CASHIER_LOOKS := 3
 ## Buyers keep coming at this pace from the start, whether anyone sells or not.
 const CUSTOMER_INTERVAL_S := 2.0
 ## A flying drone is heard within this many screen pixels of the wader, louder the closer.
@@ -1621,7 +1619,7 @@ func _refresh_squares() -> void:
 	# sells by hand.
 	_set_purchase(hire, "hire_seller", tr("Hire seller"),
 			Selling.next_seller_cost(site) if Tutorial.reached(GameState.state, Tutorial.Step.HIRE) else -1.0,
-			_prop("cashier_%d" % (site.seller_count % CASHIER_LOOKS + 1)))
+			_prop("cashier_%d" % (Booth.cashier_index(location.id, site.seller_count) + 1)))
 
 
 ## A painted prop from assets/sprites/props by name, or null if there is none.
@@ -1834,7 +1832,7 @@ func _sync_shops() -> void:
 	while _booths.size() < _booth_count():
 		var booth := Booth.new()
 		var cell := _booth_cell(_booths.size())
-		booth.setup(Vector2(Grid.rect(cell).end.x, Grid.center(cell).y), _booths.size())
+		booth.setup(Vector2(Grid.rect(cell).end.x, Grid.center(cell).y), _booths.size(), location.id)
 		_entities.add_child(booth)
 		_booth_nodes.append(booth)
 		_booths.append(null)
@@ -1902,7 +1900,7 @@ func add_buyer() -> Customer:
 	var customer := Customer.new()
 	var spot := _queue_spot(_queue.size())
 	var entry := Vector2(CUSTOMER_OFFSTAGE_X + rng.randf_range(0.0, 200.0), spot.y)
-	customer.setup(rng.randi(), entry, spot, entry)
+	customer.setup(Customer.look_for(location.id, rng.randi()), entry, spot, entry)
 	_entities.add_child(customer)
 	_queue.append(customer)
 	return customer

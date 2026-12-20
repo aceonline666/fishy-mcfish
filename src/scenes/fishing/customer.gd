@@ -11,11 +11,16 @@ enum State { ARRIVING, WAITING, LEAVING }
 
 ## Three-quarter views: the front views look down towards screen-right, the back views up
 ## towards screen-right; they are mirrored when walking left.
-const LOOKS: Array[String] = ["buyer_1", "buyer_2", "buyer_3"]
+## Beach visitors (1-3), stone-age people (4-6) and people dressed for the polar cold (7-9;
+## art_source/characters/location_people_prompt.md).
+const LOOKS: Array[String] = ["buyer_1", "buyer_2", "buyer_3", "buyer_4", "buyer_5", "buyer_6", "buyer_7", "buyer_8", "buyer_9"]
+## The looks of the buyers per location; the rest have the beach visitors.
+const LOOKS_BY_LOCATION: Dictionary[String, Array] = {"jurassic_sea": [3, 4, 5], "antarctica": [6, 7, 8]}
+const BEACH_LOOKS: Array[int] = [0, 1, 2]
 ## Per look, for the walk (WalkDraw): the share of the height above the hips (the hem of the dress
 ## or shorts) and the legs' half width as a share of the height.
-const HIPS: Array[float] = [0.76, 0.8, 0.74]
-const LEGS: Array[float] = [0.15, 0.2, 0.15]
+const HIPS: Array[float] = [0.76, 0.8, 0.74, 0.76, 0.74, 0.74, 0.74, 0.62, 0.64]
+const LEGS: Array[float] = [0.15, 0.2, 0.15, 0.15, 0.2, 0.15, 0.17, 0.18, 0.16]
 const BUYERS_DIR := "res://assets/sprites/buyers/"
 ## Ground units per second.
 const SPEED := 150.0
@@ -38,6 +43,13 @@ var _exit := Vector2.ZERO
 var _look := 0
 
 
+## A look for a buyer at `location_id`, picked by `pick` (any number).
+static func look_for(location_id: String, pick: int) -> int:
+	var looks: Array = LOOKS_BY_LOCATION.get(location_id, BEACH_LOOKS)
+	return looks[absi(pick) % looks.size()]
+
+
+## `look`: an index into LOOKS (look_for()).
 func setup(look: int, start: Vector2, queue_spot: Vector2, exit: Vector2) -> void:
 	_look = look % LOOKS.size()
 	_load_sprites("")
