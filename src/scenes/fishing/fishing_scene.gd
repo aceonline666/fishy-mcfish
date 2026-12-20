@@ -104,6 +104,9 @@ const FISH_FREE_STRIP := 300.0
 ## Fish of a deeper zone keep this far below its buoy line, so they do not drift into the zone
 ## in front of it.
 const ZONE_GAP := 150.0
+## How far the pier's steps reach into the water past its area (ground units), which the giant
+## kelp keeps clear of (SeabedDecor.long_keep_clear).
+const PIER_INTO_WATER := 240.0
 ## Fish further than this outside the view (world pixels) are hidden and skip schooling.
 const CULL_MARGIN := 200.0
 ## The boardwalk, one cell wide, from the water up the beach: PIER_ROWS up to the booths, then
@@ -509,11 +512,13 @@ func _ready() -> void:
 	_seabed.water = location.env
 	if WRECKS.has(location.id):
 		_seabed.add_wreck(WRECKS[location.id][0], WRECKS[location.id][1])
+	_seabed.long_keep_clear = [_screen_bounds(_pier_area().grow_individual(0.0, 0.0, 0.0, PIER_INTO_WATER))]
 	_seabed.generate(water_area)
 	_seabed.add_edges(water_area)
 	for zone in _zones:
 		var top := maxf(zone.depth_start, SHORE_Y + WATER_MARGIN)
 		_seabed.add_zone(zone.id, PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
+	_seabed.sort_long_props_into(_entities)
 	_add_ice_floes()
 	# Just above the seabed, below the fish.
 	_world.add_child(dark_things)
@@ -821,6 +826,14 @@ func _walk_top() -> float:
 
 
 ## The ground the pier covers: from the water up to the walkable beach's north edge.
+## The screen rectangle around a ground rectangle.
+func _screen_bounds(ground: Rect2) -> Rect2:
+	var bounds := Rect2(Iso.to_screen(ground.position), Vector2.ZERO)
+	for corner: Vector2 in [Vector2(ground.end.x, ground.position.y), ground.end, Vector2(ground.position.x, ground.end.y)]:
+		bounds = bounds.expand(Iso.to_screen(corner))
+	return bounds
+
+
 func _pier_area() -> Rect2:
 	return Rect2(Grid.rect(Vector2i(PIER_COLUMN, 0)).position.x, _walk_top(), Grid.UNIT, -_walk_top())
 

@@ -141,6 +141,9 @@ var light_on := 0.0
 ## Sunken ships (add_wreck()): sprite and ground point.
 var _wrecks: Array[Array] = []
 var _time := 0.0
+## Screen rectangles the giant kelp must not reach into: it stands among the fish, above the
+## pier's layer, so it would hide the pier. Set before add_zone().
+var long_keep_clear: Array[Rect2] = []
 ## What pushes the swaying props aside, set by the scene every frame: x, y = ground position,
 ## z = radius (ground units).
 var pushers := PackedVector3Array()
@@ -197,7 +200,7 @@ func add_zone(zone_id: String, area: PlayArea, seed_value: int = 3) -> void:
 			var ground := area.random_point(rng, 80.0)
 			for attempt in 40:
 				if not _crowded(ground, taken, ZONE_PROP_SPACING) and not _near_wreck(entry[0], ground) \
-						and (ground.y >= LONG_SHORE_CLEARANCE or not LONG.has(entry[0])):
+						and (not LONG.has(entry[0]) or _long_fits(entry[0], ground, float(entry[1]) * 1.15)):
 					break
 				ground = area.random_point(rng, 80.0)
 			taken.append(ground)
@@ -242,6 +245,17 @@ func _near_wreck(prop_name: String, ground: Vector2) -> bool:
 	return false
 
 
+## Whether a giant kelp of up to `width` stands far enough from the beach and out of the way of
+## long_keep_clear.
+func _long_fits(prop_name: String, ground: Vector2, width: float) -> bool:
+	if ground.y < LONG_SHORE_CLEARANCE:
+		return false
+	var texture: Texture2D = load(PROPS_DIR + prop_name + ".png")
+	var size := texture.get_size() * (width / texture.get_width())
+	var bounds := Rect2(Iso.to_screen(ground) - Vector2(size.x * 0.5, size.y), size)
+	return not long_keep_clear.any(func(rect: Rect2) -> bool: return rect.intersects(bounds))
+
+
 func _crowded(ground: Vector2, taken: PackedVector2Array, spacing: float = PROP_SPACING) -> bool:
 	for other in taken:
 		if ground.distance_to(other) < spacing:
@@ -274,6 +288,9 @@ func _process(delta: float) -> void:
 	_time += delta
 	_push_props(delta)
 	queue_redraw()
+	for prop in _props:
+		if prop.node != null:
+			prop.node.queue_redraw()
 	_glows.queue_redraw()
 	_smoke.queue_redraw()
 
@@ -337,24 +354,44 @@ func _draw_glows() -> void:
 		Glow.draw(_glows, at, radius * 0.45, Color(color.lerp(Color(1.0, 0.9, 0.6), 0.4), 0.9 * flicker))
 
 
+## Moves the giant kelp (LONG) onto nodes of their own under `parent`, the depth-sorted node the
+## fish swim in, so a fish swimming behind a strand passes behind it and one in front of it stays
+## in front. Call after the props are scattered.
+func sort_long_props_into(parent: Node2D) -> void:
+	for prop in _props:
+		if not prop.long or prop.node != null:
+			continue
+		prop.node = Node2D.new()
+		prop.node.position = prop.at
+		prop.node.material = material
+		prop.node.draw.connect(_draw_prop.bind(prop.node, prop, -prop.at))
+		parent.add_child(prop.node)
+
+
 func _draw() -> void:
 	for prop in _props:
-		var tint := prop.tint
-		var lit := Spotlight.amount(prop.ground, light_origin, light_dir, light_on)
-		if lit > 0.0:
-			# In the spotlight the water's tint and the deep sea's dark lift.
-			tint.r *= 1.0 - lit * Spotlight.DEPTH_LIFT
-			tint.g *= 1.0 - lit * Spotlight.DARK_LIFT
-		if prop.sways:
-			_draw_bent(prop, tint)
-		else:
-			draw_texture_rect(prop.texture, Rect2(prop.at + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
+		if prop.node == null:
+			_draw_prop(self, prop, Vector2.ZERO)
+
+
+## Draws a prop on `canvas`, shifted by `offset` (a node of its own stands at the prop's foot).
+func _draw_prop(canvas: CanvasItem, prop: Prop, offset: Vector2) -> void:
+	var tint := prop.tint
+	var lit := Spotlight.amount(prop.ground, light_origin, light_dir, light_on)
+	if lit > 0.0:
+		# In the spotlight the water's tint and the deep sea's dark lift.
+		tint.r *= 1.0 - lit * Spotlight.DEPTH_LIFT
+		tint.g *= 1.0 - lit * Spotlight.DARK_LIFT
+	if prop.sways:
+		_draw_bent(canvas, prop, tint, offset)
+	else:
+		canvas.draw_texture_rect(prop.texture, Rect2(prop.at + offset + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
 
 
 ## A swaying prop, cut into rows that shift sideways: nothing at its base, more towards the top,
 ## in a wave running up it, plus the push of passing fish. Each row is its own quad, so a bent
 ## prop never turns into a polygon that cannot be triangulated (and would vanish for a frame).
-func _draw_bent(prop: Prop, tint: Color) -> void:
+func _draw_bent(canvas: CanvasItem, prop: Prop, tint: Color, offset: Vector2) -> void:
 	var rows := LONG_BEND_ROWS if prop.long else BEND_ROWS
 	var swing := LONG_SWING if prop.long else SWING
 	var wave := LONG_WAVE if prop.long else WAVE
@@ -370,10 +407,10 @@ func _draw_bent(prop: Prop, tint: Color) -> void:
 		# How high up the prop the row is, from the ground point (0) to the top (1).
 		var up := clampf((prop.at.y - y) / (prop.size.y * (1.0 - PROP_BASE)), 0.0, 1.0)
 		var shift := (sin(_time * speed + prop.phase - up * wave) * swing * pow(up, 1.5) + prop.push * PUSH * up * up) * prop.size.y
-		var left := Vector2(prop.at.x + shift - prop.size.x * 0.5, y)
-		var right := Vector2(prop.at.x + shift + prop.size.x * 0.5, y)
+		var left := Vector2(prop.at.x + shift - prop.size.x * 0.5, y) + offset
+		var right := Vector2(prop.at.x + shift + prop.size.x * 0.5, y) + offset
 		if row > 0:
-			draw_primitive(PackedVector2Array([below_left, below_right, right, left]), colors,
+			canvas.draw_primitive(PackedVector2Array([below_left, below_right, right, left]), colors,
 					PackedVector2Array([Vector2(0.0, below_v), Vector2(1.0, below_v), Vector2(1.0, v), Vector2(0.0, v)]), prop.texture)
 		below_left = left
 		below_right = right
@@ -392,6 +429,8 @@ class Prop extends RefCounted:
 	## How far fish push it aside, -1 (left) to 1 (right), and how fast that changes.
 	var push := 0.0
 	var push_speed := 0.0
+	## Its own node among the fish (sort_long_props_into()), or null: drawn by the decor.
+	var node: Node2D
 	var phase := 0.0
 	var tint := Color.WHITE
 
