@@ -57,7 +57,7 @@ with `info`, `take`, `commit`, `discard` (see its docstring).
    them (the icon in the address bar), do not change browser settings yourself.
 8. **Check** `build/sprite_check/preview.jpg` and `check.png` (Read both):
    - one side view, head left (a squid or octopus mantle first, arms and tentacles only at the
-     trailing end; rays in a three-quarter view from a little above); jellyfish (and the man o'
+     trailing end; rays from the game's slanted camera like the plaice: the disc squashed to about half its height); jellyfish (and the man o'
      war) have no direction: upright, the bell centred over tentacles hanging straight down
      (the game pulses the bell and sways the tentacles);
    - the style matches the cod (dark outlines, cel shading, big eyes), with the outline thickness
@@ -96,7 +96,10 @@ with `info`, `take`, `commit`, `discard` (see its docstring).
   the outlines N times as thick, everything else identical, "a smooth, clean drawing, not pixel
   art" (it once answered with pixel art). Name small anatomy fixes in the same request (a barbel
   the species lacks, a smile on a squid). Then `take` and `commit` as usual.
-- Rays (kind `flat`) are drawn straight from above; FishArt's FLAP folds the wings towards the
-  body axis, which reads as a wing beat from above. Check a new ray with
+- Rays (kind `flat`) are drawn from the game's slanted camera, like the plaice: seen straight from
+  above they looked odd, so `info` attaches the plaice's sprite as Image 3 (the view) and the
+  prompt asks for the disc squashed to half its height. ChatGPT tends to copy the old top-down
+  sprite (Image 2) anyway: then ask for the redraw "squashed vertically to about HALF its
+  height". FishArt's FLAP folds the wings towards the body axis. Check a new ray with
   `godot --path . -s res://tools/species_sheet.gd -- --out=<dir> --only=<id>`.
 - Close the tab you opened when the run ends, and report per species: done, discarded, or left.

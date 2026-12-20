@@ -50,7 +50,9 @@ def todo_lines() -> list[str]:
     """The species of the README's regeneration TODO, e.g. "Blue tang (Paracanthurus hepatus)" (the
     reason after " — " left off)."""
     lines = README.read_text(encoding="utf-8").splitlines()
-    start = next(i for i, line in enumerate(lines) if line.startswith(TODO_HEAD))
+    start = next((i for i, line in enumerate(lines) if line.startswith(TODO_HEAD)), None)
+    if start is None:
+        return []
     out = []
     for line in lines[start + 1:]:
         if not line.startswith("  - "):
@@ -93,6 +95,8 @@ STYLE_REFERENCE = ROOT / "art_source" / "fish" / "species_style_side.png"
 # Attachments are shrunk to this box: ChatGPT's Free plan refused full-size uploads
 # ("Limit für Dateianhänge erreicht") while the same images at this size went through.
 ATTACH_BOX = (768, 512)
+# Rays are drawn from the game's slanted camera, as the plaice is: its sprite is attached as Image 3.
+VIEW_REFERENCE = "european_plaice"
 
 
 def style_attachment() -> Path:
@@ -143,7 +147,8 @@ def info(query: str) -> None:
         "has_view_image": (VIEWS / f"{row['id']}.png").exists(),
         "download_name": f"fishy_{row['id']}.png",
         "prompt": prompt(row["id"]),
-        "attach": [str(style_attachment())] + ([str(old)] if old else []),
+        "attach": [str(style_attachment())] + ([str(old)] if old else [])
+        + ([str(old_sprite_reference(VIEW_REFERENCE))] if "Image 3" in prompt(row["id"]) else []),
     }, ensure_ascii=False, indent=1))
 
 
