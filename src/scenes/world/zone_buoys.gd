@@ -33,11 +33,6 @@ const ROUGH_LINES := 3
 ## (screen pixels) and tilt with the slope.
 const STORM_LIFT := 48.0
 const STORM_TILT := 0.45
-## Each line is moored at both ends by a cable running straight down on screen to its anchor on the seafloor,
-## seen through the water: this many screen pixels per ground unit of the line's depth, so the
-## lines further out hang on much longer cables. They fade into the water on the way down.
-const CABLE_PER_DEPTH := 0.15
-const CABLE_ALPHA := 0.85
 
 ## Set by the scene from the weather (Weather.State.storm): in a storm every line rides the swell.
 var roughness := 0.0
@@ -54,8 +49,6 @@ var _rests: Array[PackedVector2Array] = []
 var _buoys: Array[Array] = []
 ## Draws the ropes, foam and buoys of the lines from SURFACE_FROM on, above the wader.
 var _surface: Node2D
-## Draws the mooring cables under the water, below the fish.
-var _cables: Node2D
 
 
 func _ready() -> void:
@@ -63,10 +56,6 @@ func _ready() -> void:
 	Layers.put(_surface, Layers.SURFACE)
 	_surface.draw.connect(_draw_lines.bind(_surface, SURFACE_FROM, -1))
 	add_child(_surface)
-	_cables = Node2D.new()
-	Layers.put(_cables, Layers.FLOOR)
-	_cables.draw.connect(_draw_cables)
-	add_child(_cables)
 
 
 ## Draws the first line on `layer`: just above the mirrored light, which lies above the fish and
@@ -82,7 +71,7 @@ func setup(lines: Array[Vector2], width: float) -> void:
 	_width = width
 	for parent: Node in [self, _surface]:
 		for child in parent.get_children():
-			if child != _surface and child != _cables:
+			if child != _surface:
 				child.queue_free()
 	_rests.clear()
 	_buoys.clear()
@@ -107,7 +96,6 @@ func setup(lines: Array[Vector2], width: float) -> void:
 		_buoys.append(buoys)
 	queue_redraw()
 	_surface.queue_redraw()
-	_cables.queue_redraw()
 
 
 func _process(delta: float) -> void:
@@ -122,7 +110,6 @@ func _process(delta: float) -> void:
 			buoy.rotation = _tilt(line, i)
 	queue_redraw()
 	_surface.queue_redraw()
-	_cables.queue_redraw()
 
 
 func _draw() -> void:
@@ -145,38 +132,6 @@ func _draw_lines(canvas: CanvasItem, first: int, end: int) -> void:
 			var ripple := fmod(_time * 0.6 + i * 0.37, 1.0)
 			_draw_ellipse_ring(canvas, rests[i] + _bob(line, i), Vector2(RADIUS * (1.3 + ripple), RADIUS * (0.45 + ripple * 0.35)),
 					Color(FOAM, FOAM.a * (1.0 - ripple)), 2.5)
-
-
-## The mooring cables of all lines, one at each end: from under the end buoy down to its anchor,
-## which stays put while the buoy bobs, so the cable sways a little. Only those in view.
-func _draw_cables() -> void:
-	var view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
-	for line in _rests.size():
-		var length := _lines[line].x * CABLE_PER_DEPTH
-		var rests := _rests[line]
-		for i: int in [0, rests.size() - 1]:
-			var top := rests[i] + _bob(line, i)
-			var anchor := rests[i] + Vector2(0.0, length)
-			if not view.intersects(Rect2(top, Vector2.ZERO).expand(anchor).grow(SPACING)):
-				continue
-			_draw_cable(top, anchor)
-
-
-## A cable fading from the rope colour to nothing, bowed a little by the pull of the buoy.
-func _draw_cable(top: Vector2, anchor: Vector2) -> void:
-	const STEPS := 10
-	var bow := (top.x - anchor.x) * 0.5
-	var points := PackedVector2Array()
-	var colors := PackedColorArray()
-	var outline := PackedColorArray()
-	for step in STEPS + 1:
-		var t := float(step) / STEPS
-		points.append(top.lerp(anchor, t) + Vector2(bow * t * (1.0 - t), 0.0))
-		var fade := CABLE_ALPHA * (1.0 - t)
-		colors.append(Color(ROPE.darkened(0.25), fade))
-		outline.append(Color(IsoDraw.OUTLINE, fade * 0.6))
-	_cables.draw_polyline_colors(points, outline, 5.0, true)
-	_cables.draw_polyline_colors(points, colors, 2.5, true)
 
 
 ## Each buoy bobs on its own beat; in the swell of the last lines, the swell's crests run along
