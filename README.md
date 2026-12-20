@@ -341,7 +341,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
-- Headlamp for "night wader". Requires special night-sprites for the wader.
 - Crabs walking on the beach, doves sit and fly away as you approach them etc. Palm Trees. Tourists bathing? More life on the beach.
 - When you travel from level to level often a message re-appears that you earned a lot of money that was already displayed when you entered the game.
 

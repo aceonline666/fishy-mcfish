@@ -102,6 +102,12 @@ const HARDHAT_LAMPS: Dictionary[String, Vector2] = {
 	"front": Vector2(84.0, 24.0), "towards": Vector2(56.0, 35.0), "side": Vector2(55.0, 28.0),
 	"away": Vector2(68.0, 27.0), "back": Vector2(81.0, 30.0),
 }
+## The night headlamp on the wading wader's beanie (night_lamp, wader_lamp_* sprites from
+## art_source/characters/wader_zone_1_headlamp.png), as HARDHAT_LAMPS.
+const WADER_LAMPS: Dictionary[String, Vector2] = {
+	"front": Vector2(63.0, 40.0), "towards": Vector2(26.0, 45.0), "side": Vector2(20.0, 45.0),
+	"away": Vector2(40.0, 40.0), "back": Vector2(64.0, 30.0),
+}
 const LAMP_COLOR := Color(1.0, 0.95, 0.8)
 ## The beam reaches the seabed this far ahead of the sub (ground units), as wide as the cone
 ## (half angle), and starts this bright at the lamp.
@@ -175,6 +181,8 @@ var surface_hides: Callable
 ## Set by the scene; drawn as the beam from the submersible's headlamp.
 var light_dir := Vector2(1.0, 1.0).normalized()
 var light_on := 0.0
+## Set by the scene when night falls: the wading wader puts on a headlamp (wears_night_lamp()).
+var night_lamp := false
 
 var _target := Vector2.ZERO
 var _has_target := false
@@ -254,9 +262,15 @@ func in_submarine() -> bool:
 	return _gear() >= OUTFITS.size()
 
 
-## True when the outfit has a headlamp: the hard-hat helmet and the submersible.
+## True when the outfit has a headlamp: the hard-hat helmet and the submersible, and at night the
+## wading outfit (wears_night_lamp()).
 func has_headlamp() -> bool:
-	return _gear() >= OUTFITS.find("hardhat") + 1
+	return _gear() >= OUTFITS.find("hardhat") + 1 or wears_night_lamp()
+
+
+## True when the wader wades (or walks the beach) at night, with the headlamp on the beanie.
+func wears_night_lamp() -> bool:
+	return night_lamp and _gear() == 1 and not shows_skeleton()
 
 
 ## The gear worn: each zone calls for its gear (snorkel in the second, scuba in the third, and so
@@ -462,6 +476,8 @@ func _draw_body(canvas: CanvasItem, view: Array, bob: float, gear: int) -> void:
 		canvas.draw_texture_rect(SKELETON, Rect2(Vector2(-size.x * 0.5, -size.y), size), false)
 		return
 	var outfit := OUTFITS[clampi(gear, 1, OUTFITS.size()) - 1]
+	if outfit == "wader" and wears_night_lamp():
+		outfit = "wader_lamp"
 	var texture := _texture("%s_%s" % [outfit, view[0]])
 	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
 	var frame := 1 + posmod(floori(_walk_phase / (PI * 0.5)), WALK_FRAMES) if is_walking() else 0
@@ -486,9 +502,10 @@ func shows_skeleton() -> bool:
 func lamp_position() -> Vector2:
 	var view := _view(Iso.to_screen(facing).normalized())
 	var sub := in_submarine()
-	var texture := _texture("%s_%s" % ["sub" if sub else "hardhat", view[0]])
+	var wading := wears_night_lamp()
+	var texture := _texture("%s_%s" % ["sub" if sub else ("wader_lamp" if wading else "hardhat"), view[0]])
 	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
-	var lamps := SUB_LAMPS if sub else HARDHAT_LAMPS
+	var lamps := SUB_LAMPS if sub else (WADER_LAMPS if wading else HARDHAT_LAMPS)
 	var lamp: Vector2 = lamps[view[0]] - Vector2(frame_size.x * 0.5, frame_size.y)
 	var lift := sin(_time * 2.0) * 4.0 + SUB_FLOAT if sub else 0.0
 	return Vector2(lamp.x * view[1], lamp.y - lift)

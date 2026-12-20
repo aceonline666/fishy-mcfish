@@ -232,6 +232,8 @@ const LIGHT_TURN := 4.0
 const LIGHT_FADE := 1.5
 ## The hard-hat helmet's headlamp lights this share of the submarine's spotlight.
 const HEADLAMP_LIGHT := 0.65
+## From this darkness on (DayCycle.darkness()) the wading wader wears a headlamp at night.
+const NIGHT_LAMP_DARKNESS := 0.35
 ## At night (Night): the radius of a lantern's pool of light (ground units), and of a lantern's
 ## and a lit window's glow (screen units).
 const NIGHT_LAMP_RADIUS := 320.0
@@ -1018,8 +1020,11 @@ func _apply_world_position() -> void:
 ## props and the fish light up in its cone.
 func _update_spotlight(delta: float) -> void:
 	var target := 0.0
+	wader.night_lamp = DayCycle.darkness() > NIGHT_LAMP_DARKNESS
 	if wader.swimming and wader.has_headlamp():
 		target = 1.0 if wader.in_submarine() else HEADLAMP_LIGHT
+	elif wader.wears_night_lamp():
+		target = HEADLAMP_LIGHT
 	_light_on = move_toward(_light_on, target, LIGHT_FADE * delta)
 	if wader.facing.length_squared() > 0.01:
 		_light_dir = _light_dir.slerp(wader.facing.normalized(), clampf(LIGHT_TURN * delta, 0.0, 1.0)).normalized()

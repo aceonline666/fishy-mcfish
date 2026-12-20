@@ -10,6 +10,9 @@ the snorkel, makes the frames taller instead).
 
 Needs Pillow, NumPy and SciPy. Usage (from the project folder):
   python tools/extract_wader_sheet.py art_source/characters/wader_zone_1.png wader
+  python tools/extract_wader_sheet.py art_source/characters/wader_zone_1_headlamp.png wader_lamp --sheet-body=234
+--sheet-body=N gives a redrawn sheet's own boots-to-beanie height, when its figures came out a
+little bigger (the headlamp sheet), so they are cut as tall as the original's.
 """
 import sys
 from pathlib import Path
@@ -59,7 +62,8 @@ def main() -> None:
     if len(found) % FRAMES or len(rows) not in ROWS:
         sys.exit(f"{len(found)} figures found, expected {FRAMES} per row in 5 or 6 rows")
     cells = {view: [f[2] for f in rows[row]] for view, row in ROWS[len(rows)].items()}
-    scale = BODY_HEIGHT / SHEET_BODY_HEIGHT
+    sheet_body = next((float(a.split("=")[1]) for a in sys.argv[3:] if a.startswith("--sheet-body=")), SHEET_BODY_HEIGHT)
+    scale = BODY_HEIGHT / sheet_body
 
     # Per frame: the sprite and the x of its anchor (the standing frame's middle, moved with the
     # head).

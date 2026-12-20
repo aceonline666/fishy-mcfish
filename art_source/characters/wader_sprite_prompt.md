@@ -384,3 +384,27 @@ catch bag made of orange netting on a round yellow ring, with a short black tow 
 of its front (left) end. First EMPTY and limp, then HALF FULL, then FULL and round (the fish
 inside only as dark blurry shapes behind the mesh). No fish outside the bag, no shadow, no text.
 ```
+
+## Night headlamp (zone 1) – `wader_zone_1_headlamp.png`
+
+At night the wading wader wears a headlamp (`Wader.night_lamp`). Attach `wader_zone_1.png`
+(shrunk to 768 px tall) and ask for the same sheet with only the lamp added. Cut with
+`python tools/extract_wader_sheet.py art_source/characters/wader_zone_1_headlamp.png wader_lamp --sheet-body=234`
+(its figures came out a little bigger than the original's).
+
+```
+Redraw the attached character sprite sheet EXACTLY as it is: the same character, the same canvas
+size (1024 x 1536, portrait), the same grid of 5 columns and 6 rows, the same poses in the same
+cells, the same style, outline weight, colours and size. Change only one thing: the character now
+wears a small HEADLAMP for night fishing on his dark blue beanie, in every cell: a thin black
+elastic strap around the beanie, just above the brim fold, and on the front of the forehead a
+small round lamp in a black housing with a bright, pale yellow lens. The lamp is visible in the
+front and three-quarter views (rows 1 and 2 at the front of the forehead, row 3 on the side of
+the forehead at the front edge of the head); in the views from behind (rows 4, 5, 6) only the
+strap shows around the back of the beanie. No light beam, no glow, no rays (the game draws the
+light).
+
+Background: a real transparent background (PNG alpha channel), not a drawn checkerboard pattern
+and not white. Do not draw: ground, shadows, grid lines, cell borders, labels, text, numbers, a
+frame.
+```
