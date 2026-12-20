@@ -340,11 +340,11 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area.
-- Crabs walking on the beach, doves sit and fly away as you approach them etc. Palm Trees. Tourists bathing? More life on the beach.
+- Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area. Discuss what should happen in that secret level.
+- Tourists bathing? More life on the beach (birds resting, crabs and palms are there now).
 
 ### Ideas 
-- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining.
+- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining. Check where we have such texts, present an alternative and discuss.
 - Add more species - mostly the well known ones:
   - Seals (North Sea - also at the beach)
   - Hammerhead Shark

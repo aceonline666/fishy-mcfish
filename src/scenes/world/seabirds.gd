@@ -52,6 +52,11 @@ const LANE := Vector2(0.25, 0.6)
 ## A flight starts and ends this far beyond the sides of the view.
 const MARGIN := 150.0
 const SHADOW := Color(0.0, 0.06, 0.14, 0.12)
+## A bird taking off from the beach climbs this fast (screen pixels per second) and beats its
+## wings this long before it first glides.
+const CLIMB := 110.0
+const TAKE_OFF_FLAP := 3.0
+const TAKE_OFF_SIZE := 0.55
 
 ## Set by the scene: the location and the part of the world on screen.
 var location_id := "north_sea"
@@ -79,6 +84,9 @@ class Bird:
 	var gliding := false
 	var phase_left := 0.0
 	var beat := 0.0
+	## How high above its shadow it flies: HEIGHT, or less while it is still climbing after
+	## taking off from the beach (BeachLife).
+	var lift := HEIGHT
 
 
 func _ready() -> void:
@@ -100,6 +108,10 @@ func update(delta: float) -> void:
 			send_flock()
 	for bird in _birds:
 		bird.position += bird.velocity * delta
+		if bird.lift < HEIGHT:
+			var climb := minf(CLIMB * delta, HEIGHT - bird.lift)
+			bird.lift += climb
+			bird.position.y -= climb
 		bird.phase_left -= delta
 		if bird.phase_left <= 0.0:
 			_switch(bird)
@@ -153,6 +165,30 @@ func send_flock() -> void:
 	_call_in = _rng.randf_range(CALL_DELAY.x, CALL_DELAY.y)
 
 
+## A bird resting on the beach at `ground` (screen) takes off: it climbs away, beating its wings,
+## towards screen-right when `direction` is positive, and calls once if its kind does.
+func take_off(ground: Vector2, kind_id: String, direction: float) -> void:
+	var kind: Array = []
+	for location_kinds: Array in KINDS.values():
+		for candidate: Array in location_kinds:
+			if candidate[0] == kind_id:
+				kind = candidate
+	if kind.is_empty() or not has_sprites(kind_id):
+		return
+	var bird := Bird.new()
+	bird.kind = kind
+	bird.position = ground
+	bird.lift = 0.0
+	bird.velocity = Vector2(signf(direction) * _rng.randf_range(SPEED.x, SPEED.y), _rng.randf_range(-20.0, 10.0))
+	bird.phase_left = TAKE_OFF_FLAP
+	bird.beat = 0.0
+	_birds.append(bird)
+	if CALLS.has(kind_id) and heard:
+		var call: Array = CALLS[kind_id]
+		var sounds: Array = call[0]
+		Sfx.play(sounds[_rng.randi_range(0, sounds.size() - 1)], call[1] * _rng.randf_range(0.95, 1.05), call[2])
+
+
 ## How many calls the current flight still makes.
 func calls_left() -> int:
 	return _calls_left
@@ -184,13 +220,14 @@ func _gone(bird: Bird) -> bool:
 
 func _draw() -> void:
 	for bird in _birds:
-		draw_colored_polygon(Iso.ellipse(bird.position + Vector2(0.0, HEIGHT), bird.kind[1] * 0.22, 12), SHADOW)
+		draw_colored_polygon(Iso.ellipse(bird.position + Vector2(0.0, bird.lift), bird.kind[1] * 0.22, 12), SHADOW)
 	for bird in _birds:
 		var pose := 0 if bird.gliding else BEAT[floori(bird.beat * BEAT.size()) % BEAT.size()]
 		var texture := _texture(bird.kind[0], POSES[pose])
 		var glide := _texture(bird.kind[0], "glide")
 		var scale_by: float = bird.kind[1] / maxf(glide.get_width(), glide.get_height())
-		var size := texture.get_size() * scale_by
+		# Smaller just after taking off: drawn from above it looks as big as the resting bird.
+		var size := texture.get_size() * scale_by * lerpf(TAKE_OFF_SIZE, 1.0, bird.lift / HEIGHT)
 		var flip := -1.0 if bird.velocity.x > 0.0 else 1.0
 		draw_set_transform(bird.position, 0.0, Vector2(flip, 1.0))
 		draw_texture_rect(texture, Rect2(-size * 0.5, size), false)

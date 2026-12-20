@@ -205,9 +205,9 @@ const INDOORS_DB := -12.0
 ## Painted decoration on the beach: sprite (assets/sprites/props), the cell it stands in the
 ## middle of, screen height, and where it shows ("" everywhere, else only at locations with that
 ## water).
-const DECOR: Array[Array] = [
-	["seagull", Vector2i(7, -2), 55.0, "temperate"],
-]
+const DECOR: Array[Array] = []
+## The free sand between the gear shop and the water, where birds rest and crabs walk (BeachLife).
+const BEACH_LIFE_AREA := Rect2(4.6 * Grid.UNIT, -440.0, SPOT_WIDTH - 4.6 * Grid.UNIT - 40.0, 400.0)
 ## Dad's camp (Finale, DadCamp) lies west of the spot, past the tank: cells -4..-1 of the three
 ## rows along the water. While it is there, the invisible wall at the spot's west end is gone on
 ## those rows; north of them and in the water west of the spot stay closed. Dad sits on his log
@@ -394,6 +394,8 @@ var _light_on := 0.0
 var dark_things := DarkThings.new()
 ## Seabirds flying over now and then (Seabirds).
 var seabirds := Seabirds.new()
+## Birds resting and crabs walking on the beach, palms and seaweed (BeachLife).
+var beach_life := BeachLife.new()
 ## The sun or the moon mirrored on the water's surface.
 var _mirror := Mirror.new()
 ## The time of day: its tint over the world and the lamps at night.
@@ -537,6 +539,12 @@ func _ready() -> void:
 	seabirds.location_id = location.id
 	Layers.put(seabirds, Layers.FLYING)
 	_world.add_child(seabirds)
+	beach_life.area = BEACH_LIFE_AREA
+	beach_life.seabirds = seabirds
+	Layers.put(beach_life, Layers.BEHIND_PIER)
+	_world.add_child(beach_life)
+	beach_life.setup(location.id, location.env, _entities)
+	_decor_covers.append_array(beach_life.covers())
 	_add_bait_balls()
 	EventBus.fish_sold_by_seller.connect(_on_fish_sold_by_seller)
 	_build_squares()
@@ -583,6 +591,8 @@ func _process(delta: float) -> void:
 	_update_wake(delta)
 	_update_hums(delta)
 	seabirds.view = Rect2(-_world.position / zoom, size / zoom)
+	beach_life.view = seabirds.view
+	beach_life.wader = wader.ground_position
 	var view := Rect2(-_world.position / zoom, size / zoom).grow(CULL_MARGIN)
 	var site := GameState.here()
 	for fish in _fish:
