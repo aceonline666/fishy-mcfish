@@ -33,8 +33,8 @@ const ZONE_PROPS: Dictionary[String, Array] = {
 	"seagrass_bay": [["seagrass", 80.0, 26], ["blue_starfish", 60.0, 2]],
 	"lagoon": [["seagrass", 75.0, 12], ["giant_clam", 90.0, 1]],
 	"reef_crest": [["branch_coral", 95.0, 4], ["brain_coral", 100.0, 3], ["table_coral", 105.0, 3]],
-	"kelp_forest_au": [["kelp_tall", 95.0, 13], ["kelp", 80.0, 8]],
-	"cape_kelp": [["kelp_tall", 95.0, 13], ["kelp", 80.0, 8]],
+	"kelp_forest_au": [["giant_kelp_1", 70.0, 7], ["giant_kelp_2", 100.0, 6], ["giant_kelp_3", 95.0, 6], ["kelp_tall", 95.0, 6], ["kelp", 80.0, 5]],
+	"cape_kelp": [["giant_kelp_1", 70.0, 7], ["giant_kelp_2", 100.0, 6], ["giant_kelp_3", 95.0, 6], ["kelp_tall", 95.0, 6], ["kelp", 80.0, 5]],
 	"seaweed_bed": [["sea_lettuce", 90.0, 11], ["kelp_small", 65.0, 11]],
 	"rocky_reef": [["boulder", 130.0, 5], ["rock", 100.0, 5], ["stones", 80.0, 4]],
 	"rocky_shore": [["boulder", 125.0, 4], ["rock", 95.0, 5], ["stones", 75.0, 5], ["mussels", 85.0, 3]],
@@ -82,7 +82,29 @@ const SMOKE_RISE := 1.1
 const SMOKE_SIZE := Vector2(0.12, 0.42)
 const SMOKE_COLOR := Color(0.38, 0.37, 0.4)
 const SMOKE_LIT := Color(0.95, 0.5, 0.25)
-const SWAY: Array[String] = ["kelp_small", "kelp", "kelp_tall", "sea_lettuce", "seagrass", "reef_anemone", "sea_fan", "sea_whips", "sea_pens"]
+const SWAY: Array[String] = ["kelp_small", "kelp", "kelp_tall", "sea_lettuce", "seagrass", "reef_anemone", "sea_fan", "sea_whips", "sea_pens",
+		"giant_kelp_1", "giant_kelp_2", "giant_kelp_3"]
+## Swaying props bend from their base, more towards the top, in a wave running up them: how far
+## the top swings (share of the height) and how much of a wave fits on the prop (radians). The
+## giant kelp (art_source/ground/giant_kelp_prompt.md) is long and wavy; the rest sway nearly as
+## one piece.
+const SWING := 0.12
+const WAVE := 1.0
+const LONG: Array[String] = ["giant_kelp_1", "giant_kelp_2", "giant_kelp_3"]
+const LONG_SWING := 0.07
+## Giant kelp grows at least this far (ground y) from the waterline, so it does not reach up onto
+## the beach.
+const LONG_SHORE_CLEARANCE := 330.0
+const LONG_WAVE := 4.5
+## Fish (and the wader) passing a swaying prop push it aside: within their size plus this many
+## ground units, its top gives way by up to PUSH of its height, and it springs back slowly.
+const PUSH_RANGE := 110.0
+const PUSH := 0.3
+const PUSH_FOLLOW := 5.0
+const PUSH_RETURN := 1.5
+## Rows a swaying prop is bent in.
+const BEND_ROWS := 6
+const LONG_BEND_ROWS := 18
 const WRECK_WIDTH := 460.0
 ## Props keep this far from a wreck's ground point (ground units), off its hull; the sunken junk
 ## (JUNK) much further, so an anchor or a rowboat does not lie next to a ship many times its size.
@@ -114,6 +136,9 @@ var light_on := 0.0
 ## Sunken ships (add_wreck()): sprite and ground point.
 var _wrecks: Array[Array] = []
 var _time := 0.0
+## What pushes the swaying props aside, set by the scene every frame: x, y = ground position,
+## z = radius (ground units).
+var pushers := PackedVector3Array()
 
 
 func _ready() -> void:
@@ -166,7 +191,8 @@ func add_zone(zone_id: String, area: PlayArea, seed_value: int = 3) -> void:
 		for i in int(entry[2]):
 			var ground := area.random_point(rng, 80.0)
 			for attempt in 40:
-				if not _crowded(ground, taken, ZONE_PROP_SPACING) and not _near_wreck(entry[0], ground):
+				if not _crowded(ground, taken, ZONE_PROP_SPACING) and not _near_wreck(entry[0], ground) \
+						and (ground.y >= LONG_SHORE_CLEARANCE or not LONG.has(entry[0])):
 					break
 				ground = area.random_point(rng, 80.0)
 			taken.append(ground)
@@ -226,6 +252,7 @@ func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float) 
 	prop.at = Iso.to_screen(ground)
 	prop.size = prop.texture.get_size() * (width / prop.texture.get_width())
 	prop.sways = SWAY.has(prop_name)
+	prop.long = LONG.has(prop_name)
 	prop.phase = phase
 	# The shader reads the depth from the colour (the waterline is at ground y 0).
 	# Glowing props pass the height of their light (seabed_props.gdshader).
@@ -240,9 +267,30 @@ func _sort_props() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_push_props(delta)
 	queue_redraw()
 	_glows.queue_redraw()
 	_smoke.queue_redraw()
+
+
+## Leans the swaying props away from the pushers near them, on screen to the left or right.
+func _push_props(delta: float) -> void:
+	for prop in _props:
+		if not prop.sways:
+			continue
+		var target := 0.0
+		for pusher in pushers:
+			var reach := pusher.z + PUSH_RANGE
+			var offset := prop.ground - Vector2(pusher.x, pusher.y)
+			if absf(offset.x) > reach or absf(offset.y) > reach:
+				continue
+			var closeness := 1.0 - offset.length() / reach
+			if closeness > 0.0:
+				var side := signf(Iso.to_screen(offset).x)
+				target += (side if side != 0.0 else 1.0) * closeness * closeness * 2.0
+		target = clampf(target, -1.0, 1.0)
+		var rate := PUSH_FOLLOW if absf(target) > absf(prop.push) else PUSH_RETURN
+		prop.push = lerpf(prop.push, target, 1.0 - exp(-rate * delta))
 
 
 ## Where a glowing prop's light sits on screen.
@@ -285,17 +333,46 @@ func _draw_glows() -> void:
 
 func _draw() -> void:
 	for prop in _props:
-		# Swaying props lean from their base.
-		var lean := sin(_time * 1.3 + prop.phase) * 0.12 if prop.sways else 0.0
-		draw_set_transform_matrix(Transform2D(Vector2(1.0, 0.0), Vector2(lean, 1.0), prop.at))
 		var tint := prop.tint
 		var lit := Spotlight.amount(prop.ground, light_origin, light_dir, light_on)
 		if lit > 0.0:
 			# In the spotlight the water's tint and the deep sea's dark lift.
 			tint.r *= 1.0 - lit * Spotlight.DEPTH_LIFT
 			tint.g *= 1.0 - lit * Spotlight.DARK_LIFT
-		draw_texture_rect(prop.texture, Rect2(Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+		if prop.sways:
+			_draw_bent(prop, tint)
+		else:
+			draw_texture_rect(prop.texture, Rect2(prop.at + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
+
+
+## A swaying prop, cut into rows that shift sideways: nothing at its base, more towards the top,
+## in a wave running up it, plus the push of passing fish.
+func _draw_bent(prop: Prop, tint: Color) -> void:
+	var rows := LONG_BEND_ROWS if prop.long else BEND_ROWS
+	var swing := LONG_SWING if prop.long else SWING
+	var wave := LONG_WAVE if prop.long else WAVE
+	var top := prop.at.y - prop.size.y * (1.0 - PROP_BASE)
+	var left := PackedVector2Array()
+	var right := PackedVector2Array()
+	var left_uv := PackedVector2Array()
+	var right_uv := PackedVector2Array()
+	for row in rows + 1:
+		var v := 1.0 - float(row) / rows
+		var y := top + v * prop.size.y
+		# How high up the prop the row is, from the ground point (0) to the top (1).
+		var up := clampf((prop.at.y - y) / (prop.size.y * (1.0 - PROP_BASE)), 0.0, 1.0)
+		var shift := (sin(_time * 1.3 + prop.phase - up * wave) * swing * pow(up, 1.5) + prop.push * PUSH * up * up) * prop.size.y
+		var x := prop.at.x + shift
+		left.append(Vector2(x - prop.size.x * 0.5, y))
+		right.append(Vector2(x + prop.size.x * 0.5, y))
+		left_uv.append(Vector2(0.0, v))
+		right_uv.append(Vector2(1.0, v))
+	right.reverse()
+	right_uv.reverse()
+	var colors := PackedColorArray()
+	colors.resize((rows + 1) * 2)
+	colors.fill(tint)
+	draw_polygon(left + right, colors, left_uv + right_uv, prop.texture)
 
 
 class Prop extends RefCounted:
@@ -305,6 +382,10 @@ class Prop extends RefCounted:
 	var at := Vector2.ZERO
 	var size := Vector2.ZERO
 	var sways := false
+	## Giant kelp: long, in a wavy bend (LONG).
+	var long := false
+	## How far fish push it aside, -1 (left) to 1 (right).
+	var push := 0.0
 	var phase := 0.0
 	var tint := Color.WHITE
 

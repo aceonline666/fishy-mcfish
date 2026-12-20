@@ -586,6 +586,7 @@ func _process(delta: float) -> void:
 	for fish: SwimmingFish in _fish.filter(func(f: SwimmingFish) -> bool: return f.swept_away()):
 		_fish.erase(fish)
 		fish.queue_free()
+	_update_plant_pushers()
 	_check_catches(delta)
 	_update_chest(delta)
 	_update_find()
@@ -845,6 +846,17 @@ func _tank_area() -> Rect2:
 ## tank's middle, which moves north as the tank grows.
 func _store_pad_center() -> Vector2:
 	return Vector2(Grid.center(STORE_CELL).x, _tank_area().get_center().y)
+
+
+## The fish in view and the wader in the water push the swaying seabed plants aside.
+func _update_plant_pushers() -> void:
+	var pushers := PackedVector3Array()
+	for fish in _fish:
+		if fish.visible:
+			pushers.append(Vector3(fish.ground_position.x, fish.ground_position.y, fish.body_length * 0.3))
+	if wader.in_water:
+		pushers.append(Vector3(wader.ground_position.x, wader.ground_position.y, 40.0))
+	_seabed.pushers = pushers
 
 
 ## Opens the zones the gear allows and updates the buoys and the wader's look.
