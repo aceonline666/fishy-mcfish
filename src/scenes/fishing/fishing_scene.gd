@@ -15,7 +15,7 @@ extends Control
 signal rebuild_requested
 ## The wader walked through the gear shop's door: show the upgrade store.
 signal store_requested
-## The wader pushed into the crevice in the reef wall (Grotto): main opens the GrottoScene.
+## The wader went down the sinkhole at the drop-off's east edge (Grotto): main opens the GrottoScene.
 signal grotto_requested
 
 ## How much the world is magnified on screen: in portrait, and in landscape, where less of the
@@ -323,8 +323,10 @@ var _fish: Array[SwimmingFish] = []
 var _art: Dictionary[String, FishArt] = {}
 ## The location's depth zones, and per zone the water its fish keep to and the spawns.
 var _zones: Array[ZoneDef] = []
-## The crevice into the grotto (Grotto), at the Coral Reef; null elsewhere.
-var _grotto_hole: GrottoHole
+## The spot has the sinkhole into the grotto (Grotto): the Coral Reef.
+var _has_grotto := false
+## Seconds the wader has been over the sinkhole.
+var _over_hole := 0.0
 var _zone_areas: Array[PlayArea] = []
 var _zone_spawns: Array[SpawnTable] = []
 ## Per zone the spawns at night: more species come up from the deep or out of hiding.
@@ -536,17 +538,13 @@ func _ready() -> void:
 	if WRECKS.has(location.id):
 		_seabed.add_wreck(WRECKS[location.id][0], WRECKS[location.id][1])
 	_seabed.long_keep_clear = [_screen_bounds(_pier_area().grow_individual(0.0, 0.0, 0.0, PIER_INTO_WATER))]
+	if Grotto.at(location.id):
+		_seabed.add_hole("sinkhole", Grotto.hole(SPOT_WIDTH), Grotto.HOLE_WIDTH)
 	_seabed.generate(water_area)
 	if Grotto.at(location.id):
 		_seabed.east_gaps = [Vector2(Grotto.HOLE_Y - Grotto.HOLE_GAP, Grotto.HOLE_Y + Grotto.HOLE_GAP)]
 	_seabed.add_edges(water_area)
-	if Grotto.at(location.id):
-		# Just above the seabed, so it lies between the edge rocks.
-		_grotto_hole = GrottoHole.new()
-		_grotto_hole.material = _seabed.material
-		_grotto_hole.ground = Grotto.hole(SPOT_WIDTH) + Vector2(GrottoHole.OUTSIDE, 0.0)
-		_world.add_child(_grotto_hole)
-		_world.move_child(_grotto_hole, _seabed.get_index() + 1)
+	_has_grotto = Grotto.at(location.id)
 	for zone in _zones:
 		var top := maxf(zone.depth_start, SHORE_Y + WATER_MARGIN)
 		_seabed.add_zone(zone.id, PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
@@ -610,7 +608,7 @@ func _process(delta: float) -> void:
 	wader.speed_multiplier = DataRegistry.gear_levels[GameState.here().gear_level - 1].capacity if wader.in_water else BEACH_SPEED
 	_update_zone()
 	_update_gate()
-	_check_grotto_hole()
+	_check_grotto_hole(delta)
 	_update_camera(delta)
 	_update_spotlight(delta)
 	_update_weather(delta)
@@ -678,12 +676,14 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 
 
-## The wader pushing east against the rocks at the crevice (Grotto) slips into the grotto.
-func _check_grotto_hole() -> void:
-	if _grotto_hole == null or not wader.in_water or wader.ground_velocity.x < GrottoHole.PUSH_SPEED:
+## The wader staying over the sinkhole (Grotto) for a moment goes down into the grotto.
+func _check_grotto_hole(delta: float) -> void:
+	if not _has_grotto or not wader.in_water or not Grotto.over(wader.ground_position, Grotto.hole(SPOT_WIDTH)):
+		_over_hole = 0.0
 		return
-	var hole := Grotto.hole(SPOT_WIDTH)
-	if wader.ground_position.x > hole.x - Wader.WALK_MARGIN - 5.0 and absf(wader.ground_position.y - hole.y) < Grotto.HOLE_REACH:
+	_over_hole += delta
+	if _over_hole >= Grotto.ENTER_SECONDS:
+		_over_hole = 0.0
 		wader.stop()
 		grotto_requested.emit()
 
@@ -695,12 +695,13 @@ func lend_wader() -> Wader:
 	return wader
 
 
-## Back from the grotto: the wader, with what it caught there, comes out at the crevice.
+## Back from the grotto: the wader, with what it caught there, comes up beside the sinkhole.
 func return_from_grotto(back: Wader) -> void:
 	SeaDepth.set_cave(Rect2())
 	back.covers.clear()
+	back.obstacles = PackedVector3Array()
 	_entities.add_child(back)
-	back.ground_position = Grotto.hole(SPOT_WIDTH) + Vector2(-Wader.WALK_MARGIN - 50.0, 0.0)
+	back.ground_position = Grotto.hole(SPOT_WIDTH) + Vector2(-Grotto.ARM_DISTANCE, 0.0)
 	back.position = Iso.to_screen(back.ground_position)
 	back.ground_velocity = Vector2.ZERO
 	back.facing = Vector2(-1.0, 0.0)

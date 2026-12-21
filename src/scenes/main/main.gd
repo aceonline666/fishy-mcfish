@@ -48,7 +48,7 @@ func _connect_spot() -> void:
 	_spot.connect("grotto_requested", _on_grotto_requested)
 
 
-## The wader slipped through the crevice in the reef wall: the spot stops and hides, and the
+## The wader went down the sinkhole in the drop-off: the spot stops and hides, and the
 ## grotto takes the wader over.
 func _on_grotto_requested() -> void:
 	if _grotto != null:

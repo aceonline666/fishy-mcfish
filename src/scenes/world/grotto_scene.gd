@@ -1,12 +1,12 @@
 class_name GrottoScene
 extends Control
 ## The Coral Reef's secret level (Grotto) as a scene of its own, opened by main over the hidden
-## fishing spot when the wader slips through the crevice in the reef wall. The wader comes in
-## through a short tunnel into a dark cave chamber, lit only by its headlamp and by daylight
-## falling through a hole in the roof (none at night). The cave's own fish (the location's secret
-## zone) swim there and are caught as on the spot, into the same basket (`live_well`). Swimming
-## back out of the tunnel to the west ends the scene (`left`), and the spot takes the wader back.
-## The first visit counts for the "Blue hole" goal.
+## fishing spot when the wader goes down the sinkhole in the drop-off. The wader comes down a
+## gap in the limestone wall into a dark cave chamber full of stalagmites, lit only by its
+## headlamp, by daylight falling through a hole in the roof (none at night) and by god rays falling
+## in through the gap. The cave's own fish (the location's secret zone) swim there and are caught
+## as on the spot, into the same basket (`live_well`). Swimming back into the gap ends the scene
+## (`left`), and the spot takes the wader back. The first visit counts for the "Blue hole" goal.
 
 signal left
 
@@ -22,11 +22,36 @@ const HOLD_DECAY := 2.0
 const HEADLAMP_LIGHT := 0.65
 const FLOOR_STRENGTH := 0.8
 const NEW_SPECIES_COLOR := Color(0.6, 1.0, 0.7)
-## The faint daylight at the tunnel's far end, showing the way out: colour and radius.
-const WAY_OUT_COLOR := Color(0.45, 0.8, 1.0, 0.35)
-const WAY_OUT_RADIUS := 120.0
-## Seconds after the last fish left before the cave tops its fish up again, one group at a time.
-const SPAWN_INTERVAL_S := 1.5
+## The faint daylight in the gap, showing the way out: colour and radius.
+const WAY_OUT_COLOR := Color(0.45, 0.8, 1.0, 0.3)
+const WAY_OUT_RADIUS := 130.0
+## God rays falling in through the gap from high above and onto the cave floor, pointing the way
+## out: how many; how high above the gap they start (screen units) and how wide that opening is
+## (ground units, along the wall); how far into the chamber they land (from, to) and how wide
+## that fan is; their width at the top and the bottom (screen units); colour and brightness, how
+## much of it is left at night. They stay straight, but the pattern shifts as under moving water:
+## each sweeps slowly to and fro (RAY_SWEEP, ground units where it lands), swells (RAY_SWELL, share
+## of its width), and fades in and out and flickers on its own (RAY_*_SPEED, radians per second).
+const RAYS := 9
+const RAY_HEIGHT := 360.0
+const RAY_OPENING := 260.0
+const RAY_REACH := Vector2(200.0, 700.0)
+const RAY_SPREAD := 700.0
+const RAY_WIDTH := Vector2(10.0, 50.0)
+const RAY_COLOR := Color(0.55, 0.85, 1.0)
+const RAY_ALPHA := 0.2
+const RAY_AT_NIGHT := 0.35
+const RAY_SWEEP := 60.0
+const RAY_SWELL := 0.35
+const RAY_SWEEP_SPEED := 0.35
+const RAY_FADE_SPEED := 0.5
+const RAY_FLICKER_SPEED := 4.0
+## How far (ground units) new groups of fish keep from the wader: when the cave fills as it opens,
+## and when it tops up (out of sight).
+const SPAWN_ANYWHERE_OFF := 300.0
+const SPAWN_UNSEEN_OFF := 700.0
+## Seconds after the last catch before the cave tops its fish up again, one group at a time.
+const SPAWN_INTERVAL_S := 30.0
 const LABEL_FONT_SIZE := 44
 
 var wader: Wader
@@ -51,14 +76,19 @@ var goal_banner := GoalBanner.new()
 var _fish: Array[SwimmingFish] = []
 var _art: Dictionary[String, FishArt] = {}
 var _fish_area := PlayArea.new(Grotto.CHAMBER)
-var _walk_area := PlayArea.new(Grotto.CHAMBER, [Grotto.TUNNEL])
+var _walk_area := PlayArea.new(Grotto.CHAMBER)
 var _spawns: SpawnTable
-var _spawn_timer := 0.0
+var _spawn_timer := SPAWN_INTERVAL_S
 var _light_dir := Vector2(1.0, 0.0)
 var _camera := Vector2.ZERO
 var _holding := false
-## The wader has been in the chamber: from then on the tunnel's end takes it out.
-var _been_inside := false
+## The wader has moved away from the gap it came in by: from then on the gap takes it out (after
+## Grotto.ENTER_SECONDS at it, counted in _over_hole).
+var _armed := false
+var _time := 0.0
+## Daylight in the world above (0 at night, 1 by day), when the scene opened.
+var _daylight := 1.0
+var _over_hole := 0.0
 var _gone := false
 
 
@@ -87,12 +117,14 @@ func _ready() -> void:
 	Layers.put(_world, Layers.FLOOR)
 	add_child(_world)
 	# Under the rock everything is dark, except below the hole in the roof by day.
-	var daylight := 1.0 - DayCycle.darkness()
+	_daylight = 1.0 - DayCycle.darkness()
 	SeaDepth.set_cave(Rect2(-100000.0, -100000.0, 200000.0, 200000.0), 1.0,
-			Vector3(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y, Grotto.SKYLIGHT.z * daylight))
+			Vector3(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y, Grotto.SKYLIGHT.z * _daylight))
 	_seabed.water = location.env
 	_world.add_child(_seabed)
-	_seabed.add_cave(Grotto.TUNNEL, Grotto.CHAMBER, Grotto.WALL_SPACING, Grotto.WALL_OFFSET)
+	_seabed.keep_clear(Grotto.EXIT, Grotto.EXIT_GAP)
+	_seabed.keep_clear(Grotto.START, Grotto.START_CLEAR)
+	_seabed.add_cave(Grotto.CHAMBER, Grotto.WALL_SPACING, Grotto.WALL_OFFSET)
 	_seabed.add_zone(zone.id, PlayArea.new(Grotto.CHAMBER.grow(-60.0)))
 	_seabed.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 	_way_out.material = Glow.material()
@@ -106,11 +138,13 @@ func _ready() -> void:
 	_spawns = SpawnTable.new(CatchRules.group_weights(zone.spawns))
 
 	_entities.add_child(wader)
-	wader.covers.clear()
+	_seabed.sort_long_props_into(_entities)
+	wader.covers = _seabed.long_covers()
+	wader.obstacles = _seabed.solids()
 	wader.ground_position = Grotto.START
 	wader.position = Iso.to_screen(wader.ground_position)
 	wader.ground_velocity = Vector2.ZERO
-	wader.facing = Vector2(1.0, 0.0)
+	wader.facing = Vector2(0.0, 1.0)
 	wader.in_water = true
 	wader.swimming = true
 	wader.zone_order = zone.order
@@ -156,8 +190,10 @@ func _process(delta: float) -> void:
 	move_stick.steer(wader, ground_to_scene, scene_to_ground)
 	wader.speed_multiplier = DataRegistry.gear_levels[GameState.here().gear_level - 1].capacity
 	wader.simulate(delta, _walk_area)
-	if Grotto.CHAMBER.has_point(wader.ground_position):
-		_been_inside = true
+	_time += delta
+	_check_way_out(delta)
+	if _gone:
+		return
 	_update_light(delta)
 	_update_camera(delta)
 	var view := Rect2(-_world.position / zoom, size / zoom).grow(200.0)
@@ -175,11 +211,21 @@ func _process(delta: float) -> void:
 			_spawn_timer = SPAWN_INTERVAL_S
 			if _fish.size() < zone.population:
 				_spawn_group(false)
-	if _been_inside and wader.ground_position.x < Grotto.EXIT_X:
+
+
+## At the gap for a moment (once the wader has been away from it) leaves.
+func _check_way_out(delta: float) -> void:
+	if wader.ground_position.distance_to(Grotto.EXIT) > Grotto.ARM_DISTANCE:
+		_armed = true
+	if not _armed or not Grotto.over(wader.ground_position, Grotto.EXIT):
+		_over_hole = 0.0
+		return
+	_over_hole += delta
+	if _over_hole >= Grotto.ENTER_SECONDS:
 		leave()
 
 
-## Back out through the tunnel: hands the wader back (the spot takes it, FishingScene.return_from_grotto).
+## Back out through the gap: hands the wader back (the spot takes it, FishingScene.return_from_grotto).
 func leave() -> void:
 	if _gone:
 		return
@@ -257,7 +303,7 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 	var focus := Iso.to_screen(wader.ground_position) + Vector2(0.0, -60.0)
 	var view_center := Vector2(size.x * 0.5, (MARGIN_TOP + size.y - MARGIN_BOTTOM) * 0.5)
 	var target := view_center - focus * zoom
-	var cave := Grotto.CHAMBER.merge(Grotto.TUNNEL)
+	var cave := Grotto.CHAMBER
 	var bounds := Rect2(Iso.to_screen(cave.position), Vector2.ZERO)
 	for corner: Vector2 in [Vector2(cave.end.x, cave.position.y), cave.end, Vector2(cave.position.x, cave.end.y)]:
 		bounds = bounds.expand(Iso.to_screen(corner))
@@ -289,8 +335,32 @@ func _clamp_axis(value: float, low: float, high: float) -> float:
 
 
 func _draw_way_out() -> void:
-	var at := Iso.to_screen(Vector2(Grotto.TUNNEL.position.x, Grotto.TUNNEL.get_center().y))
-	Glow.draw(_way_out, at, WAY_OUT_RADIUS, WAY_OUT_COLOR, 0.5)
+	Glow.draw(_way_out, Iso.to_screen(Grotto.EXIT), WAY_OUT_RADIUS, WAY_OUT_COLOR, 0.5)
+	_draw_rays()
+
+
+## The god rays: straight, soft beams from high above the gap, spread along it, slanting into the
+## chamber, fading out where they land. Each sweeps, swells, fades and flickers on its own.
+func _draw_rays() -> void:
+	var strength := lerpf(RAY_AT_NIGHT, 1.0, _daylight)
+	var clear := Color(RAY_COLOR, 0.0)
+	for i in RAYS:
+		var share := (i + 0.5) / RAYS
+		var phase := i * 2.39
+		var reach := lerpf(RAY_REACH.x, RAY_REACH.y, fposmod(share * 2.7 + 0.3, 1.0))
+		var sweep := sin(_time * RAY_SWEEP_SPEED + phase) * RAY_SWEEP
+		var from := Iso.to_screen(Grotto.EXIT + Vector2((share - 0.5) * RAY_OPENING, 0.0)) + Vector2(0.0, -RAY_HEIGHT)
+		var land := Iso.to_screen(Grotto.EXIT + Vector2((share - 0.5) * RAY_SPREAD + sweep, reach))
+		var side := (land - from).orthogonal().normalized()
+		# Fading in and out slowly, with a quicker flicker over it.
+		var fade := clampf(0.55 + 0.6 * sin(_time * RAY_FADE_SPEED * (0.7 + share * 0.6) + phase * 1.3), 0.0, 1.0)
+		var flicker := 0.85 + 0.15 * sin(_time * RAY_FLICKER_SPEED + phase * 3.1) * sin(_time * RAY_FLICKER_SPEED * 0.37 + phase)
+		var color := Color(RAY_COLOR, RAY_ALPHA * strength * fade * flicker)
+		var swell := 1.0 + RAY_SWELL * sin(_time * RAY_SWEEP_SPEED * 1.6 + phase * 0.7)
+		var top := RAY_WIDTH.x * swell
+		var bottom := lerpf(RAY_WIDTH.x * 2.5, RAY_WIDTH.y, fposmod(share * 1.9, 1.0)) * swell
+		_way_out.draw_polygon(PackedVector2Array([from - side * top, from + side * top, land + side * bottom, land - side * bottom]),
+				PackedColorArray([color, color, clear, clear]))
 
 
 #region Fish and catching
@@ -301,17 +371,18 @@ func _art_for(species_id: String) -> FishArt:
 	return _art[species_id]
 
 
-## A group of the cave's fish: anywhere in the chamber when `anywhere`, else in a corner the
-## wader cannot see (coming out of a nook).
+## A group of the cave's fish: anywhere in the chamber when `anywhere` (but not at the wader),
+## else in a corner the wader cannot see (coming out of a nook).
 func _spawn_group(anywhere: bool) -> void:
 	var id := _spawns.pick(rng)
 	var def := DataRegistry.species[id]
+	# Never on top of the wader (it would catch them as the cave opens).
+	var keep_off := SPAWN_ANYWHERE_OFF if anywhere else SPAWN_UNSEEN_OFF
 	var origin := _fish_area.random_point(rng, 80.0)
-	if not anywhere:
-		for attempt in 10:
-			if origin.distance_to(wader.ground_position) > 700.0:
-				break
-			origin = _fish_area.random_point(rng, 80.0)
+	for attempt in 10:
+		if origin.distance_to(wader.ground_position) > keep_off:
+			break
+		origin = _fish_area.random_point(rng, 80.0)
 	var spread := CatchRules.body_length(def)
 	for i in CatchRules.school_size(def, rng):
 		var jitter := Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * spread
@@ -350,6 +421,7 @@ func _check_catches(delta: float) -> void:
 
 func _catch(fish: SwimmingFish) -> void:
 	_fish.erase(fish)
+	_spawn_timer = SPAWN_INTERVAL_S
 	live_well.add(fish.species.id)
 	wader.add_to_stack(fish.art)
 	var hoop := wader.hoop_screen_position()

@@ -85,6 +85,10 @@ func _run() -> void:
 		wader.set("ground_position", _at)
 		wader.position = Iso.to_screen(_at)
 		await create_timer(SETTLE_SECONDS).timeout
+	if _grotto:
+		# The first visit's goal banner would cover the cave.
+		for banner in root.find_children("*", "GoalBanner", true, false):
+			banner.hide()
 	await _capture("01_idle")
 	if _drag:
 		await _scripted_drag()

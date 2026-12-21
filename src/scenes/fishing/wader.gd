@@ -179,6 +179,9 @@ var speed_multiplier := 1.0
 var drift := Vector2.ZERO
 ## What the wader can walk behind (Layers.Cover, in the parent's coordinates). Set by the scene.
 var covers: Array[Layers.Cover] = []
+## What the wader cannot walk through (the Grotto's stalagmites): x, y = ground point, z = radius
+## (ground units). It slides round them.
+var obstacles := PackedVector3Array()
 ## True while one of `covers` stands in front of the figure.
 var covered := false
 ## Tells whether something on the water's surface above the swimming wader (IceFloes.hides())
@@ -391,6 +394,8 @@ func simulate(delta: float, area: PlayArea) -> void:
 			_has_target = false
 	ground_velocity = ground_velocity.move_toward(desired, ACCELERATION * delta)
 	ground_position = area.clamp_point(ground_position + (ground_velocity + drift) * delta, WALK_MARGIN)
+	if not obstacles.is_empty():
+		ground_position = area.clamp_point(_off_obstacles(ground_position), WALK_MARGIN)
 	if is_walking():
 		facing = facing.slerp(ground_velocity.normalized(), clampf(10.0 * delta, 0.0, 1.0)).normalized()
 	_walk_phase += delta * ground_velocity.length() / 42.0
@@ -410,6 +415,17 @@ func simulate(delta: float, area: PlayArea) -> void:
 		_beam.queue_redraw()
 	if _see_through.visible:
 		_see_through_figure.queue_redraw()
+
+
+## `point` pushed out of any obstacle it is in, to the obstacle's edge, so a wader walking into one
+## slides round it.
+func _off_obstacles(point: Vector2) -> Vector2:
+	for obstacle in obstacles:
+		var center := Vector2(obstacle.x, obstacle.y)
+		var away := point - center
+		if away.length_squared() < obstacle.z * obstacle.z:
+			point = center + (away.normalized() if away.length_squared() > 0.01 else Vector2.DOWN) * obstacle.z
+	return point
 
 
 ## Drawn among the objects, behind the one in front, while one of `covers` hides part of the

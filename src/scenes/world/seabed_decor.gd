@@ -28,7 +28,8 @@ const ZONE_PROPS: Dictionary[String, Array] = {
 	"open_sea": [["sea_cucumbers", 100.0, 4]],
 	"drop_off": [["wall_sponges", 110.0, 5], ["sea_fan", 95.0, 3]],
 	# The grotto (Grotto): sea fans and sponges on its walls and floor, like Palau's blue holes.
-	"blue_hole": [["sea_fan", 100.0, 5], ["wall_sponges", 110.0, 4], ["tube_sponge", 80.0, 3], ["coral_stones", 90.0, 3]],
+	"blue_hole": [["stalagmites", 150.0, 7], ["stalagmite", 125.0, 7], ["cave_column", 120.0, 4], ["limestone", 140.0, 5],
+			["sea_fan", 100.0, 5], ["wall_sponges", 110.0, 5], ["tube_sponge", 80.0, 3]],
 	"open_ocean": [["sea_cucumbers", 100.0, 4]],
 	"southern_ocean": [["sea_cucumbers", 100.0, 4], ["brittle_stars", 120.0, 4]],
 	"sagami_bay": [["sea_cucumbers", 100.0, 4], ["glass_sponge", 110.0, 3]],
@@ -68,6 +69,17 @@ const EDGE_PROPS: Dictionary[String, Array] = {
 }
 ## Ground distance between edge rocks along the edge, and how far outside the edge they lie
 ## (between the two values).
+## The limestone lining a cave (add_cave()): sprite and width, in turn along the walls.
+const CAVE_WALL_PROPS: Array[Array] = [["stalactite_wall", 200.0], ["limestone", 150.0], ["stalagmite", 135.0],
+		["stalactite_wall", 180.0], ["cave_column", 125.0], ["stalagmites", 160.0]]
+## The cave's limestone stands among the fish and the wader, depth-sorted like the giant kelp
+## (sort_long_props_into()), so the wader can swim behind it: sprite and how far round its ground
+## point the wader cannot walk (share of its width, ground units; 0: not in the way).
+const STANDING: Dictionary[String, float] = {
+	"stalagmite": 0.24, "stalagmites": 0.3, "cave_column": 0.26, "limestone": 0.32, "stalactite_wall": 0.0,
+}
+## Props keep this far from a hole's ground point (add_hole()), as a share of its sprite width (in ground units, about half its screen width is its radius).
+const CLEARANCE := 0.9
 const EDGE_SPACING := 95.0
 const EDGE_OFFSET := Vector2(15.0, 70.0)
 ## Props that glow in the dark (Glow): where the light sits as a share of the sprite, its colour
@@ -146,8 +158,12 @@ var _time := 0.0
 ## Screen rectangles the giant kelp must not reach into: it stands among the fish, above the
 ## pier's layer, so it would hide the pier. Set before add_zone().
 var long_keep_clear: Array[Rect2] = []
-## Stretches of the east edge (ground y from, to) the edge rocks leave open: the way into the
-## Grotto. Set before add_edges().
+## Holes in the sea floor (add_hole()): sprite, ground point and width.
+var _holes: Array[Array] = []
+## Places the other props keep clear of: x, y = ground point, z = radius (ground units).
+var _keep_clear: Array[Vector3] = []
+## Stretches of the east edge (ground y from, to) the edge rocks leave open: the gap around the
+## Grotto's sinkhole. Set before add_edges().
 var east_gaps: Array[Vector2] = []
 ## What pushes the swaying props aside, set by the scene every frame: x, y = ground position,
 ## z = radius (ground units).
@@ -179,6 +195,8 @@ func generate(area: PlayArea, seed_value: int = 1) -> void:
 	_props.clear()
 	for wreck in _wrecks:
 		_props.append(_make_prop(wreck[0], wreck[1], WRECK_WIDTH, 0.0))
+	for hole in _holes:
+		_props.append(_make_hole(hole[0], hole[1], hole[2]))
 	var taken := PackedVector2Array()
 	for entry: Array in PROPS.get(water, PROPS["temperate"]):
 		for i in int(entry[2]):
@@ -234,23 +252,19 @@ func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 	queue_redraw()
 
 
-## Lines a cave (Grotto) with the edge rocks: both sides of the tunnel from the east edge's gap,
-## and the chamber all round except where the tunnel comes in. `spacing` is the distance between
-## rocks along a wall, `offset` how far outside it they lie (between the two values).
-func add_cave(tunnel: Rect2, chamber: Rect2, spacing: float, offset: Vector2, seed_value: int = 5) -> void:
+## Lines a cave (Grotto) all round with limestone (CAVE_WALL_PROPS), except where it must keep
+## clear (keep_clear(), call it first): `spacing` is the distance between them along a wall, `offset`
+## how far outside the chamber they lie (between the two values).
+func add_cave(chamber: Rect2, spacing: float, offset: Vector2, seed_value: int = 5) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
-	var props: Array = EDGE_PROPS.get(water, EDGE_PROPS["temperate"])
-	var walls: Array[Array] = []
 	# Each wall: its start and end (ground) and the direction to its outside.
-	var tunnel_start := tunnel.position.x + EDGE_OFFSET.y + 40.0
-	walls.append([Vector2(tunnel_start, tunnel.position.y), Vector2(chamber.position.x, tunnel.position.y), Vector2.UP])
-	walls.append([Vector2(tunnel_start, tunnel.end.y), Vector2(chamber.position.x, tunnel.end.y), Vector2.DOWN])
-	walls.append([chamber.position, Vector2(chamber.end.x, chamber.position.y), Vector2.UP])
-	walls.append([Vector2(chamber.position.x, chamber.end.y), chamber.end, Vector2.DOWN])
-	walls.append([Vector2(chamber.end.x, chamber.position.y), chamber.end, Vector2.RIGHT])
-	walls.append([chamber.position, Vector2(chamber.position.x, tunnel.position.y), Vector2.LEFT])
-	walls.append([Vector2(chamber.position.x, tunnel.end.y), Vector2(chamber.position.x, chamber.end.y), Vector2.LEFT])
+	var walls: Array[Array] = [
+		[chamber.position, Vector2(chamber.end.x, chamber.position.y), Vector2.UP],
+		[Vector2(chamber.end.x, chamber.position.y), chamber.end, Vector2.RIGHT],
+		[Vector2(chamber.position.x, chamber.end.y), chamber.end, Vector2.DOWN],
+		[chamber.position, Vector2(chamber.position.x, chamber.end.y), Vector2.LEFT],
+	]
 	var index := 0
 	for wall in walls:
 		var from: Vector2 = wall[0]
@@ -259,13 +273,41 @@ func add_cave(tunnel: Rect2, chamber: Rect2, spacing: float, offset: Vector2, se
 		var length := from.distance_to(to)
 		var along := rng.randf_range(0.0, spacing * 0.5)
 		while along <= length:
-			var entry: Array = props[index % props.size()]
+			var entry: Array = CAVE_WALL_PROPS[index % CAVE_WALL_PROPS.size()]
 			index += 1
 			var ground := from.lerp(to, along / maxf(length, 1.0)) + outside * rng.randf_range(offset.x, offset.y)
-			_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.9, 1.2), 0.0))
+			if not _in_keep_clear(ground):
+				_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.9, 1.2), 0.0))
 			along += spacing * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()
+
+
+## Places a hole in the sea floor (a flat prop sprite, `width` wide, centred on its ground point,
+## under everything standing on the seabed). Props scattered later keep clear of it
+## (HOLE_CLEARANCE), so add it before generate() and add_zone().
+func add_hole(prop_name: String, ground: Vector2, width: float) -> void:
+	_holes.append([prop_name, ground, width])
+	_keep_clear.append(Vector3(ground.x, ground.y, width * CLEARANCE))
+	_props.append(_make_hole(prop_name, ground, width))
+	_sort_props()
+	queue_redraw()
+
+
+## Keeps the props scattered (or lining a cave) later `radius` (ground units) away from a ground
+## point, such as the gap in the Grotto's wall.
+func keep_clear(ground: Vector2, radius: float) -> void:
+	_keep_clear.append(Vector3(ground.x, ground.y, radius))
+
+
+func _in_keep_clear(ground: Vector2) -> bool:
+	return _keep_clear.any(func(spot: Vector3) -> bool: return ground.distance_to(Vector2(spot.x, spot.y)) < spot.z)
+
+
+func _make_hole(prop_name: String, ground: Vector2, width: float) -> Prop:
+	var prop := _make_prop(prop_name, ground, width, 0.0)
+	prop.flat = true
+	return prop
 
 
 ## Places a sunken ship (a prop sprite) on the seabed at a ground position. Props scattered later
@@ -282,7 +324,7 @@ func _near_wreck(prop_name: String, ground: Vector2) -> bool:
 	for wreck in _wrecks:
 		if ground.distance_to(wreck[1]) < clearance:
 			return true
-	return false
+	return _in_keep_clear(ground)
 
 
 ## Whether a giant kelp of up to `width` stands far enough from the beach and out of the way of
@@ -312,6 +354,7 @@ func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float) 
 	prop.size = prop.texture.get_size() * (width / prop.texture.get_width())
 	prop.sways = SWAY.has(prop_name)
 	prop.long = LONG.has(prop_name)
+	prop.stands = STANDING.has(prop_name)
 	prop.phase = phase
 	# The shader reads the depth from the colour (the waterline is at ground y 0).
 	# Glowing props pass the height of their light (seabed_props.gdshader).
@@ -321,7 +364,8 @@ func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float) 
 
 
 func _sort_props() -> void:
-	_props.sort_custom(func(a: Prop, b: Prop) -> bool: return a.at.y < b.at.y)
+	# Holes lie flat on the floor, under everything standing on it.
+	_props.sort_custom(func(a: Prop, b: Prop) -> bool: return a.flat and not b.flat or a.flat == b.flat and a.at.y < b.at.y)
 
 
 func _process(delta: float) -> void:
@@ -394,12 +438,12 @@ func _draw_glows() -> void:
 		Glow.draw(_glows, at, radius * 0.45, Color(color.lerp(Color(1.0, 0.9, 0.6), 0.4), 0.9 * flicker))
 
 
-## Moves the giant kelp (LONG) onto nodes of their own under `parent`, the depth-sorted node the
-## fish swim in, so a fish swimming behind a strand passes behind it and one in front of it stays
-## in front. Call after the props are scattered.
+## Moves the giant kelp (LONG) and the cave limestone (STANDING) onto nodes of their own under
+## `parent`, the depth-sorted node the fish swim in, so a fish swimming behind one passes behind
+## it and one in front of it stays in front. Call after the props are scattered.
 func sort_long_props_into(parent: Node2D) -> void:
 	for prop in _props:
-		if not prop.long or prop.node != null:
+		if not (prop.long or prop.stands) or prop.node != null:
 			continue
 		prop.node = Node2D.new()
 		prop.node.position = prop.at
@@ -408,13 +452,23 @@ func sort_long_props_into(parent: Node2D) -> void:
 		parent.add_child(prop.node)
 
 
-## The giant kelp's strands, which the wader can wade behind (Layers.Cover): what each one's
-## sprite covers, around its foot.
+## The giant kelp's strands and the cave limestone, which the wader can wade behind
+## (Layers.Cover): what each one's sprite covers, around its foot.
 func long_covers() -> Array[Layers.Cover]:
 	var result: Array[Layers.Cover] = []
 	for prop in _props:
-		if prop.long:
+		if prop.long or prop.stands:
 			result.append(Layers.Cover.new(Rect2(prop.at + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), prop.at.y))
+	return result
+
+
+## What the wader cannot walk through (Wader.obstacles): the solid cave limestone (STANDING).
+func solids() -> PackedVector3Array:
+	var result := PackedVector3Array()
+	for prop in _props:
+		var share: float = STANDING.get(prop.name, 0.0)
+		if share > 0.0:
+			result.append(Vector3(prop.ground.x, prop.ground.y, prop.size.x * share))
 	return result
 
 
@@ -432,7 +486,9 @@ func _draw_prop(canvas: CanvasItem, prop: Prop, offset: Vector2) -> void:
 		# In the spotlight the water's tint and the deep sea's dark lift.
 		tint.r *= 1.0 - lit * Spotlight.DEPTH_LIFT
 		tint.g *= 1.0 - lit * Spotlight.DARK_LIFT
-	if prop.sways:
+	if prop.flat:
+		canvas.draw_texture_rect(prop.texture, Rect2(prop.at + offset - prop.size * 0.5, prop.size), false, tint)
+	elif prop.sways:
 		_draw_bent(canvas, prop, tint, offset)
 	else:
 		canvas.draw_texture_rect(prop.texture, Rect2(prop.at + offset + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
@@ -474,6 +530,10 @@ class Prop extends RefCounted:
 	var at := Vector2.ZERO
 	var size := Vector2.ZERO
 	var sways := false
+	## A hole in the floor (add_hole()): drawn centred on its ground point, under the others.
+	var flat := false
+	## Cave limestone, sorted among the objects (STANDING).
+	var stands := false
 	## Giant kelp: long, in a wavy bend (LONG).
 	var long := false
 	## How far fish push it aside, -1 (left) to 1 (right), and how fast that changes.
@@ -483,4 +543,3 @@ class Prop extends RefCounted:
 	var node: Node2D
 	var phase := 0.0
 	var tint := Color.WHITE
-

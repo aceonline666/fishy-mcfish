@@ -1780,8 +1780,8 @@ msgstr "Korb voll!"
 msgid "Blue hole"
 msgstr "Blaues Loch"
 
-msgid "Find the hidden cave in the reef wall"
-msgstr "Finde die versteckte Höhle in der Riffwand"
+msgid "Find the hidden cave under the reef"
+msgstr "Finde die versteckte Höhle unter dem Riff"
 
 msgid "Golden sweeper"
 msgstr "Goldener Beilbauchfisch"

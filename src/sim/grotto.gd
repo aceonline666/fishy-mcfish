@@ -1,32 +1,45 @@
 class_name Grotto
 extends RefCounted
-## The Coral Reef's secret level: a blue hole in the reef wall, after the caves of Palau (the Blue
-## Holes and Chandelier Cave, and its Jellyfish Lake). Nothing shows it from outside but a narrow
-## crevice between two of the rocks along the drop-off's east edge, deep down, where a flashlight
-## fish blinks now and then (GrottoHole). Pushing against the rock there takes the wader into the
-## grotto, a scene of its own (GrottoScene): a dark cave chamber lit only by the headlamp and, in
-## its middle, by daylight falling through a hole in the reef above. Its own fish (the location's
-## secret zone, DataRegistry.secret_zone) live nowhere else. The first visit counts for the "Blue
-## hole" goal (stat FOUND_STAT). All in ground units.
+## The Coral Reef's secret level: a blue hole under the reef, after the caves of Palau (the Blue
+## Holes and Chandelier Cave, and its Jellyfish Lake). Nothing marks it from outside: deep down in
+## the drop-off, at the very east edge of the walkable water, the edge rocks leave a gap, and in
+## it a sinkhole in the sea floor lies as dim as the deep water around it. Swimming over it and
+## staying there a moment takes the wader down into the grotto, a scene of its own (GrottoScene):
+## a dark cave chamber full of stalagmites, lit only by the headlamp and, in its middle, by
+## daylight falling through a hole in the reef above. The wader comes in through a gap in the
+## cave's limestone wall, the way back out, where god rays fall in from above. The cave's own fish (the location's secret zone, DataRegistry.secret_zone) live nowhere
+## else. The first visit counts for the "Blue hole" goal (stat FOUND_STAT). All in ground units.
 
 const LOCATION := "coral_reef"
-## The crevice on the spot's east edge (ground y): the wader gets in by pushing east within
-## HOLE_REACH of it. The edge rocks leave a little more room there (HOLE_GAP, from and to).
-const HOLE_Y := 2700.0
-const HOLE_REACH := 55.0
-const HOLE_GAP := 40.0
-## Inside the grotto scene, in its own ground: the chamber, the tunnel the wader comes in by (at
-## the chamber's west side), where it starts and how far west it must swim to leave again.
-const CHAMBER := Rect2(0.0, 2000.0, 1100.0, 800.0)
-const TUNNEL := Rect2(-340.0, 2330.0, 380.0, 140.0)
-const START := Vector2(-220.0, 2400.0)
-const EXIT_X := -290.0
+## The sinkhole on the spot: how far beyond the spot's east edge its middle lies (the wader,
+## held WALK_MARGIN inside the edge, still reaches it), its ground y (the drop-off's deep end),
+## and the gap the edge rocks leave around it (ground y, either way).
+const HOLE_OUTSIDE := 10.0
+const HOLE_Y := 2660.0
+const HOLE_GAP := 120.0
+## A sinkhole's sprite width (screen units at zoom 1), and how close to its middle the wader must
+## be (ground units), for how long (seconds), to go down it.
+const HOLE_WIDTH := 190.0
+const HOLE_RADIUS := 55.0
+const ENTER_SECONDS := 0.6
+## Inside the grotto scene, in its own ground: the chamber; the gap in its north wall the wader
+## comes in by (and leaves by) and how far the wall's limestone keeps from it; where the wader
+## starts, just inside. The gap only takes the wader out once it has been further than
+## ARM_DISTANCE away from it. A sinkhole outside, the gap inside: Grotto.over() tells whether the
+## wader is at it.
+const CHAMBER := Rect2(0.0, 2000.0, 1560.0, 1130.0)
+const EXIT := Vector2(300.0, 2000.0)
+const EXIT_GAP := 150.0
+const START := Vector2(300.0, 2150.0)
+const ARM_DISTANCE := 140.0
 ## The hole in the reef roof: its middle and radius; it is dark at night.
-const SKYLIGHT := Vector3(640.0, 2380.0, 240.0)
-## Rocks lining the tunnel and the chamber: spacing along the wall (ground units) and how far
-## outside the walkable rect they lie.
-const WALL_SPACING := 80.0
-const WALL_OFFSET := Vector2(20.0, 60.0)
+const SKYLIGHT := Vector3(900.0, 2620.0, 300.0)
+## How far the cave's stalagmites keep from where the wader starts (ground units).
+const START_CLEAR := 160.0
+## Limestone lining the chamber: spacing along the wall (ground units) and how far outside the
+## walkable rect it lies.
+const WALL_SPACING := 95.0
+const WALL_OFFSET := Vector2(30.0, 80.0)
 const FOUND_STAT := "grotto_found"
 
 
@@ -35,9 +48,14 @@ static func at(location_id: String) -> bool:
 	return location_id == LOCATION and DataRegistry.secret_zone(location_id) != null
 
 
-## The ground point of the crevice on a spot `spot_width` wide.
+## The ground point of the sinkhole on a spot `spot_width` wide.
 static func hole(spot_width: float) -> Vector2:
-	return Vector2(spot_width, HOLE_Y)
+	return Vector2(spot_width + HOLE_OUTSIDE, HOLE_Y)
+
+
+## True if a ground point is over the black middle of the hole (or at the gap) at `hole_point`.
+static func over(point: Vector2, hole_point: Vector2) -> bool:
+	return point.distance_to(hole_point) < HOLE_RADIUS
 
 
 ## True once the player has been inside.

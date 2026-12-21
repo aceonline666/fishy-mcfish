@@ -1,6 +1,6 @@
 extends GutTest
-## The Coral Reef's secret level (Grotto): a crevice in the drop-off's east rocks takes the wader
-## into a scene of its own (GrottoScene), a dark cave with fish of its own.
+## The Coral Reef's secret level (Grotto): a sinkhole in the drop-off's floor takes the wader
+## down into a scene of its own (GrottoScene), a dark cave with fish of its own.
 
 const FishingSceneFile := preload("res://src/scenes/fishing/fishing_scene.tscn")
 const MainSceneFile := preload("res://src/scenes/main/main.tscn")
@@ -71,40 +71,38 @@ func test_only_the_coral_reef_has_a_hidden_zone() -> void:
 			assert_false(zone.spawns.has(id) or zone.night_spawns.has(id), "%s also in %s" % [id, zone.id])
 
 
-func test_a_joined_walk_area_lets_the_wader_pass_from_one_rect_into_the_next() -> void:
-	var area := PlayArea.new(Rect2(0.0, 0.0, 100.0, 100.0), [Rect2(90.0, 40.0, 200.0, 20.0)])
-	assert_true(area.contains(Vector2(250.0, 50.0)))
-	assert_false(area.contains(Vector2(250.0, 80.0)))
-	assert_eq(area.clamp_point(Vector2(120.0, 50.0)), Vector2(120.0, 50.0), "inside the second rect")
-	assert_eq(area.clamp_point(Vector2(250.0, 90.0)), Vector2(250.0, 60.0), "held in the tunnel")
-
-
-func test_pushing_against_the_rocks_at_the_crevice_opens_the_grotto() -> void:
+func test_staying_over_the_sinkhole_opens_the_grotto() -> void:
 	var spot := await _open("coral_reef", 3)
 	watch_signals(spot)
 	var wader: Wader = spot.wader
 	var hole := Grotto.hole(spot.SPOT_WIDTH)
 	wader.ground_position = hole + Vector2(-150.0, 0.0)
-	wader.walk_to(hole + Vector2(200.0, 0.0))
-	await wait_seconds(2.0)
+	wader.walk_to(hole)
+	await wait_seconds(3.0)
 	assert_signal_emitted(spot, "grotto_requested")
 
 
-func test_elsewhere_the_east_rocks_stay_closed() -> void:
+func test_swimming_past_the_sinkhole_does_not() -> void:
 	var spot := await _open("coral_reef", 3)
 	watch_signals(spot)
 	var wader: Wader = spot.wader
 	var hole := Grotto.hole(spot.SPOT_WIDTH)
-	wader.ground_position = hole + Vector2(-150.0, -300.0)
-	wader.walk_to(hole + Vector2(200.0, -300.0))
+	wader.ground_position = hole + Vector2(-300.0, -200.0)
+	wader.walk_to(hole + Vector2(300.0, -200.0))
 	await wait_seconds(2.0)
 	assert_signal_not_emitted(spot, "grotto_requested")
-	assert_eq(SeaDepth.in_cave(hole + Vector2(400.0, 0.0)), 0.0, "nothing dark shows beyond the rocks")
+	assert_eq(SeaDepth.in_cave(hole), 0.0, "nothing of the cave's dark shows outside")
+	var holes: Array = spot._seabed._props.filter(func(prop: SeabedDecor.Prop) -> bool: return prop.flat)
+	assert_eq(holes.size(), 1, "one sinkhole on the floor")
+	for prop: SeabedDecor.Prop in spot._seabed._props:
+		if prop.ground.x > spot.SPOT_WIDTH and not prop.flat:
+			assert_gt(absf(prop.ground.y - hole.y), Grotto.HOLE_GAP - 1.0, "the edge rocks leave a gap at the hole")
 
 
-func test_other_locations_have_no_crevice() -> void:
+func test_other_locations_have_no_sinkhole() -> void:
 	var spot := await _open("north_sea", 3)
-	assert_null(spot._grotto_hole)
+	assert_false(spot._has_grotto)
+	assert_false(spot._seabed._props.any(func(prop: SeabedDecor.Prop) -> bool: return prop.flat))
 
 
 func test_the_first_visit_finds_the_goal_and_the_lamp_lights_the_dark() -> void:
@@ -142,18 +140,56 @@ func test_a_fish_caught_in_the_cave_goes_home_in_the_basket() -> void:
 	assert_true(GameState.state.species_caught.has(fish.species.id))
 
 
-func test_swimming_in_and_back_out_of_the_tunnel_leaves_the_grotto() -> void:
+func test_swimming_away_and_back_into_the_gap_leaves_the_grotto() -> void:
 	var spot := await _open("coral_reef", 3)
 	var grotto := await _enter(spot)
 	watch_signals(grotto)
 	var wader := grotto.wader
-	wader.walk_to(Grotto.CHAMBER.position + Vector2(150.0, 400.0))
-	await wait_seconds(4.0)
-	assert_true(Grotto.CHAMBER.has_point(wader.ground_position), "in the chamber, at %s" % wader.ground_position)
+	assert_gt(wader.ground_position.distance_to(Grotto.EXIT), Grotto.HOLE_RADIUS, "starts just inside the gap")
+	wader.walk_to(Grotto.CHAMBER.get_center())
+	await wait_seconds(3.0)
 	assert_signal_not_emitted(grotto, "left")
-	wader.walk_to(Vector2(Grotto.TUNNEL.position.x - 100.0, Grotto.TUNNEL.get_center().y))
+	wader.walk_to(Grotto.EXIT + Vector2(0.0, -100.0))
 	await wait_seconds(5.0)
 	assert_signal_emitted(grotto, "left")
+
+
+func test_the_cave_is_lined_and_filled_with_limestone() -> void:
+	var spot := await _open("coral_reef", 3)
+	var grotto := await _enter(spot)
+	var names := {}
+	for prop in grotto._seabed._props:
+		names[prop.name] = true
+	for name: String in ["stalagmite", "stalagmites", "cave_column", "stalactite_wall"]:
+		assert_true(names.has(name), name)
+	for prop: SeabedDecor.Prop in grotto._seabed._props:
+		assert_gt(prop.ground.distance_to(Grotto.EXIT), Grotto.EXIT_GAP - 1.0, "%s leaves the gap open" % prop.name)
+
+
+func test_the_stalagmites_are_in_the_waders_way() -> void:
+	var spot := await _open("coral_reef", 3)
+	var grotto := await _enter(spot)
+	var wader := grotto.wader
+	assert_false(wader.obstacles.is_empty())
+	var pillar := wader.obstacles[0]
+	var center := Vector2(pillar.x, pillar.y)
+	wader.ground_position = center + Vector2(-pillar.z - 60.0, 0.0)
+	wader.walk_to(center + Vector2(pillar.z + 60.0, 0.0))
+	for frame in 120:
+		await wait_process_frames(1)
+		assert_gte(wader.ground_position.distance_to(center), pillar.z - 1.0, "never inside the stalagmite")
+
+
+func test_caught_fish_come_back_only_slowly() -> void:
+	var spot := await _open("coral_reef", 3)
+	var grotto := await _enter(spot)
+	grotto.auto_spawn = true
+	grotto.wader.ground_position = Grotto.CHAMBER.get_center()
+	grotto._spawn_group(true)
+	var before := grotto.fish_count()
+	grotto._catch(grotto.fish()[0])
+	await wait_seconds(1.0)
+	assert_eq(grotto.fish_count(), before - 1, "no new fish right after a catch")
 
 
 func test_main_opens_the_grotto_over_the_spot_and_brings_the_wader_back() -> void:
@@ -175,5 +211,5 @@ func test_main_opens_the_grotto_over_the_spot_and_brings_the_wader_back() -> voi
 	assert_true(spot.visible)
 	assert_eq(wader.get_parent(), spot._entities)
 	assert_eq(wader.carried.size(), 1)
-	assert_lt(wader.ground_position.distance_to(Grotto.hole(spot.SPOT_WIDTH)), 120.0, "out at the crevice")
+	assert_lt(wader.ground_position.distance_to(Grotto.hole(spot.SPOT_WIDTH)), Grotto.ARM_DISTANCE + 10.0, "up beside the sinkhole")
 	assert_eq(SeaDepth.in_cave(Vector2(3000.0, 2400.0)), 0.0)
