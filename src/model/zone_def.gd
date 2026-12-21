@@ -21,6 +21,10 @@ var spawns: Dictionary[String, float] = {}
 ## Spawn weights added at night (optional): species that come up from the deep or out of their
 ## hiding places after dark. Not needed to chart the zone.
 var night_spawns: Dictionary[String, float] = {}
+## A hidden zone off the regular ones (the "secret" column): not one of the bands from the shore
+## out, but a place of its own reached from the zone at the same depth (Grotto). It is not in
+## DataRegistry.zones nor charted by drones.
+var secret := false
 
 
 ## Builds a zone from a CSV row. `species` is used to check the spawn table.
@@ -46,6 +50,7 @@ static func from_row(row: Dictionary, species: Dictionary[String, SpeciesDef], e
 		errors.append("%s: depth_end must be greater than depth_start" % where)
 	zone.spawns = _weights(str(row.get("spawns", "")), species, errors, where)
 	zone.night_spawns = _weights(str(row.get("night_spawns", "")), species, errors, where)
+	zone.secret = not str(row.get("secret", "")).strip_edges().is_empty()
 	if zone.spawns.is_empty():
 		errors.append("%s: zone has no spawns" % where)
 	return zone if errors.size() == error_count else null

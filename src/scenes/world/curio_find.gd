@@ -68,7 +68,7 @@ func _draw() -> void:
 		draw_set_transform_matrix(Transform2D.IDENTITY)
 	else:
 		# The shader reads the depth from the colour, as for SeabedDecor's props.
-		draw_texture_rect(_texture, rect, false, Color(SeaDepth.depth(ground.y), SeaDepth.abyss(ground.y), 0.0, _alpha))
+		draw_texture_rect(_texture, rect, false, Color(SeaDepth.depth(ground.y), SeaDepth.dark(ground), 0.0, _alpha))
 	if not _lifting:
 		_draw_glint()
 

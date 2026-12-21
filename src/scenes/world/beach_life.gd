@@ -20,13 +20,19 @@ const CRABS: Dictionary[String, Array] = {
 	"jurassic_sea": ["horseshoe_crab", 2],
 }
 ## Per crab kind: screen height, walking and fleeing speed (ground units per second), whether
-## it has a burrow to hide in, and whether it steps (two poses and a hop). The horseshoe crab
-## glides under its shell: its two painted poses are not lined up on the shell, so it keeps one.
+## it has a burrow to hide in, and whether it walks sideways (two poses and a hop). True crabs
+## scuttle sideways; the horseshoe crab walks forwards under its shell: it is painted from straight
+## above, head up (HORSESHOE_TOP), laid flat on the ground and turned the way it goes.
 const CRAB_KINDS: Dictionary[String, Array] = {
 	"shore_crab": [30.0, 45.0, 210.0, false, true],
 	"ghost_crab": [32.0, 60.0, 320.0, true, true],
 	"horseshoe_crab": [40.0, 18.0, 45.0, false, false],
 }
+## The horseshoe crab from above, its length on the ground (ground units, tail spine included)
+## and how fast it turns (radians per second).
+const HORSESHOE_TOP := "props/horseshoe_crab_top"
+const HORSESHOE_LENGTH := 110.0
+const TURN_SPEED := 1.6
 ## Per bird kind its resting sprite's screen height.
 const BIRD_HEIGHTS: Dictionary[String, float] = {
 	"herring_gull": 58.0, "great_frigatebird": 60.0, "australian_pelican": 82.0,
@@ -90,6 +96,8 @@ class Crab:
 	var hidden := false
 	var hide_left := 0.0
 	var step := 0.0
+	## Where a forward walker's head points (ground).
+	var heading := Vector2(1.0, 1.0).normalized()
 	var sprite: Sprite2D
 
 
@@ -183,18 +191,31 @@ func _move_crab(crab: Crab, delta: float) -> void:
 		crab.pause = 0.0
 		if kind[3]:
 			crab.target = crab.home
-		else:
+		elif kind[4]:
 			# Sideways (along the screen) away from the wader, as far as the sand goes.
 			var away := signf(Iso.to_screen(crab.ground).x - Iso.to_screen(wader).x)
 			crab.target = _clamped(crab.ground + Vector2(1.0, -1.0).normalized() * away * CRAB_FLEE * 1.5)
+		else:
+			# Straight away from the wader.
+			crab.target = _clamped(crab.ground + (crab.ground - wader).normalized() * CRAB_FLEE)
 	if crab.pause > 0.0:
 		crab.pause -= delta
 		if crab.pause <= 0.0:
-			crab.target = _clamped(crab.ground + Vector2(1.0, -1.0).normalized() * _rng.randf_range(CRAB_STEP.x, CRAB_STEP.y) * (1.0 if _rng.randf() < 0.5 else -1.0) + Vector2(1.0, 1.0) * _rng.randf_range(-30.0, 30.0))
+			var length := _rng.randf_range(CRAB_STEP.x, CRAB_STEP.y)
+			if kind[4]:
+				crab.target = _clamped(crab.ground + Vector2(1.0, -1.0).normalized() * length * (1.0 if _rng.randf() < 0.5 else -1.0) + Vector2(1.0, 1.0) * _rng.randf_range(-30.0, 30.0))
+			else:
+				# Roughly ahead, turning a little.
+				crab.target = _clamped(crab.ground + crab.heading.rotated(_rng.randf_range(-1.2, 1.2)) * length)
 		_show_crab(crab)
 		return
 	var speed: float = kind[2] if crab.fleeing else kind[1]
 	var to_go := crab.target - crab.ground
+	if not kind[4] and to_go.length() > 1.0:
+		# A forward walker turns towards where it goes, and only creeps while it turns.
+		var turn := crab.heading.angle_to(to_go)
+		crab.heading = crab.heading.rotated(clampf(turn, -TURN_SPEED * delta, TURN_SPEED * delta))
+		speed *= clampf(1.0 - absf(turn) / PI * 1.5, 0.15, 1.0)
 	if to_go.length() <= speed * delta:
 		crab.ground = crab.target
 		if crab.fleeing and kind[3]:
@@ -210,6 +231,9 @@ func _move_crab(crab: Crab, delta: float) -> void:
 
 
 func _show_crab(crab: Crab) -> void:
+	if not CRAB_KINDS[_crab_kind][4]:
+		_lay_flat(crab.sprite, crab.ground, crab.heading)
+		return
 	var walking: bool = crab.pause <= 0.0 and CRAB_KINDS[_crab_kind][4]
 	var pose := floori(crab.step) % 2 if walking else 0
 	crab.sprite.texture = load("res://assets/sprites/props/%s_%d.png" % [_crab_kind, pose + 1])
@@ -235,8 +259,14 @@ func _add_crab(point: Vector2) -> void:
 	crab.target = point
 	crab.pause = _rng.randf_range(0.0, CRAB_PAUSE.y)
 	crab.step = _rng.randf() * 2.0
-	crab.sprite = _sprite("props/%s_1" % _crab_kind, CRAB_KINDS[_crab_kind][0])
+	crab.heading = Vector2.RIGHT.rotated(_rng.randf() * TAU)
+	if CRAB_KINDS[_crab_kind][4]:
+		crab.sprite = _sprite("props/%s_1" % _crab_kind, CRAB_KINDS[_crab_kind][0])
+	else:
+		crab.sprite = Sprite2D.new()
+		crab.sprite.texture = load("res://assets/sprites/%s.png" % HORSESHOE_TOP)
 	_stand(crab.sprite, point)
+	_show_crab(crab)
 	_crabs.append(crab)
 	if CRAB_KINDS[_crab_kind][3]:
 		_flat.append([load("res://assets/sprites/props/crab_burrow.png"), point, BURROW_WIDTH])
@@ -248,6 +278,14 @@ func _sprite(path: String, height: float) -> Sprite2D:
 	sprite.offset = Vector2(0.0, -sprite.texture.get_height() * 0.5)
 	sprite.scale = Vector2.ONE * (height / sprite.texture.get_height())
 	return sprite
+
+
+## Lays a sprite painted from straight above, head up, flat on the ground at `ground`, its head
+## pointing along `heading` (ground), HORSESHOE_LENGTH long.
+func _lay_flat(sprite: Sprite2D, ground: Vector2, heading: Vector2) -> void:
+	var scale_share := HORSESHOE_LENGTH / sprite.texture.get_height()
+	var right := Vector2(-heading.y, heading.x)
+	sprite.transform = Transform2D(Iso.to_screen(right) * scale_share, Iso.to_screen(-heading) * scale_share, Iso.to_screen(ground))
 
 
 func _stand(sprite: Sprite2D, ground: Vector2) -> void:

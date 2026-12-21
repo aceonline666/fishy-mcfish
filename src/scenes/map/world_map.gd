@@ -81,7 +81,7 @@ func _water_name(env: String) -> String:
 
 func _species_count(def: LocationDef) -> int:
 	var ids: Dictionary[String, bool] = {}
-	for zone in DataRegistry.zones_in(def.id):
+	for zone in DataRegistry.fish_zones_in(def.id):
 		for id in zone.spawns:
 			ids[id] = true
 	return ids.size()
@@ -89,7 +89,7 @@ func _species_count(def: LocationDef) -> int:
 
 func _species_found(def: LocationDef) -> int:
 	var ids: Dictionary[String, bool] = {}
-	for zone in DataRegistry.zones_in(def.id):
+	for zone in DataRegistry.fish_zones_in(def.id):
 		for id in zone.spawns:
 			if GameState.state.species_caught.has(id):
 				ids[id] = true

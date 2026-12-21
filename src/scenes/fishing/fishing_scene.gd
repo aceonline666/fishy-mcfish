@@ -321,6 +321,11 @@ var _fish: Array[SwimmingFish] = []
 var _art: Dictionary[String, FishArt] = {}
 ## The location's depth zones, and per zone the water its fish keep to and the spawns.
 var _zones: Array[ZoneDef] = []
+## The zones fish live in: the depth zones and, at the Coral Reef, the grotto's (Grotto) last;
+## _zone_areas and the spawn tables follow this order.
+var _fish_zones: Array[ZoneDef] = []
+## The location's grotto zone, or null.
+var _grotto: ZoneDef
 var _zone_areas: Array[PlayArea] = []
 var _zone_spawns: Array[SpawnTable] = []
 ## Per zone the spawns at night: more species come up from the deep or out of hiding.
@@ -514,6 +519,13 @@ func _ready() -> void:
 	location = Travel.current(GameState.state)
 	WeatherCycle.polar = location.env == "polar"
 	_zones = DataRegistry.zones_in(location.id)
+	_grotto = DataRegistry.secret_zone(location.id) if Grotto.at(location.id) else null
+	_fish_zones = _zones.duplicate()
+	if _grotto != null:
+		_fish_zones.append(_grotto)
+		SeaDepth.set_cave(Grotto.CAVE, Grotto.CAVE_FEATHER, Grotto.SKYLIGHT)
+	else:
+		SeaDepth.set_cave(Rect2())
 	_spot_rect = Rect2(0.0, BEACH_TOP, SPOT_WIDTH, _zones[-1].depth_end - BEACH_TOP)
 	water_area = PlayArea.new(Rect2(_spot_rect.position.x, SHORE_Y + WATER_MARGIN, _spot_rect.size.x, _spot_rect.end.y - SHORE_Y - WATER_MARGIN))
 	walk_area = PlayArea.new(Rect2(_spot_rect.position.x, _walk_top(), _spot_rect.size.x, _spot_rect.end.y - _walk_top()))
@@ -523,6 +535,10 @@ func _ready() -> void:
 		# The zones' weights are shares of fish; groups are picked (CatchRules.group_weights).
 		_zone_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns)))
 		_zone_night_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns_at_night())))
+	if _grotto != null:
+		_zone_areas.append(PlayArea.new(Grotto.CHAMBER))
+		_zone_spawns.append(SpawnTable.new(CatchRules.group_weights(_grotto.spawns)))
+		_zone_night_spawns.append(SpawnTable.new(CatchRules.group_weights(_grotto.spawns_at_night())))
 	var floor_path := "res://assets/sprites/seafloor/%s.png" % location.id
 	_floor_texture = load(floor_path) if ResourceLoader.exists(floor_path) else null
 	var sand_path := "res://assets/sprites/beach/%s.png" % location.id
@@ -532,7 +548,12 @@ func _ready() -> void:
 		_seabed.add_wreck(WRECKS[location.id][0], WRECKS[location.id][1])
 	_seabed.long_keep_clear = [_screen_bounds(_pier_area().grow_individual(0.0, 0.0, 0.0, PIER_INTO_WATER))]
 	_seabed.generate(water_area)
+	if _grotto != null:
+		_seabed.east_gaps = [Grotto.gap()]
 	_seabed.add_edges(water_area)
+	if _grotto != null:
+		_seabed.add_cave(Grotto.TUNNEL, Grotto.CHAMBER, Grotto.WALL_SPACING, Grotto.WALL_OFFSET)
+		_seabed.add_zone(_grotto.id, PlayArea.new(Grotto.CHAMBER.grow(-60.0)))
 	for zone in _zones:
 		var top := maxf(zone.depth_start, SHORE_Y + WATER_MARGIN)
 		_seabed.add_zone(zone.id, PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
@@ -697,8 +718,8 @@ func spawn_fish(species_id: String, at: Vector2, heading: float) -> SwimmingFish
 
 func _spawn_fish_in(zone_index: int, species_id: String, at: Vector2, heading: float) -> SwimmingFish:
 	var fish := SwimmingFish.new()
-	fish.setup(_art_for(species_id), _zones[zone_index], _zone_areas[zone_index], at, heading)
-	fish.current = CURRENTS.get(_zones[zone_index].id, Vector2.ZERO)
+	fish.setup(_art_for(species_id), _fish_zones[zone_index], _zone_areas[zone_index], at, heading)
+	fish.current = CURRENTS.get(_fish_zones[zone_index].id, Vector2.ZERO)
 	fish.shore_y = SHORE_Y
 	fish.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 	if fish.can_leap():
@@ -903,7 +924,7 @@ func _apply_gear() -> void:
 	var gear := GameState.here().gear_level
 	var deepest := Charting.deepest_open_zone(location.id, gear)
 	var west := Grid.rect(CAMP_CELL).position.x if _camp != null else _spot_rect.position.x
-	walk_area = PlayArea.new(Rect2(west, _walk_top(), _spot_rect.end.x - west, deepest.depth_end - _walk_top()))
+	walk_area = PlayArea.new(Rect2(west, _walk_top(), _spot_rect.end.x - west, deepest.depth_end - _walk_top()), _grotto_walkable())
 	wader.gear_level = gear
 	var lines: Array[Vector2] = []
 	for i in range(1, _zones.size()):
@@ -912,9 +933,22 @@ func _apply_gear() -> void:
 	_buoys.setup(lines, _spot_rect.size.x)
 
 
-## Tracks which zone the wader is in; the charting line at the top shows it (_update_hud).
+## The grotto's tunnel and chamber, once the gear reaches its depth.
+func _grotto_walkable() -> Array[Rect2]:
+	if _grotto == null or GameState.here().gear_level < _grotto.gear_level:
+		return []
+	return Grotto.walkable()
+
+
+## Tracks which zone the wader is in; the charting line at the top shows it (_update_hud). The
+## first time in the grotto counts for its goal.
 func _update_zone() -> void:
 	var zone := Charting.zone_at(location.id, wader.ground_position.y) if wader.in_water else null
+	if _grotto != null and Grotto.contains(wader.ground_position):
+		zone = _grotto
+		if not Grotto.found(GameState.state):
+			GameState.state.increment_stat(Grotto.FOUND_STAT)
+			GameState.check_achievements()
 	wader.swimming = zone != null and zone.order > 1
 	wader.zone_order = zone.order if zone != null else 0
 	wader.drift = CURRENTS.get(zone.id, Vector2.ZERO) if zone != null else Vector2.ZERO
@@ -1009,6 +1043,10 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 		var camp := Grid.rect(CAMP_CELL, CAMP_SIZE)
 		for corner: Vector2 in [camp.position, Vector2(camp.end.x, camp.position.y), camp.end, Vector2(camp.position.x, camp.end.y)]:
 			bounds = bounds.expand(Iso.to_screen(corner))
+	if _grotto != null and Grotto.contains(wader.ground_position):
+		var cave := Grotto.CHAMBER
+		for corner: Vector2 in [cave.position, Vector2(cave.end.x, cave.position.y), cave.end, Vector2(cave.position.x, cave.end.y)]:
+			bounds = bounds.expand(Iso.to_screen(corner))
 	bounds = bounds.grow(CAMERA_OVERSCROLL)
 	target.x = _clamp_axis(target.x, size.x - bounds.end.x * zoom, -bounds.position.x * zoom)
 	target.y = _clamp_axis(target.y, size.y - _margin_bottom - bounds.end.y * zoom, _margin_top - bounds.position.y * zoom)
@@ -1033,6 +1071,7 @@ func _apply_world_position() -> void:
 	water.set_shader_parameter("depth_range", SeaDepth.DEPTH_RANGE)
 	water.set_shader_parameter("abyss_start", SeaDepth.ABYSS_START)
 	water.set_shader_parameter("abyss_end", SeaDepth.ABYSS_END)
+	SeaDepth.apply_cave(water)
 	water.set_shader_parameter("dunes_y", _spot_rect.position.y)
 	water.set_shader_parameter("shallow_color", location.shallow_color)
 	water.set_shader_parameter("deep_color", location.deep_color)
@@ -1061,7 +1100,9 @@ func _apply_world_position() -> void:
 ## props and the fish light up in its cone.
 func _update_spotlight(delta: float) -> void:
 	var target := 0.0
-	wader.night_lamp = DayCycle.darkness() > NIGHT_LAMP_DARKNESS
+	# Inside the grotto everything else goes dark, the further in the darker (SeaDepth.cave_all).
+	SeaDepth.cave_all = SeaDepth.under_rock(wader.ground_position) if _grotto != null else 0.0
+	wader.night_lamp = DayCycle.darkness() > NIGHT_LAMP_DARKNESS or SeaDepth.cave_all > NIGHT_LAMP_DARKNESS
 	if wader.swimming and wader.has_headlamp():
 		target = 1.0 if wader.in_submarine() else HEADLAMP_LIGHT
 	elif wader.wears_night_lamp():
@@ -1205,26 +1246,28 @@ func _on_lightning(strength: float) -> void:
 func _populate() -> void:
 	if not auto_spawn:
 		return
-	for i in _zones.size():
+	for i in _fish_zones.size():
 		while _zone_fish_count(i) < _zone_population(i):
 			_spawn_group(i, true)
 
 
 ## Tops up one zone that is short of fish, swimming in from the side.
 func _refill_zones() -> void:
-	for i in _zones.size():
+	for i in _fish_zones.size():
 		if _zone_fish_count(i) < _zone_population(i):
-			_spawn_group(i, false)
+			# The grotto's fish come out of its nooks rather than swimming in from the side.
+			_spawn_group(i, _fish_zones[i].secret)
 			return
 
 
-## Fish a zone holds (data/zones.csv).
+## Fish a zone holds (data/zones.csv); the grotto's as many as it says.
 func _zone_population(zone_index: int) -> int:
-	return roundi(_zones[zone_index].population * SPOT_WIDTH / POPULATION_WIDTH)
+	var zone := _fish_zones[zone_index]
+	return zone.population if zone.secret else roundi(zone.population * SPOT_WIDTH / POPULATION_WIDTH)
 
 
 func _zone_fish_count(zone_index: int) -> int:
-	var zone := _zones[zone_index]
+	var zone := _fish_zones[zone_index]
 	return _fish.filter(func(f: SwimmingFish) -> bool: return f.zone == zone).size()
 
 
@@ -1236,7 +1279,7 @@ func _spawn_group(zone_index: int, inside: bool) -> void:
 	var spawns := _zone_night_spawns if DayCycle.darkness() > 0.5 else _zone_spawns
 	var id := spawns[zone_index].pick(rng)
 	var def := DataRegistry.species[id]
-	var current: Vector2 = CURRENTS.get(_zones[zone_index].id, Vector2.ZERO)
+	var current: Vector2 = CURRENTS.get(_fish_zones[zone_index].id, Vector2.ZERO)
 	var rect := area.rect
 	var origin: Vector2
 	var heading: float
@@ -1346,7 +1389,7 @@ func _record_catch(fish: SwimmingFish) -> void:
 		Sfx.play(&"ding", 1.5, -4.0)
 		Haptics.bump()
 		_bump(_fishpedia_button)
-	if not was_charted and Charting.is_charted(GameState.state, fish.zone):
+	if not was_charted and not fish.zone.secret and Charting.is_charted(GameState.state, fish.zone):
 		_announce(Vector2(size.x * 0.5, _margin_top + 220.0),
 				tr("%s charted!\nDrones fish here now") % tr(fish.zone.name), COMBO_COLOR, 1.6)
 		Sfx.play(&"ding", 1.0)
@@ -1889,7 +1932,7 @@ func _sync_shops() -> void:
 	if _boardwalk != null:
 		_boardwalk.setup(_pier_area())
 	if walk_area != null:
-		walk_area = PlayArea.new(Rect2(walk_area.rect.position.x, _walk_top(), walk_area.rect.size.x, walk_area.rect.end.y - _walk_top()))
+		walk_area = PlayArea.new(Rect2(walk_area.rect.position.x, _walk_top(), walk_area.rect.size.x, walk_area.rect.end.y - _walk_top()), walk_area.extra)
 	while _booths.size() < _booth_count():
 		var booth := Booth.new()
 		var cell := _booth_cell(_booths.size())
@@ -2335,7 +2378,7 @@ func _point_tutorial_at(ground: Vector2) -> void:
 ## the beach or once the zone is charted (its name shows in the location label), and it steps
 ## aside while the tutorial's card shows (_update_tutorial).
 func _update_hud() -> void:
-	_chart_wanted = _wader_zone != null and not Charting.is_charted(GameState.state, _wader_zone)
+	_chart_wanted = _wader_zone != null and not _wader_zone.secret and not Charting.is_charted(GameState.state, _wader_zone)
 	if not _chart_wanted:
 		_chart_label.hide()
 		return

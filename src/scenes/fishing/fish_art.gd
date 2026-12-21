@@ -48,6 +48,7 @@ const MOTIONS: Dictionary[String, Motion] = {
 	"green_sea_turtle": Motion.PADDLE, "leatherback_turtle": Motion.PADDLE, "loggerhead_turtle": Motion.PADDLE,
 	"knysna_seahorse": Motion.WAVE, "leafy_seadragon": Motion.WAVE, "weedy_seadragon": Motion.WAVE,
 	"giant_isopod": Motion.WAVE, "japanese_spider_crab": Motion.CRAWL, "chambered_nautilus": Motion.TENTACLES,
+	"palau_nautilus": Motion.TENTACLES, "golden_jellyfish": Motion.PULSE,
 	"moon_jellyfish": Motion.PULSE, "lions_mane_jellyfish": Motion.PULSE, "blubber_jellyfish": Motion.PULSE,
 	"nomuras_jellyfish": Motion.PULSE, "portuguese_man_o_war": Motion.TENTACLES, "vampire_squid": Motion.TENTACLES,
 	"common_octopus": Motion.TENTACLES, "curled_octopus": Motion.TENTACLES, "giant_pacific_octopus": Motion.TENTACLES,
@@ -164,14 +165,22 @@ const PHOTOPHORES: Dictionary[String, Array] = {
 		Vector3(0.74, 0.3, 0.045), Vector3(0.74, 0.66, 0.045)], Color(0.45, 0.8, 1.0)],
 	# The light organs on its eyes.
 	"colossal_squid": [[Vector3(0.567, 0.55, 0.02)], Color(0.55, 0.9, 1.0)],
+	# The big bean-shaped organ under its eye, full of glowing bacteria.
+	"flashlight_fish": [[Vector3(0.79, 0.585, 0.09)], Color(0.6, 0.95, 1.0)],
+}
+## Light organs that blink off now and then (the flashlight fish flips its organs down into a
+## pocket): seconds lit, then seconds dark (SwimmingFish).
+const BLINKING: Dictionary[String, Vector2] = {
+	"flashlight_fish": Vector2(2.2, 0.35),
 }
 const JELLYFISH: Array[String] = [
-	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish",
+	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "golden_jellyfish",
 ]
 ## Drifters that hang upright whichever way they move (the jellyfish and the man o' war's float
 ## over its tentacles): never turned, tilted or mirrored, only their bell or tentacles move.
 const UPRIGHT: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "portuguese_man_o_war",
+	"golden_jellyfish",
 ]
 ## Jellyfish pulse slower and softer than octopuses, all the time: rate, how much the bell narrows
 ## at its rim and grows taller (shares of its size). Their tentacles wave like an octopus's arms:
@@ -189,6 +198,7 @@ const JELLY_TENTACLE_SPREAD := 7.0
 const JELLY_BELLS: Dictionary[String, Vector2] = {
 	"moon_jellyfish": Vector2(0.42, 0.45), "lions_mane_jellyfish": Vector2(0.5, 0.42),
 	"blubber_jellyfish": Vector2(0.38, 0.47), "nomuras_jellyfish": Vector2(0.45, 0.37),
+	"golden_jellyfish": Vector2(0.5, 0.4),
 }
 ## Arms that wiggle while the shell, mantle or float keeps still, per species: where the arms start
 ## and the farthest arm tip (shares of the sprite), a point in the shell, mantle or float (only
@@ -199,6 +209,7 @@ const TENTACLES: Dictionary[String, Array] = {
 	"ammonite": [Vector2(0.5, 0.55), Vector2(0.08, 0.55), Vector2(0.72, 0.5), 0.1, 0.06, 0.25, 0.6],
 	"belemnite": [Vector2(0.4, 0.45), Vector2(0.08, 0.45), Vector2(0.7, 0.45), 0.05, 0.05, 0.3, 0.6],
 	"chambered_nautilus": [Vector2(0.6, 0.55), Vector2(0.92, 0.65), Vector2(0.3, 0.5), 0.2, 0.05, 0.2, 0.5],
+	"palau_nautilus": [Vector2(0.65, 0.6), Vector2(0.93, 0.65), Vector2(0.3, 0.5), 0.2, 0.05, 0.2, 0.5],
 	"vampire_squid": [Vector2(0.45, 0.45), Vector2(0.08, 0.5), Vector2(0.85, 0.45), 0.1, 0.05, 0.3, 0.5],
 	"giant_squid": [Vector2(0.5, 0.42), Vector2(0.03, 0.5), Vector2(0.8, 0.4), 0.03, 0.03, 0.2, 0.6],
 	"colossal_squid": [Vector2(0.5, 0.45), Vector2(0.06, 0.42), Vector2(0.8, 0.45), 0.03, 0.035, 0.25, 0.5],
@@ -283,6 +294,11 @@ func lure_point(length: float, phase: float = 0.0, swim: float = 0.0) -> Vector2
 ## True if the species has glowing light organs on its sprite (PHOTOPHORES).
 func has_photophores() -> bool:
 	return body != null and PHOTOPHORES.has(species.id)
+
+
+## Seconds the light organs stay lit and dark in turn, or zero if they glow all the time.
+func photophore_blink() -> Vector2:
+	return BLINKING.get(species.id, Vector2.ZERO)
 
 
 ## The colour of the light organs' glow.

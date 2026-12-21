@@ -72,9 +72,10 @@ func _refresh() -> void:
 
 
 ## A location's title with how many of its species were caught, then a card for each species
-## living there: by the first zone they appear in (from the shore outwards), then smallest first.
+## living there: by the first zone they appear in (from the shore outwards, the hidden zone
+## last), then smallest first.
 func _add_location_section(location: LocationDef) -> void:
-	var zones := DataRegistry.zones_in(location.id)
+	var zones := DataRegistry.fish_zones_in(location.id)
 	var first_zone := {}
 	for index in zones.size():
 		for species_id: String in zones[index].spawns:
@@ -314,13 +315,13 @@ func _where_found(def: SpeciesDef) -> String:
 
 
 ## The (translated) names of the zones at a location where the species lives, those where it
-## only comes at night marked so.
+## only comes at night marked so. A hidden zone (Grotto) is "???" until the player found it.
 func _zones_in(def: SpeciesDef, location_id: String) -> Array[String]:
 	var zones: Array[String] = []
-	for zone in DataRegistry.zones:
-		if zone.location != location_id:
-			continue
-		if zone.spawns.has(def.id):
+	for zone in DataRegistry.fish_zones_in(location_id):
+		if zone.secret and zone.spawns.has(def.id):
+			zones.append(tr(zone.name) if Grotto.found(GameState.state) else "???")
+		elif zone.spawns.has(def.id):
 			zones.append(tr(zone.name))
 		elif zone.night_spawns.has(def.id):
 			zones.append(tr("%s (at night)") % tr(zone.name))

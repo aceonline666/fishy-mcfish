@@ -240,7 +240,7 @@ func _update_water_depth() -> void:
 	var shader_material := material as ShaderMaterial
 	if shader_material != null:
 		shader_material.set_shader_parameter("depth", SeaDepth.depth(ground_position.y))
-		shader_material.set_shader_parameter("abyss", SeaDepth.abyss(ground_position.y))
+		shader_material.set_shader_parameter("abyss", SeaDepth.dark(ground_position))
 		shader_material.set_shader_parameter("light", light)
 		# A leaping fish sheds the water's tint as it rises out of it (a cut at a waterline would
 		# run straight across the tilted body).
@@ -319,7 +319,7 @@ func puff_up() -> void:
 ## How bright glowing mucus shines here and now: faint by day near the surface, full at night
 ## and in the deep.
 func mucus_strength() -> float:
-	return lerpf(MUCUS_DAY, 1.0, maxf(DayCycle.darkness(), SeaDepth.abyss(ground_position.y)))
+	return lerpf(MUCUS_DAY, 1.0, maxf(DayCycle.darkness(), SeaDepth.dark(ground_position)))
 
 
 ## Where the ink comes out on screen, in the coordinates of the fish's parent: on the side of
@@ -628,8 +628,15 @@ func _draw_lights() -> void:
 ## Light organs glow faintly by day and brightly at night and in the deep sea's dark, each
 ## twinkling a little out of step with its neighbours.
 func _draw_photophores() -> void:
-	var dark := maxf(DayCycle.darkness(), SeaDepth.abyss(ground_position.y))
+	var dark := maxf(DayCycle.darkness(), SeaDepth.dark(ground_position))
 	var strength := lerpf(PHOTOPHORE_DAY, 1.0, dark)
+	var blink := art.photophore_blink()
+	if blink != Vector2.ZERO:
+		# Dark for a moment every few seconds (fading out and in quickly), each fish in its own rhythm.
+		var period := (blink.x + blink.y) * (1.0 + 0.3 * sin(_flash_offset * 7.0))
+		var t := fposmod(_age + _flash_offset * period, period)
+		var off_start := period - blink.y
+		strength *= 1.0 - smoothstep(off_start - 0.06, off_start + 0.06, t) * (1.0 - smoothstep(period - 0.12, period, t))
 	var color := art.photophore_color()
 	var to_screen := _view_transform()
 	var index := 0

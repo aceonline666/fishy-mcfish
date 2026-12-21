@@ -398,7 +398,9 @@ func simulate(delta: float, area: PlayArea) -> void:
 	var shader_material := material as ShaderMaterial
 	shader_material.set_shader_parameter("waterline", waterline())
 	shader_material.set_shader_parameter("depth", SeaDepth.depth(ground_position.y))
-	shader_material.set_shader_parameter("abyss", SeaDepth.abyss(ground_position.y))
+	shader_material.set_shader_parameter("abyss", SeaDepth.dark(ground_position))
+	# The lamp's pool of light around the wader lights the figure too (Spotlight).
+	shader_material.set_shader_parameter("light", Spotlight.amount(ground_position, ground_position, light_dir, light_on))
 	_update_cover()
 	queue_redraw()
 	_overlay.queue_redraw()

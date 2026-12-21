@@ -101,7 +101,7 @@ func _shown_texts() -> Dictionary[String, bool]:
 	for def: SpeciesDef in DataRegistry.species.values():
 		texts[def.common_name] = true
 		texts[def.fun_fact] = true
-	for def in DataRegistry.zones:
+	for def in DataRegistry.zones + DataRegistry.secret_zones:
 		texts[def.name] = true
 	for def in DataRegistry.locations:
 		texts[def.name] = true

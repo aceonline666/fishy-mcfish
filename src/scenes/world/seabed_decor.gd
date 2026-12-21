@@ -27,6 +27,8 @@ const ZONE_PROPS: Dictionary[String, Array] = {
 	"sandbanks": [["sand_dollars", 110.0, 6], ["razor_clams", 100.0, 5]],
 	"open_sea": [["sea_cucumbers", 100.0, 4]],
 	"drop_off": [["wall_sponges", 110.0, 5], ["sea_fan", 95.0, 3]],
+	# The grotto (Grotto): sea fans and sponges on its walls and floor, like Palau's blue holes.
+	"blue_hole": [["sea_fan", 100.0, 5], ["wall_sponges", 110.0, 4], ["tube_sponge", 80.0, 3], ["coral_stones", 90.0, 3]],
 	"open_ocean": [["sea_cucumbers", 100.0, 4]],
 	"southern_ocean": [["sea_cucumbers", 100.0, 4], ["brittle_stars", 120.0, 4]],
 	"sagami_bay": [["sea_cucumbers", 100.0, 4], ["glass_sponge", 110.0, 3]],
@@ -144,6 +146,9 @@ var _time := 0.0
 ## Screen rectangles the giant kelp must not reach into: it stands among the fish, above the
 ## pier's layer, so it would hide the pier. Set before add_zone().
 var long_keep_clear: Array[Rect2] = []
+## Stretches of the east edge (ground y from, to) the edge rocks leave open: the way into the
+## Grotto. Set before add_edges().
+var east_gaps: Array[Vector2] = []
 ## What pushes the swaying props aside, set by the scene every frame: x, y = ground position,
 ## z = radius (ground units).
 var pushers := PackedVector3Array()
@@ -222,8 +227,43 @@ func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 			var entry: Array = props[index % props.size()]
 			index += 1
 			var ground := Vector2(edge_x + side * rng.randf_range(EDGE_OFFSET.x, EDGE_OFFSET.y), y)
-			_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.85, 1.15), 0.0))
+			if side < 0.0 or not east_gaps.any(func(gap: Vector2) -> bool: return y > gap.x and y < gap.y):
+				_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.85, 1.15), 0.0))
 			y += EDGE_SPACING * rng.randf_range(0.8, 1.2)
+	_sort_props()
+	queue_redraw()
+
+
+## Lines a cave (Grotto) with the edge rocks: both sides of the tunnel from the east edge's gap,
+## and the chamber all round except where the tunnel comes in. `spacing` is the distance between
+## rocks along a wall, `offset` how far outside it they lie (between the two values).
+func add_cave(tunnel: Rect2, chamber: Rect2, spacing: float, offset: Vector2, seed_value: int = 5) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var props: Array = EDGE_PROPS.get(water, EDGE_PROPS["temperate"])
+	var walls: Array[Array] = []
+	# Each wall: its start and end (ground) and the direction to its outside.
+	var tunnel_start := tunnel.position.x + EDGE_OFFSET.y + 40.0
+	walls.append([Vector2(tunnel_start, tunnel.position.y), Vector2(chamber.position.x, tunnel.position.y), Vector2.UP])
+	walls.append([Vector2(tunnel_start, tunnel.end.y), Vector2(chamber.position.x, tunnel.end.y), Vector2.DOWN])
+	walls.append([chamber.position, Vector2(chamber.end.x, chamber.position.y), Vector2.UP])
+	walls.append([Vector2(chamber.position.x, chamber.end.y), chamber.end, Vector2.DOWN])
+	walls.append([Vector2(chamber.end.x, chamber.position.y), chamber.end, Vector2.RIGHT])
+	walls.append([chamber.position, Vector2(chamber.position.x, tunnel.position.y), Vector2.LEFT])
+	walls.append([Vector2(chamber.position.x, tunnel.end.y), Vector2(chamber.position.x, chamber.end.y), Vector2.LEFT])
+	var index := 0
+	for wall in walls:
+		var from: Vector2 = wall[0]
+		var to: Vector2 = wall[1]
+		var outside: Vector2 = wall[2]
+		var length := from.distance_to(to)
+		var along := rng.randf_range(0.0, spacing * 0.5)
+		while along <= length:
+			var entry: Array = props[index % props.size()]
+			index += 1
+			var ground := from.lerp(to, along / maxf(length, 1.0)) + outside * rng.randf_range(offset.x, offset.y)
+			_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.9, 1.2), 0.0))
+			along += spacing * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()
 
@@ -276,7 +316,7 @@ func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float) 
 	# The shader reads the depth from the colour (the waterline is at ground y 0).
 	# Glowing props pass the height of their light (seabed_props.gdshader).
 	var light_height: float = (GLOWS[prop_name][0] as Vector2).y if GLOWS.has(prop_name) else 0.0
-	prop.tint = Color(SeaDepth.depth(ground.y), SeaDepth.abyss(ground.y), light_height)
+	prop.tint = Color(SeaDepth.depth(ground.y), SeaDepth.dark(ground), light_height)
 	return prop
 
 
@@ -387,6 +427,9 @@ func _draw() -> void:
 ## Draws a prop on `canvas`, shifted by `offset` (a node of its own stands at the prop's foot).
 func _draw_prop(canvas: CanvasItem, prop: Prop, offset: Vector2) -> void:
 	var tint := prop.tint
+	if SeaDepth.cave_all > 0.0:
+		# Inside a cave the world outside goes dark too.
+		tint.g = maxf(tint.g, SeaDepth.in_cave(prop.ground))
 	var lit := Spotlight.amount(prop.ground, light_origin, light_dir, light_on)
 	if lit > 0.0:
 		# In the spotlight the water's tint and the deep sea's dark lift.

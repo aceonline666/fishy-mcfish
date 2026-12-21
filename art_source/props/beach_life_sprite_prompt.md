@@ -9,7 +9,7 @@ Birds resting on the beach's free sand, crabs walking about, palm trees and wash
       (the *_rest sprites go to assets/sprites/birds)
     python tools/extract_magenta_sheet.py art_source/props/beach_birds_sheet.png <tmp> 4 2 x1 x2 x3 x4 x5 x6 x7 palm_tree --scale=0.75
       (only palm_tree, to assets/sprites/props: it is shown big)
-    python tools/extract_magenta_sheet.py art_source/props/beach_crabs_sheet.png assets/sprites/props 4 2 shore_crab_1 shore_crab_2 ghost_crab_1 ghost_crab_2 horseshoe_crab_1 horseshoe_crab_2 crab_burrow seaweed_heap --scale=0.33
+    python tools/extract_magenta_sheet.py art_source/props/beach_crabs_sheet.png assets/sprites/props 4 2 shore_crab_1 shore_crab_2 ghost_crab_1 ghost_crab_2 x5 x6 crab_burrow seaweed_heap --scale=0.33
 
 Flaws accepted: the Rhamphorhynchus got a small head crest it did not have, and the crabs' two
 walking poses differ only a little (the game adds a bob).
@@ -70,3 +70,33 @@ walking poses differ only a little (the game adds a bob).
 > shadows on the ground, no sand around the crabs.
 >
 > Do not draw: water, text, labels, numbers, a frame. Eight sprites only, nothing cropped.
+
+## 3. The horseshoe crab from above (`horseshoe_crab_top.png`)
+
+The sheet's horseshoe crab (5 and 6) faced the viewer and could only slide sideways, so it was
+redrawn from straight above; `BeachLife` lays it flat on the ground and turns it the way it walks.
+Attached: `beach_crabs_sheet.png` shrunk to 768 px wide. Cut with
+
+    python tools/extract_magenta_sheet.py art_source/props/horseshoe_crab_top.png assets/sprites/props 1 1 horseshoe_crab_top --scale=0.25
+
+> One sprite for a cozy mobile idle game about catching fish at a beach. Match the painted cartoon
+> style, the bold dark outline weight, the colour palette and the light direction (from the upper
+> left) of the attached sheet exactly, in particular its horseshoe crab (the two drawings in the
+> bottom row, left).
+>
+> Draw ONE HORSESHOE CRAB (Limulus) seen STRAIGHT FROM ABOVE (a top-down view, looking straight
+> down on its back, not at a slant), its head pointing straight UP towards the top of the picture
+> and its long straight tail spine pointing straight DOWN, the whole animal exactly symmetric about
+> a vertical line through its middle: the smooth domed olive-brown horseshoe-shaped front shell
+> (the rounded front edge at the top), two small compound eyes on its sides as small dark bumps, a
+> low ridge along its middle, the hinged rear part (abdomen) behind it with short movable spines
+> along both of its edges, then the tail spine. Only the tips of a few walking legs peek out under
+> the edges of the shell, the same on both sides. Cute but anatomically accurate: no face, no
+> extra eyes.
+>
+> Canvas 1024 x 1024 px; the crab centred, about 380 px wide and, with the tail spine, about 800 px
+> long, at least 60 px inside the canvas on every side.
+>
+> Background: a perfectly flat, uniform magenta #FF00FF everywhere, with no gradient, texture,
+> vignette or border. Never use magenta on the crab. No shadow on the ground, no sand, no water,
+> no text.

@@ -127,6 +127,10 @@ CREATURES = [
     ("curled_octopus", "octopus", "an orange-red octopus with a single row of suckers on each arm, only the arm tips curled"),
     ("giant_squid", "ceph", "a huge red squid: the long mantle with its fins leads, the eight arms and two very long tentacles trail behind"),
     ("chambered_nautilus", "ceph", "a coiled shell with brown-orange tiger stripes, the many short tentacles poking out at the opening"),
+    ("palau_nautilus", "ceph", "a large smooth coiled shell, cream-white with broad red-brown flame stripes that stop well before the opening (the last part of the shell near the opening plain cream), a dark hood over the opening, a big plain eye under the hood, and the many short pale tentacles poking out at the opening"),
+    ("golden_sweeper", "fish", "a small, glassy golden-yellow fish, a deep, short head with a big eye and an upturned mouth, the body tapering to a slender tail root, the belly a little see-through, a small dorsal fin high in front, a long anal fin along the rear belly, a small forked tail"),
+    ("blotcheye_soldierfish", "fish", "bright red with silvery-pink scale edges, a dark red-brown bar on the gill cover behind the very big dark eye, a spiny dorsal fin with white tips on its spines, the leading edges of the fins white, a deep oval body and a forked red tail"),
+    ("flashlight_fish", "fish", "a small, deep-bodied, almost black fish with a blunt head, a large bean-shaped light organ under each eye that glows pale blue-white, a big eye, two separate dorsal fins (a spiny one and a soft one), thin white lines at the bases of the dorsal and anal fins, and a forked tail"),
     ("vampire_squid", "ceph", "swimming level to the left in a plain side view (not upright, not facing the viewer): dark red-black. From left to right: the smooth, rounded tip of the mantle (no mouth, no beak, no nose and no face on it: the mouth is hidden in the middle of the arms), then the two ear-like fins on the mantle, one up and one down, then the head with one very big blue eye, clearly behind the fins (further right than the fins, where the mantle meets the arms, never in front of the fins), then the eight arms joined by a cloak-like dark web, trailing to the right"),
     ("southern_blue_ringed_octopus", "octopus", "a small yellow-brown octopus covered in bright blue rings"),
     ("chokka_squid", "ceph", "a slim, pale pinkish-white squid sprinkled with fine red-brown spots, long diamond-shaped fins along the rear half of the mantle, eight arms and two longer tentacles"),
@@ -139,6 +143,7 @@ CREATURES = [
     # Jellyfish
     ("lions_mane_jellyfish", "jelly", "a big orange-red bell, masses of long hair-like tentacles"),
     ("moon_jellyfish", "jelly", "a clear pale-blue bell with four violet rings (a flower pattern), short fringe tentacles"),
+    ("golden_jellyfish", "jelly", "a rounded golden-orange bell with small pale spots, no tentacles at the rim, and eight thick frilly mouth arms below the bell, each ending in a short club-shaped tip"),
     ("blubber_jellyfish", "jelly", "a pale violet-blue bell, frilly mouth arms, no long tentacles"),
     ("nomuras_jellyfish", "jelly", "an enormous cream-brown bell, thick frilly mouth arms"),
     ("portuguese_man_o_war", "jelly", "a blue-violet gas float like a sail with a pink crest on top, long blue stinging tentacles below"),

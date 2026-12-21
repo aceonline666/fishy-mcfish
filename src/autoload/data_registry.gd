@@ -21,6 +21,8 @@ var net_levels: Array[LevelDef] = []
 var locations: Array[LocationDef] = []
 ## Depth zones of all locations, grouped by location and ordered from the shore outwards.
 var zones: Array[ZoneDef] = []
+## Hidden zones (ZoneDef.secret), at most one per location: the Coral Reef's blue hole (Grotto).
+var secret_zones: Array[ZoneDef] = []
 ## Goals, in the order shown.
 var achievements: Array[AchievementDef] = []
 var errors: PackedStringArray = []
@@ -66,6 +68,23 @@ func zones_in(location_id: String) -> Array[ZoneDef]:
 	return result
 
 
+## The location's hidden zone (ZoneDef.secret), or null.
+func secret_zone(location_id: String) -> ZoneDef:
+	for zone in secret_zones:
+		if zone.location == location_id:
+			return zone
+	return null
+
+
+## The zones whose fish count for a location (the Fishpedia, the world map): its depth zones and
+## its hidden one.
+func fish_zones_in(location_id: String) -> Array[ZoneDef]:
+	var result := zones_in(location_id)
+	var hidden := secret_zone(location_id)
+	if hidden != null:
+		result.append(hidden)
+	return result
+
 func _load_locations(path: String) -> void:
 	locations.clear()
 	var table := CsvTable.load_file(path)
@@ -91,6 +110,7 @@ func _load_achievements(path: String) -> void:
 
 func _load_zones(path: String) -> void:
 	zones.clear()
+	secret_zones.clear()
 	var table := CsvTable.load_file(path)
 	errors.append_array(table.errors)
 	for i in table.rows.size():
@@ -100,6 +120,11 @@ func _load_zones(path: String) -> void:
 			continue
 		if location(zone.location) == null:
 			errors.append("%s: unknown location '%s'" % [where, zone.location])
+			continue
+		if zone.secret:
+			if secret_zone(zone.location) != null:
+				errors.append("%s: location '%s' has more than one secret zone" % [where, zone.location])
+			secret_zones.append(zone)
 			continue
 		zones.append(zone)
 	zones.sort_custom(func(a: ZoneDef, b: ZoneDef) -> bool:

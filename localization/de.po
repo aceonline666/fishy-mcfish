@@ -1776,3 +1776,39 @@ msgstr "Neue Drohne!"
 
 msgid "Basket full!"
 msgstr "Korb voll!"
+
+msgid "Blue hole"
+msgstr "Blaues Loch"
+
+msgid "Find the hidden cave in the reef wall"
+msgstr "Finde die versteckte Höhle in der Riffwand"
+
+msgid "Golden sweeper"
+msgstr "Goldener Beilbauchfisch"
+
+msgid "By day, sweepers crowd into reef caves in dense golden clouds; at night they leave to feed on plankton."
+msgstr "Tagsüber drängen sich Beilbauchfische in dichten goldenen Wolken in Riffhöhlen; nachts schwärmen sie aus, um Plankton zu fressen."
+
+msgid "Blotcheye soldierfish"
+msgstr "Weißsaum-Soldatenfisch"
+
+msgid "Its huge eyes are made for the dark: soldierfish hide in caves by day and hunt at night."
+msgstr "Seine riesigen Augen sind für die Dunkelheit gemacht: Soldatenfische verstecken sich tagsüber in Höhlen und jagen nachts."
+
+msgid "Splitfin flashlight fish"
+msgstr "Blitzlichtfisch"
+
+msgid "Glowing bacteria live in a patch under each eye; the fish blinks by flipping the patches down into a pocket."
+msgstr "In einem Fleck unter jedem Auge leben leuchtende Bakterien; der Fisch blinkt, indem er die Flecken in eine Hauttasche klappt."
+
+msgid "Golden jellyfish"
+msgstr "Goldene Qualle"
+
+msgid "Millions live in Palau's Jellyfish Lake; tiny algae inside them feed them, so they follow the sun across the lake every day."
+msgstr "Millionen leben im Quallensee von Palau; winzige Algen in ihrem Körper ernähren sie, darum folgen sie jeden Tag der Sonne über den See."
+
+msgid "Palau nautilus"
+msgstr "Palau-Nautilus"
+
+msgid "The largest living nautilus, found only around Palau; by day it rests deep on the reef wall and rises at night."
+msgstr "Der größte lebende Nautilus, nur bei Palau zu finden; tagsüber ruht er tief an der Riffwand und steigt nachts auf."

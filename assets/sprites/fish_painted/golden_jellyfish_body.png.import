@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b20fbr4cfgmrb"
-path="res://.godot/imported/horseshoe_crab_1.png-26a0807665fca8aa0fa3aee00b9526bf.ctex"
+uid="uid://c4iyadgcsp48q"
+path="res://.godot/imported/golden_jellyfish_body.png-da5018ab0cb29e3831ec04c53b8c562f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/props/horseshoe_crab_1.png"
-dest_files=["res://.godot/imported/horseshoe_crab_1.png-26a0807665fca8aa0fa3aee00b9526bf.ctex"]
+source_file="res://assets/sprites/fish_painted/golden_jellyfish_body.png"
+dest_files=["res://.godot/imported/golden_jellyfish_body.png-da5018ab0cb29e3831ec04c53b8c562f.ctex"]
 
 [params]
 

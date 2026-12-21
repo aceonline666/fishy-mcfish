@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	# The shader reads the depth from the colour, as for SeabedDecor's props.
-	var tint := Color(SeaDepth.depth(ground.y), SeaDepth.abyss(ground.y), 0.0, _alpha)
+	var tint := Color(SeaDepth.depth(ground.y), SeaDepth.dark(ground), 0.0, _alpha)
 	draw_texture_rect(TEXTURE, Rect2(Vector2(-_size.x * 0.5, -_size.y * (1.0 - BASE)), _size), false, tint)
 
 

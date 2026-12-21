@@ -44,6 +44,7 @@ const float CURRENT_FADE = 160.0;
 uniform float sun = 1.0;
 #include "res://src/shaders/spotlight.gdshaderinc"
 #include "res://src/shaders/waves.gdshaderinc"
+#include "res://src/shaders/cave.gdshaderinc"
 
 // The heavy swell of the open sea is drawn on the surface, over the fish: swell.gdshader.
 
@@ -97,7 +98,8 @@ void fragment() {
 			color = mix(color, vec3(0.85, 1.0, 1.0), lane * dash * 0.3 * current * (1.0 - depth * 0.5));
 		}
 		color = mix(color, vec3(0.85, 1.0, 1.0), clamp(caustics * 0.22 * sun * (1.0 - depth * 0.6), 0.0, 1.0));
-		float dark = smoothstep(abyss_start, abyss_end, d);
+		// The deep sea's dark, or a cave's (SeaDepth).
+		float dark = max(smoothstep(abyss_start, abyss_end, d), cave_dark(g));
 		color = mix(color, abyss_color.rgb, dark * 0.92 * (1.0 - lit * 0.85));
 		// The beam itself shows a little in the dark water.
 		color += vec3(0.05, 0.08, 0.08) * lit * dark;

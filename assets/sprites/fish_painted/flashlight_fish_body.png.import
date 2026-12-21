@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bp0vdjnlfnq8d"
-path="res://.godot/imported/horseshoe_crab_2.png-51ce1b723cc70a26e9653b1b599148b2.ctex"
+uid="uid://7s4ibp42iydp"
+path="res://.godot/imported/flashlight_fish_body.png-83ace92b919d3b7672cbd5ff69c4f2b5.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/props/horseshoe_crab_2.png"
-dest_files=["res://.godot/imported/horseshoe_crab_2.png-51ce1b723cc70a26e9653b1b599148b2.ctex"]
+source_file="res://assets/sprites/fish_painted/flashlight_fish_body.png"
+dest_files=["res://.godot/imported/flashlight_fish_body.png-83ace92b919d3b7672cbd5ff69c4f2b5.ctex"]
 
 [params]
 

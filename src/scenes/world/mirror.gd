@@ -65,3 +65,4 @@ func show_light(glint: DayClock.Glint, at: Vector2, shore_y: float, view_size: V
 	params.set_shader_parameter("shore_y", shore_y)
 	params.set_shader_parameter("abyss_start", SeaDepth.ABYSS_START)
 	params.set_shader_parameter("abyss_end", SeaDepth.ABYSS_END)
+	SeaDepth.apply_cave(params)

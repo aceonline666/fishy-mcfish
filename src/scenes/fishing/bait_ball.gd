@@ -67,7 +67,7 @@ func set_water_colors(shallow: Color, deep: Color, clarity: float) -> void:
 	shader_material.set_shader_parameter("deep_color", deep)
 	shader_material.set_shader_parameter("clarity", clarity)
 	shader_material.set_shader_parameter("depth", SeaDepth.depth(ground_position.y))
-	shader_material.set_shader_parameter("abyss", SeaDepth.abyss(ground_position.y))
+	shader_material.set_shader_parameter("abyss", SeaDepth.dark(ground_position))
 	material = shader_material
 
 
@@ -113,7 +113,7 @@ func _placed() -> Array[Array]:
 
 ## A soft light on every fish, twinkling out of step, faint by day.
 func _draw_glimmer() -> void:
-	var strength := lerpf(GLIMMER_DAY, 1.0, maxf(DayCycle.darkness(), SeaDepth.abyss(ground_position.y)))
+	var strength := lerpf(GLIMMER_DAY, 1.0, maxf(DayCycle.darkness(), SeaDepth.dark(ground_position)))
 	var color := _art.photophore_color()
 	for entry in _placed():
 		var sardine: Sardine = entry[2]

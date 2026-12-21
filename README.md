@@ -86,6 +86,18 @@ about every five minutes swims along the far (south) edge of the last zone, outs
 can swim in, whether the wader is there or not. A
 sighting counts five seconds later, so the goal banner does not spoil the moment.
 
+**The blue hole** (`src/sim/grotto.gd`): the Coral Reef's secret level, after Palau's reef caves
+(the Blue Holes, Chandelier Cave) and its Jellyfish Lake. In the Drop-off, a gap in the rocks
+along the east edge opens into a tunnel and a cave chamber beyond. Under its rock the water is as
+dark as the deep sea (`SeaDepth.in_cave`, `src/shaders/cave.gdshaderinc`), and the further the
+wader swims in, the darker the world outside gets, so only the cave shows; the headlamp switches
+on, and daylight falls through a hole in the roof into the middle of the chamber. Its fish live
+nowhere else: golden sweepers, blotcheye soldierfish, flashlight fish (whose light organs blink),
+golden jellyfish and the Palau nautilus. They are the location's hidden zone (`blue_hole`, the
+`secret` column of `data/zones.csv`): not a depth zone, not charted, never fished by drones. In the
+Fishpedia their place shows as "???" until the player has been inside; the first visit reaches
+the secret goal "Blue hole".
+
 **The story's end** (`src/sim/finale.gd`): seven messages in bottles, one per location, tell
 what became of the wader's father, lost at sea. The last one, in the Jurassic Sea, says he keeps a
 fire burning. Once it is read, the invisible wall at the west end of that beach opens on the rows
@@ -343,7 +355,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area. Discuss what should happen in that secret level.
 - There needs to be a southern border that explains why you cannot walk any deeper. Maybe we generate some trench sprite or some huge rocks. Also the stone barrier is currently very uniformly and should have more variances. This doesn't look very naturally. Some new sprites should be generated.
 - More species for the existing locations:
   - Hammerhead Shark
