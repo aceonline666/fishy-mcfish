@@ -1,6 +1,6 @@
 # Google Play Console – Fishy McFish
 
-Texts and answers for the Play Console, taken from the game as it is (premium, no ads, no
+Texts and answers for the Play Console, taken from the game as it is (free, no ads, no
 in-app purchases, no data collected, offline). The image prompts are in
 `art_source/play_store/prompts.md`.
 
@@ -39,7 +39,7 @@ Seven locations, each with six zones and its own beach business: North Sea, Cora
 COLLECT THEM ALL
 127 real species, hand-painted, each with facts in the Fishpedia. Goals with coin rewards keep you busy along the way.
 
-- Pay once: no ads, no in-app purchases
+- Free: no ads, no in-app purchases
 - Plays offline, no account needed
 - Progress continues while the game is closed
 - English and German
@@ -80,7 +80,7 @@ Sieben Orte mit je sechs Zonen und einem eigenen Strandgeschäft: Nordsee, Koral
 SAMMEL SIE ALLE
 127 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia. Ziele mit Münzbelohnungen begleiten dich unterwegs.
 
-- Einmal zahlen: keine Werbung, keine In-App-Käufe
+- Kostenlos: keine Werbung, keine In-App-Käufe
 - Offline spielbar, kein Konto nötig
 - Fortschritt läuft weiter, wenn das Spiel geschlossen ist
 - Deutsch und Englisch
@@ -100,12 +100,11 @@ SAMMEL SIE ALLE
 - **App or game**: Game
 - **Category**: Casual (alternatively Simulation)
 - **Tags**: Idle, Fishing, Casual, Simulation, Offline, Single player, Cartoon (pick from Google's list, max. 5)
-- **Free or paid**: Paid. Needs a payments profile (merchant account). Choose this carefully:
-  a free app can never be made paid later.
+- **Free or paid**: Free. A free app can never be made paid later.
 - **Contact email**: aceonline@gmx.de (shown publicly)
 - **Website**: optional
-- **Trader status (EU)**: if you sell a paid app you are a trader, and Play shows your name,
-  address and email on the listing.
+- **Trader status (EU)**: Play asks every developer. A free app that earns nothing need not
+  make you a trader; traders have their name, address and email shown on the listing.
 
 ## App content (Policy → App content)
 
