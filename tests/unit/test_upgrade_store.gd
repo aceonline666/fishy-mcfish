@@ -266,3 +266,15 @@ func test_travelling_from_the_map_in_the_shop_rebuilds_the_beach() -> void:
 	_store.world_map.travel_chosen.emit(reef)
 	assert_eq(GameState.state.current_location, reef.id)
 	assert_signal_emitted(_store, "rebuild_requested")
+
+
+func test_the_wader_stands_on_top_of_every_pad() -> void:
+	# The travel desk stands in front of the basket and travel pads: on them the wader must still
+	# be drawn above the pad, not sorted in behind the desk and under the slab.
+	for target: ActionSquare in _store._squares:
+		if not target.visible:
+			continue
+		for corner: Vector2 in [Vector2.ZERO, Vector2(-0.8, -0.8), Vector2(0.8, -0.8), Vector2(-0.8, 0.8), Vector2(0.8, 0.8)]:
+			_store.wader.ground_position = target.ground_center + corner * target.half_extents
+			await wait_process_frames(1)
+			assert_gt(_store.wader.z_index, Layers.PAD_TEXT, "above the pad %s at %s" % [target.id, corner])

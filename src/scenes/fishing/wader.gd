@@ -184,6 +184,10 @@ var covers: Array[Layers.Cover] = []
 var obstacles := PackedVector3Array()
 ## True while one of `covers` stands in front of the figure.
 var covered := false
+## Tells whether the wader stands on a pad (ground point -> bool). There it stays on its own
+## layer above the pads, even with something in front of it: covered, it would sink under the
+## pad's slab. Set by the gear shop (on the beach the wader goes behind a booth even on a pad).
+var on_pad: Callable
 ## Tells whether something on the water's surface above the swimming wader (IceFloes.hides())
 ## hides a screen rectangle; then the see-through copy shows above it. Set by the scene, if any.
 var surface_hides: Callable
@@ -429,7 +433,7 @@ func _off_obstacles(point: Vector2) -> Vector2:
 
 
 ## Drawn among the objects, behind the one in front, while one of `covers` hides part of the
-## figure; on its own layer above the pads otherwise. Its see-through copy shows above whatever
+## figure; on its own layer above the pads otherwise, and always while it stands on a pad. Its see-through copy shows above whatever
 ## covers it: on the wader's layer above the objects, on the surface layer under ice floes.
 func _update_cover() -> void:
 	var figure := Rect2(position + Vector2(-FIGURE_HALF_WIDTH, -FIGURE_HEIGHT), Vector2(FIGURE_HALF_WIDTH * 2.0, FIGURE_HEIGHT))
@@ -438,6 +442,8 @@ func _update_cover() -> void:
 		if cover.sort_y > position.y and cover.bounds.intersects(figure):
 			covered = true
 			break
+	if covered and on_pad.is_valid() and on_pad.call(ground_position):
+		covered = false
 	z_index = Layers.OBJECTS if covered else Layers.WADER
 	var under_surface: bool = not covered and swimming and surface_hides.is_valid() and surface_hides.call(figure)
 	_see_through.z_index = Layers.SURFACE if under_surface else Layers.WADER

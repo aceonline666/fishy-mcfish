@@ -222,6 +222,7 @@ func _ready() -> void:
 	wader.scoop_radius = Wader.SCOOP_RADIUS * (1.0 + NET_RADIUS_STEP * (site.net_level - 1))
 	for id in site.backpack:
 		wader.carried.append(FishArt.for_species(DataRegistry.species[id]))
+	wader.on_pad = _on_pad
 	wader.ground_position = ENTRY
 	wader.facing = Vector2(0.0, -1.0)
 	wader.position = Iso.to_screen(ENTRY)
@@ -567,6 +568,11 @@ func _set_purchase(target: ActionSquare, title: String, price: float, icon: Text
 	target.paid = GameState.here().build_progress.get(target.id, 0.0)
 	target.visible = price >= 0.0
 	target.disabled = false
+
+
+## True if a ground point is on a visible pad (Wader.on_pad).
+func _on_pad(ground: Vector2) -> bool:
+	return _squares.any(func(s: ActionSquare) -> bool: return s.visible and s.contains(ground))
 
 
 ## The visible pad the wader stands on.
