@@ -2,9 +2,9 @@ class_name GrottoScene
 extends Control
 ## The Coral Reef's secret level (Grotto) as a scene of its own, opened by main over the hidden
 ## fishing spot when the wader goes down the sinkhole in the drop-off. The wader comes down a
-## passage and a gap in the limestone wall into a dark cave chamber full of stalagmites, lit only by its
-## headlamp, by daylight falling through a hole in the roof (none at night) and by god rays falling
-## in at the passage's far end. The cave's own fish (the location's secret zone) swim there and are caught
+## passage from the west and a gap in the limestone wall into a dark cave chamber full of
+## stalagmites, lit only by its headlamp; daylight (none at night) and god rays fall in at the
+## passage's far end. The cave's own fish (the location's secret zone) swim there and are caught
 ## as on the spot, into the same basket (`live_well`). Swimming back up the passage ends the scene
 ## (`left`), and the spot takes the wader back. The first visit counts for the "Blue hole" goal.
 
@@ -35,7 +35,8 @@ const WAY_OUT_RADIUS := 130.0
 ## (RAY_*_SPEED, radians per second).
 const RAYS := 7
 const RAY_HEIGHT := 760.0
-const RAY_LEAN := Vector2(-110.0, 0.0)
+## (RAY_LEAN: ground units west of where they land, so they come in from the west.)
+const RAY_LEAN := 220.0
 const RAY_SPREAD := 170.0
 const RAY_REACH := Vector2(-50.0, 150.0)
 const RAY_WIDTH := Vector2(14.0, 34.0)
@@ -118,7 +119,7 @@ func _ready() -> void:
 	_world.scale = Vector2.ONE * zoom
 	Layers.put(_world, Layers.FLOOR)
 	add_child(_world)
-	# Under the rock everything is dark, except below the hole in the roof by day.
+	# Under the rock everything is dark, except at the way out by day.
 	_daylight = 1.0 - DayCycle.darkness()
 	SeaDepth.set_cave(Rect2(-100000.0, -100000.0, 200000.0, 200000.0), 1.0,
 			Vector3(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y, Grotto.SKYLIGHT.z * _daylight))
@@ -146,7 +147,7 @@ func _ready() -> void:
 	wader.ground_position = Grotto.START
 	wader.position = Iso.to_screen(wader.ground_position)
 	wader.ground_velocity = Vector2.ZERO
-	wader.facing = Vector2(0.0, 1.0)
+	wader.facing = Vector2(1.0, 0.0)
 	wader.in_water = true
 	wader.swimming = true
 	wader.zone_order = zone.order
@@ -348,10 +349,10 @@ func _draw_rays() -> void:
 	for i in RAYS:
 		var share := (i + 0.5) / RAYS
 		var phase := i * 2.39
-		var spot := Grotto.EXIT + Vector2((share - 0.5) * RAY_SPREAD, lerpf(RAY_REACH.x, RAY_REACH.y, fposmod(share * 2.7 + 0.3, 1.0)))
+		var spot := Grotto.EXIT + Vector2(lerpf(RAY_REACH.x, RAY_REACH.y, fposmod(share * 2.7 + 0.3, 1.0)), (share - 0.5) * RAY_SPREAD)
 		var sweep := sin(_time * RAY_SWEEP_SPEED + phase) * RAY_SWEEP
-		var land := Iso.to_screen(spot + Vector2(sweep, 0.0))
-		var from := Iso.to_screen(spot) + RAY_LEAN + Vector2(0.0, -RAY_HEIGHT)
+		var land := Iso.to_screen(spot + Vector2(0.0, sweep))
+		var from := Iso.to_screen(spot + Vector2(-RAY_LEAN, 0.0)) + Vector2(0.0, -RAY_HEIGHT)
 		var side := (land - from).orthogonal().normalized()
 		# Fading in and out slowly, with a quicker flicker over it.
 		var fade := clampf(0.55 + 0.6 * sin(_time * RAY_FADE_SPEED * (0.7 + share * 0.6) + phase * 1.3), 0.0, 1.0)

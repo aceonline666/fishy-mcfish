@@ -253,8 +253,8 @@ func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 
 
 ## Lines a cave (Grotto) all round with limestone (CAVE_WALL_PROPS), except where it must keep
-## clear (keep_clear(), call it first), and both sides of a passage leading north out of it
-## (leaving the north wall open where it comes in): `spacing` is the distance between them along a
+## clear (keep_clear(), call it first), and both sides of a passage leading west out of it
+## (leaving the west wall open where it comes in): `spacing` is the distance between them along a
 ## wall, `offset` how far outside the walkable rects they lie (between the two values).
 func add_cave(chamber: Rect2, spacing: float, offset: Vector2, passage: Rect2 = Rect2(), seed_value: int = 5) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -267,9 +267,9 @@ func add_cave(chamber: Rect2, spacing: float, offset: Vector2, passage: Rect2 = 
 		[chamber.position, Vector2(chamber.position.x, chamber.end.y), Vector2.LEFT],
 	]
 	if passage.has_area():
-		walls.append([passage.position, Vector2(passage.position.x, chamber.position.y), Vector2.LEFT])
-		walls.append([Vector2(passage.end.x, passage.position.y), Vector2(passage.end.x, chamber.position.y), Vector2.RIGHT])
-	var opening := passage.grow_individual(offset.y, 0.0, offset.y, 0.0)
+		walls.append([passage.position, Vector2(chamber.position.x, passage.position.y), Vector2.UP])
+		walls.append([Vector2(passage.position.x, passage.end.y), Vector2(chamber.position.x, passage.end.y), Vector2.DOWN])
+	var opening := passage.grow_individual(0.0, offset.y, 0.0, offset.y)
 	var index := 0
 	for wall in walls:
 		var from: Vector2 = wall[0]
@@ -281,7 +281,7 @@ func add_cave(chamber: Rect2, spacing: float, offset: Vector2, passage: Rect2 = 
 			var entry: Array = CAVE_WALL_PROPS[index % CAVE_WALL_PROPS.size()]
 			index += 1
 			var ground := from.lerp(to, along / maxf(length, 1.0)) + outside * rng.randf_range(offset.x, offset.y)
-			var in_opening := outside == Vector2.UP and opening.has_area() and ground.x > opening.position.x and ground.x < opening.end.x
+			var in_opening := outside == Vector2.LEFT and opening.has_area() and ground.y > opening.position.y and ground.y < opening.end.y
 			if not _in_keep_clear(ground) and not in_opening:
 				_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.9, 1.2), 0.0))
 			along += spacing * rng.randf_range(0.8, 1.2)

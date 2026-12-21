@@ -113,7 +113,9 @@ func test_the_first_visit_finds_the_goal_and_the_lamp_lights_the_dark() -> void:
 	assert_true(grotto.wader.has_headlamp())
 	assert_gt(grotto.wader.light_on, 0.0)
 	assert_gt(SeaDepth.dark(Grotto.CHAMBER.position + Vector2(60.0, 60.0)), 0.9)
-	assert_lt(SeaDepth.dark(Vector2(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y)), 0.1, "daylight through the roof")
+	assert_lt(SeaDepth.dark(Vector2(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y)), 0.1, "daylight at the way out")
+	assert_lt(Grotto.EXIT.distance_to(Vector2(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y)), Grotto.SKYLIGHT.z, "brightest at the way out")
+	assert_gt(SeaDepth.dark(Grotto.CHAMBER.get_center()), 0.9, "no light in the middle of the cave")
 
 
 func test_the_cave_fish_live_in_the_chamber() -> void:
@@ -140,7 +142,7 @@ func test_a_fish_caught_in_the_cave_goes_home_in_the_basket() -> void:
 	assert_true(GameState.state.species_caught.has(fish.species.id))
 
 
-func test_swimming_away_and_back_up_the_passage_leaves_the_grotto() -> void:
+func test_swimming_away_and_back_west_along_the_passage_leaves_the_grotto() -> void:
 	var spot := await _open("coral_reef", 3)
 	var grotto := await _enter(spot)
 	watch_signals(grotto)
@@ -149,7 +151,7 @@ func test_swimming_away_and_back_up_the_passage_leaves_the_grotto() -> void:
 	wader.walk_to(Grotto.CHAMBER.get_center())
 	await wait_seconds(3.0)
 	assert_signal_not_emitted(grotto, "left")
-	wader.walk_to(Grotto.EXIT + Vector2(0.0, -100.0))
+	wader.walk_to(Grotto.EXIT + Vector2(-100.0, 0.0))
 	await wait_seconds(5.0)
 	assert_signal_emitted(grotto, "left")
 
@@ -171,8 +173,8 @@ func test_the_cave_is_lined_and_filled_with_limestone() -> void:
 func test_the_wader_can_swim_a_grid_unit_out_of_the_chamber() -> void:
 	var spot := await _open("coral_reef", 3)
 	var grotto := await _enter(spot)
-	var deepest := grotto._walk_area.clamp_point(Grotto.MOUTH + Vector2(0.0, -1000.0), Wader.WALK_MARGIN)
-	assert_lte(deepest.y, Grotto.CHAMBER.position.y - Grid.UNIT)
+	var deepest := grotto._walk_area.clamp_point(Grotto.MOUTH + Vector2(-1000.0, 0.0), Wader.WALK_MARGIN)
+	assert_lte(deepest.x, Grotto.CHAMBER.position.x - Grid.UNIT)
 
 
 func test_the_stalagmites_are_in_the_waders_way() -> void:
