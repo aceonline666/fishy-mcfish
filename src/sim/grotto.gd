@@ -25,13 +25,16 @@ const ENTER_SECONDS := 0.6
 ## Inside the grotto scene, in its own ground: the chamber; the gap in its west wall (MOUTH) and
 ## how far the cave's stalagmites keep from it; the passage behind the gap, which the wader can
 ## swim into more than a grid unit beyond the chamber, and its far end, the way out (EXIT); where
-## the wader starts, in the passage. The way out only takes the wader once it has been further
+## the wader starts, in the passage. The passage reaches PASSAGE_OVERLAP into the chamber, more
+## than twice the wader's walk margin (PlayArea), or the wader cannot cross from one into the
+## other in small steps (at a phone's frame rate). The way out only takes the wader once it has been further
 ## than ARM_DISTANCE away from it. A sinkhole outside, the way out inside: Grotto.over() tells
 ## whether the wader is at it.
 const CHAMBER := Rect2(0.0, 2000.0, 1560.0, 1130.0)
 const MOUTH := Vector2(0.0, 2420.0)
 const EXIT_GAP := 150.0
-const PASSAGE := Rect2(-300.0, 2330.0, 320.0, 180.0)
+const PASSAGE_OVERLAP := 60.0
+const PASSAGE := Rect2(-300.0, 2330.0, 300.0 + PASSAGE_OVERLAP, 180.0)
 const EXIT := Vector2(-270.0, 2420.0)
 const START := Vector2(-40.0, 2420.0)
 const ARM_DISTANCE := 140.0

@@ -177,6 +177,19 @@ func test_the_wader_can_swim_a_grid_unit_out_of_the_chamber() -> void:
 	assert_lte(deepest.x, Grotto.CHAMBER.position.x - Grid.UNIT)
 
 
+func test_the_wader_crosses_from_the_passage_into_the_chamber_in_small_steps() -> void:
+	var spot := await _open("coral_reef", 3)
+	var grotto := await _enter(spot)
+	grotto.process_mode = Node.PROCESS_MODE_DISABLED
+	var wader := grotto.wader
+	var target := Grotto.MOUTH + Vector2(300.0, 0.0)
+	wader.walk_to(target)
+	# A phone's frames: short steps, from a standstill in the passage.
+	for frame in 600:
+		wader.simulate(1.0 / 120.0, grotto._walk_area)
+	assert_gt(wader.ground_position.x, Grotto.CHAMBER.position.x + 100.0, "into the chamber, at %s" % wader.ground_position)
+
+
 func test_the_stalagmites_are_in_the_waders_way() -> void:
 	var spot := await _open("coral_reef", 3)
 	var grotto := await _enter(spot)

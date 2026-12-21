@@ -2,7 +2,8 @@ class_name PlayArea
 extends RefCounted
 ## A rectangle of ground: the water fish swim in, or the whole walkable spot. The walkable spot
 ## can have more rects joined to it (`extra`, the passage out of the Grotto's chamber): they must overlap
-## where the wader passes from one to the next.
+## where the wader passes from one to the next, by more than twice the margin it is clamped with,
+## or a step shorter than the gap left between the shrunk rects snaps back.
 
 var rect: Rect2
 var extra: Array[Rect2] = []
