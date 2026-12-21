@@ -46,10 +46,10 @@ CAPTIONS = {
     "01_catch": {"en": "Catch real\nsea creatures", "de": "Fang echte\nMeerestiere"},
     "02_business": {"en": "Sell them at\nyour own booths", "de": "Verkauf sie an\ndeinen Ständen"},
     "04_open_sea": {"en": "Dive deeper for\nbigger fish", "de": "Tauch tiefer nach\ngrößeren Fischen"},
-    "06_reef": {"en": "Travel to five places\naround the world", "de": "Reise zu fünf Orten\nauf der Welt"},
+    "06_reef": {"en": "Travel to seven places\naround the world", "de": "Reise zu sieben Orten\nauf der Welt"},
     "05_deep_sea": {"en": "Explore the\ndeep sea", "de": "Erkunde\ndie Tiefsee"},
     "03_gear_shop": {"en": "Upgrade your net,\ntank and gear", "de": "Rüste Kescher, Becken\nund Ausrüstung auf"},
-    "08_fishpedia_detail": {"en": "Collect 86\nhand-painted species", "de": "Sammle 86\nhandgemalte Arten"},
+    "08_fishpedia_detail": {"en": "Collect 127\nhand-painted species", "de": "Sammle 127\nhandgemalte Arten"},
     "10_map": {"en": "A beach business\nin every place", "de": "Ein Strandgeschäft\nan jedem Ort"},
 }
 

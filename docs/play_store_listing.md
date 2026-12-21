@@ -34,10 +34,10 @@ AUTOMATE
 Chart a zone and send a drone out to fish it for you. Drones only catch species you have caught yourself, and they keep filling your tanks while you are away.
 
 TRAVEL THE WORLD
-Five locations, each with six zones and its own beach business: North Sea, Coral Reef, Australia, Japan and South Africa.
+Seven locations, each with six zones and its own beach business: North Sea, Coral Reef, Australia, Japan, South Africa, Antarctica and the Jurassic Sea.
 
 COLLECT THEM ALL
-86 real species, hand-painted, each with facts in the Fishpedia. Goals with coin rewards keep you busy along the way.
+127 real species, hand-painted, each with facts in the Fishpedia. Goals with coin rewards keep you busy along the way.
 
 - Play for free: no ads, no in-app purchases
 - Plays offline, no account needed
@@ -75,10 +75,10 @@ AUTOMATISIERE
 Kartiere eine Zone und schick eine Drohne los, die dort für dich fischt. Drohnen fangen nur Arten, die du selbst schon gefangen hast, und füllen deine Becken auch, während du weg bist.
 
 REISE UM DIE WELT
-Fünf Orte mit je sechs Zonen und einem eigenen Strandgeschäft: Nordsee, Korallenriff, Australien, Japan und Südafrika.
+Sieben Orte mit je sechs Zonen und einem eigenen Strandgeschäft: Nordsee, Korallenriff, Australien, Japan, Südafrika, Antarktis und Jurameer.
 
 SAMMEL SIE ALLE
-86 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia. Ziele mit Münzbelohnungen begleiten dich unterwegs.
+127 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia. Ziele mit Münzbelohnungen begleiten dich unterwegs.
 
 - Kostenlos spielen: keine Werbung, keine In-App-Käufe
 - Offline spielbar, kein Konto nötig

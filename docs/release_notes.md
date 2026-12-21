@@ -10,9 +10,11 @@ Newest first. The "What's new" block of each version is pasted into Play Console
 ```
 <en-US>
 • Fixed: on phones, the wader could get stuck at the entrance of the secret cave in the Coral Reef.
+• Fixed: in the gear shop you now always stand on top of the basket and travel pads.
 </en-US>
 <de-DE>
 • Behoben: Auf Handys konnte man am Eingang der geheimen Höhle im Korallenriff hängen bleiben.
+• Behoben: Im Ausrüstungsladen stehst du jetzt immer auf den Feldern für Korb und Reise.
 </de-DE>
 ```
 
@@ -22,6 +24,10 @@ Newest first. The "What's new" block of each version is pasted into Play Console
   margin, so a 20-unit strip at the entrance belonged to neither; at a phone's frame rate the
   wader's short steps snapped back there and it could not swim into the cave. The passage now
   overlaps the chamber by 60 units.
+- **Fix**: in the gear shop the wader stands on top of the "Bigger basket" and "Travel to next
+  beach" pads. The travel desk in front of them counted as covering the wader there, which sank
+  under the pads' slabs.
+- **Store screenshots** retaken with the current game.
 
 ## 0.11.0 (version code 13)
 
