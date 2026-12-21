@@ -87,16 +87,18 @@ can swim in, whether the wader is there or not. A
 sighting counts five seconds later, so the goal banner does not spoil the moment.
 
 **The blue hole** (`src/sim/grotto.gd`): the Coral Reef's secret level, after Palau's reef caves
-(the Blue Holes, Chandelier Cave) and its Jellyfish Lake. In the Drop-off, a gap in the rocks
-along the east edge opens into a tunnel and a cave chamber beyond. Under its rock the water is as
-dark as the deep sea (`SeaDepth.in_cave`, `src/shaders/cave.gdshaderinc`), and the further the
-wader swims in, the darker the world outside gets, so only the cave shows; the headlamp switches
-on, and daylight falls through a hole in the roof into the middle of the chamber. Its fish live
-nowhere else: golden sweepers, blotcheye soldierfish, flashlight fish (whose light organs blink),
-golden jellyfish and the Palau nautilus. They are the location's hidden zone (`blue_hole`, the
-`secret` column of `data/zones.csv`): not a depth zone, not charted, never fished by drones. In the
-Fishpedia their place shows as "???" until the player has been inside; the first visit reaches
-the secret goal "Blue hole".
+(the Blue Holes, Chandelier Cave) and its Jellyfish Lake. Nothing points to it: deep in the
+Drop-off, one spot of the east edge rocks leaves a narrow crevice, a small dark hole on the seabed
+(`GrottoHole`) where a flashlight fish's light blinks now and then. Pushing east against the rock
+there opens the grotto, a scene of its own over the hidden spot (`GrottoScene`, opened by main like
+the gear shop): the wader comes in through a short tunnel into a cave chamber that is as dark as
+the deep sea (`SeaDepth.in_cave`, `src/shaders/cave.gdshaderinc`), lit by the headlamp and, by
+day, by daylight falling through a hole in the roof. Its fish live nowhere else: golden sweepers,
+blotcheye soldierfish, flashlight fish (whose light organs blink), golden jellyfish and the Palau
+nautilus. They go into the same basket; swimming back out of the tunnel returns to the crevice.
+They are the location's hidden zone (`blue_hole`, the `secret` column of `data/zones.csv`): not a
+depth zone, not charted, never fished by drones. In the Fishpedia their place shows as "???" until
+the player has been inside; the first visit reaches the secret goal "Blue hole".
 
 **The story's end** (`src/sim/finale.gd`): seven messages in bottles, one per location, tell
 what became of the wader's father, lost at sea. The last one, in the Jurassic Sea, says he keeps a

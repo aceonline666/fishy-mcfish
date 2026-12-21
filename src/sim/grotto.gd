@@ -1,22 +1,28 @@
 class_name Grotto
 extends RefCounted
 ## The Coral Reef's secret level: a blue hole in the reef wall, after the caves of Palau (the Blue
-## Holes and Chandelier Cave, and its Jellyfish Lake). A narrow gap in the rocks along the
-## drop-off's east edge opens into a tunnel and a dark cave chamber beyond, lit only by the
-## wader's headlamp and, in its middle, by daylight falling through a hole in the reef above.
-## Its own fish (the location's secret zone, DataRegistry.secret_zone) live nowhere else. The
-## first visit counts for the "Blue hole" goal (stat FOUND_STAT). All in ground units.
+## Holes and Chandelier Cave, and its Jellyfish Lake). Nothing shows it from outside but a narrow
+## crevice between two of the rocks along the drop-off's east edge, deep down, where a flashlight
+## fish blinks now and then (GrottoHole). Pushing against the rock there takes the wader into the
+## grotto, a scene of its own (GrottoScene): a dark cave chamber lit only by the headlamp and, in
+## its middle, by daylight falling through a hole in the reef above. Its own fish (the location's
+## secret zone, DataRegistry.secret_zone) live nowhere else. The first visit counts for the "Blue
+## hole" goal (stat FOUND_STAT). All in ground units.
 
 const LOCATION := "coral_reef"
-## The tunnel from the drop-off's east edge (x = the spot's width) into the chamber.
-const TUNNEL := Rect2(2100.0, 2340.0, 560.0, 150.0)
-const CHAMBER := Rect2(2600.0, 2040.0, 880.0, 720.0)
-## The hole in the reef roof: its middle and radius.
-const SKYLIGHT := Vector3(3080.0, 2400.0, 230.0)
-## Where the rock overhead makes the water dark (SeaDepth.cave): everything beyond the edge rocks
-## from the reef crest down, fading in over CAVE_FEATHER.
-const CAVE := Rect2(2235.0, 1760.0, 4000.0, 8000.0)
-const CAVE_FEATHER := 170.0
+## The crevice on the spot's east edge (ground y): the wader gets in by pushing east within
+## HOLE_REACH of it. The edge rocks leave a little more room there (HOLE_GAP, from and to).
+const HOLE_Y := 2700.0
+const HOLE_REACH := 55.0
+const HOLE_GAP := 40.0
+## Inside the grotto scene, in its own ground: the chamber, the tunnel the wader comes in by (at
+## the chamber's west side), where it starts and how far west it must swim to leave again.
+const CHAMBER := Rect2(0.0, 2000.0, 1100.0, 800.0)
+const TUNNEL := Rect2(-340.0, 2330.0, 380.0, 140.0)
+const START := Vector2(-220.0, 2400.0)
+const EXIT_X := -290.0
+## The hole in the reef roof: its middle and radius; it is dark at night.
+const SKYLIGHT := Vector3(640.0, 2380.0, 240.0)
 ## Rocks lining the tunnel and the chamber: spacing along the wall (ground units) and how far
 ## outside the walkable rect they lie.
 const WALL_SPACING := 80.0
@@ -29,19 +35,9 @@ static func at(location_id: String) -> bool:
 	return location_id == LOCATION and DataRegistry.secret_zone(location_id) != null
 
 
-## The rects the wader can walk in, besides the spot's water.
-static func walkable() -> Array[Rect2]:
-	return [TUNNEL, CHAMBER]
-
-
-## True if a ground point lies in the tunnel or the chamber.
-static func contains(ground: Vector2) -> bool:
-	return TUNNEL.has_point(ground) or CHAMBER.has_point(ground)
-
-
-## The east edge's stretch (ground y from, to) where the rocks leave the gap into the tunnel.
-static func gap() -> Vector2:
-	return Vector2(TUNNEL.position.y - 20.0, TUNNEL.end.y + 20.0)
+## The ground point of the crevice on a spot `spot_width` wide.
+static func hole(spot_width: float) -> Vector2:
+	return Vector2(spot_width, HOLE_Y)
 
 
 ## True once the player has been inside.

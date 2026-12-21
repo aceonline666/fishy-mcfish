@@ -11,7 +11,8 @@ extends SceneTree
 ## that location and starts there; --at puts the wader on that ground point before the first capture;
 ## --finds=bottle_jurassic_sea,... records those rare finds (Curiosities) first, e.g. to show Dad's
 ## camp (Finale); --gear=3 gives the location's business that diving gear level (to reach deeper
-## zones and the Grotto).
+## zones and the Grotto); --grotto opens the Coral Reef's grotto (GrottoScene) before the
+## first capture (with --at, the wader's start inside it).
 
 const SETTLE_SECONDS := 1.5
 const DRAG_FRAMES := 150
@@ -25,6 +26,7 @@ var _location := ""
 var _at := Vector2.INF
 var _finds: PackedStringArray = []
 var _gear := 0
+var _grotto := false
 
 
 func _initialize() -> void:
@@ -42,6 +44,8 @@ func _initialize() -> void:
 			_weather = ["sunny", "rain", "storm"].find(arg.trim_prefix("--weather="))
 		elif arg.begins_with("--location="):
 			_location = arg.trim_prefix("--location=")
+		elif arg == "--grotto":
+			_grotto = true
 		elif arg.begins_with("--gear="):
 			_gear = arg.trim_prefix("--gear=").to_int()
 		elif arg.begins_with("--finds="):
@@ -72,8 +76,12 @@ func _run() -> void:
 	weather.snap()
 	change_scene_to_file(ProjectSettings.get_setting("application/run/main_scene"))
 	await create_timer(SETTLE_SECONDS).timeout
+	if _grotto:
+		root.find_children("FishingScene", "", true, false)[0].emit_signal("grotto_requested")
+		await create_timer(SETTLE_SECONDS).timeout
 	if _at != Vector2.INF:
-		var wader: Node2D = root.find_children("Wader", "", true, false)[0]
+		var wader: Node2D = root.find_children("Wader", "", true, false)[0] if not _grotto \
+				else root.find_children("*", "GrottoScene", true, false)[0].get("wader")
 		wader.set("ground_position", _at)
 		wader.position = Iso.to_screen(_at)
 		await create_timer(SETTLE_SECONDS).timeout

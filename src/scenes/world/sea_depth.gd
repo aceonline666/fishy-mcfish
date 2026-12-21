@@ -6,9 +6,8 @@ extends RefCounted
 ## and the fish. The zones are 4 cells of the layout grid (Grid) deep, the fourth and fifth 6 and
 ## the last one 8: the colour has faded by the end of the third, the dark starts with the fourth
 ## and is darkest near the end of the fifth; below that the deep sea stays dark and empty.
-## A cave (Grotto) is as dark as the deep sea under its rock, except below the hole in its roof:
-## set by the fishing scene, empty at locations without one (cave.gdshaderinc does the same).
-## While the wader is inside, the world outside goes dark too (cave_all), so only the cave shows.
+## A cave (the grotto, GrottoScene) is as dark as the deep sea under its rock, except below the
+## hole in its roof: set by the grotto, empty elsewhere (cave.gdshaderinc does the same).
 
 const DEPTH_RANGE := 13 * Grid.UNIT
 const ABYSS_START := 12 * Grid.UNIT
@@ -18,8 +17,6 @@ const ABYSS_END := 23 * Grid.UNIT
 static var cave := Rect2()
 static var cave_feather := 1.0
 static var skylight := Vector3.ZERO
-## 0 to 1: how dark everything is, inside the cave or not (the wader's way into it).
-static var cave_all := 0.0
 
 
 ## 0 at the waterline to 1 at DEPTH_RANGE.
@@ -41,18 +38,11 @@ static func dark(ground: Vector2) -> float:
 static func in_cave(ground: Vector2) -> float:
 	if not cave.has_area():
 		return 0.0
-	var dark_share := maxf(under_rock(ground), cave_all)
+	var inside := minf(minf(ground.x - cave.position.x, cave.end.x - ground.x), minf(ground.y - cave.position.y, cave.end.y - ground.y))
+	var dark_share := smoothstep(0.0, cave_feather, inside)
 	if skylight.z > 0.0:
 		dark_share *= smoothstep(skylight.z * 0.35, skylight.z, ground.distance_to(Vector2(skylight.x, skylight.y)))
 	return dark_share
-
-
-## 0 outside the cave's rect to 1 well inside it, the hole in its roof left out.
-static func under_rock(ground: Vector2) -> float:
-	if not cave.has_area():
-		return 0.0
-	var inside := minf(minf(ground.x - cave.position.x, cave.end.x - ground.x), minf(ground.y - cave.position.y, cave.end.y - ground.y))
-	return smoothstep(0.0, cave_feather, inside)
 
 
 ## Sets the location's cave, or none (an empty rect).
@@ -60,7 +50,6 @@ static func set_cave(rect: Rect2, feather: float = 1.0, roof_hole: Vector3 = Vec
 	cave = rect
 	cave_feather = maxf(feather, 1.0)
 	skylight = roof_hole
-	cave_all = 0.0
 
 
 ## Passes the cave to a shader that includes cave.gdshaderinc.
@@ -68,4 +57,3 @@ static func apply_cave(material: ShaderMaterial) -> void:
 	material.set_shader_parameter("cave_rect", Vector4(cave.position.x, cave.position.y, cave.size.x, cave.size.y))
 	material.set_shader_parameter("cave_feather", cave_feather)
 	material.set_shader_parameter("cave_skylight", skylight)
-	material.set_shader_parameter("cave_all", cave_all)

@@ -1,6 +1,7 @@
 extends Control
 ## Root of the game. Holds the fishing spot and swaps in a fresh one after travelling, loading
-## or starting a new game. The upgrade store opens over the spot, which waits behind it.
+## or starting a new game. The upgrade store and the Coral Reef's grotto (GrottoScene) open over
+## the spot, which waits behind them.
 
 const FishingSceneFile := preload("res://src/scenes/fishing/fishing_scene.tscn")
 ## The boot splash (project settings) fades into the game instead of cutting to it.
@@ -10,6 +11,7 @@ const SPLASH_FADE_S := 0.6
 
 var _spot: Control
 var _store: UpgradeStore
+var _grotto: GrottoScene
 
 
 func _ready() -> void:
@@ -43,6 +45,29 @@ func _on_rebuild_requested() -> void:
 func _connect_spot() -> void:
 	_spot.connect("rebuild_requested", _on_rebuild_requested)
 	_spot.connect("store_requested", _on_store_requested)
+	_spot.connect("grotto_requested", _on_grotto_requested)
+
+
+## The wader slipped through the crevice in the reef wall: the spot stops and hides, and the
+## grotto takes the wader over.
+func _on_grotto_requested() -> void:
+	if _grotto != null:
+		return
+	_grotto = GrottoScene.new()
+	_grotto.setup(_spot.call("lend_wader"), _spot.get("live_well"), _spot.get("location"), _spot.get("zoom"))
+	_spot.hide()
+	_spot.process_mode = Node.PROCESS_MODE_DISABLED
+	_grotto.left.connect(_on_grotto_left)
+	add_child(_grotto)
+
+
+func _on_grotto_left() -> void:
+	var back := _grotto.wader
+	_grotto.queue_free()
+	_grotto = null
+	_spot.process_mode = Node.PROCESS_MODE_INHERIT
+	_spot.show()
+	_spot.call("return_from_grotto", back)
 
 
 ## The wader went into the gear shop: the beach stops (its drones fish unwatched) and hides.

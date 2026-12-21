@@ -427,9 +427,6 @@ func _draw() -> void:
 ## Draws a prop on `canvas`, shifted by `offset` (a node of its own stands at the prop's foot).
 func _draw_prop(canvas: CanvasItem, prop: Prop, offset: Vector2) -> void:
 	var tint := prop.tint
-	if SeaDepth.cave_all > 0.0:
-		# Inside a cave the world outside goes dark too.
-		tint.g = maxf(tint.g, SeaDepth.in_cave(prop.ground))
 	var lit := Spotlight.amount(prop.ground, light_origin, light_dir, light_on)
 	if lit > 0.0:
 		# In the spotlight the water's tint and the deep sea's dark lift.
