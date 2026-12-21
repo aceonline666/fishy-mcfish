@@ -362,11 +362,12 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - There needs to be a southern border that explains why you cannot walk any deeper. Maybe we generate some trench sprite or some huge rocks. Also the stone barrier is currently very uniformly and should have more variances. This doesn't look very naturally. Some new sprites should be generated.
+- The huge uncatchable sea monster is moving very slowly which takes away the horror a bit. Instead it should swoosh along. Also it is completely unanimated. The tail should wiggle like it is a sea serpent.
 - More species for the existing locations:
-  - Hammerhead Shark
-  - Swordfish - they should be the fasted in the game
+  - Hammerhead Shark - which locations?
+  - Swordfish - they should be the fasted in the game - locations?
   - Seasnakes (Australia?)
-  - Flying Fish - with flying animation.
+  - Flying Fish - with flying animation - locations?
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
@@ -381,8 +382,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Walrus (North Sea)
   - Narwhal (North Sea)
   - Seals (North Sea)
-### Ideas 
-- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining. Check where we have such texts, present an alternative and discuss.
+
+### Ideas
 - Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:
   - Manatee / Dugong
   - Bullshark

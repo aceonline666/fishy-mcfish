@@ -3,6 +3,72 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.11.0 (version code 13)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• A secret cave is hidden somewhere in the Coral Reef, with fish of its own.
+• Life on the beach: seabirds, scurrying crabs, palms and washed-up seaweed.
+• Swaying kelp forests where fish – and you – can hide.
+• A headlamp lights the water at night.
+• Tiger puffers puff up, and lightning can strike in storms.
+• 5 new species for Japan and South Africa, 11 creatures redrawn.
+• Tips in pictures instead of long texts, and a faster start.
+</en-US>
+<de-DE>
+• Irgendwo im Korallenriff liegt eine geheime Höhle mit eigenen Fischen.
+• Leben am Strand: Seevögel, flitzende Krabben, Palmen und angespültes Seegras.
+• Wogende Kelpwälder, in denen sich Fische – und du – verstecken können.
+• Nachts leuchtet eine Stirnlampe ins Wasser.
+• Kugelfische blähen sich auf, und bei Sturm schlagen Blitze ein.
+• 5 neue Arten für Japan und Südafrika, 11 Tiere neu gezeichnet.
+• Tipps in Bildern statt langer Texte, und ein schnellerer Start.
+</de-DE>
+```
+
+### Changes
+
+- **The blue hole**: the Coral Reef's secret level. An unmarked sinkhole in a gap of the
+  Drop-off's east rocks leads into a scene of its own: a dark limestone cave with stalagmites in
+  the wader's way, lit by the headlamp, with five species found nowhere else (golden sweeper,
+  blotcheye soldierfish, flashlight fish, golden jellyfish, Palau nautilus). The way out is a
+  passage to the west, where daylight and god rays fall in. The first visit reaches the secret
+  goal "Blue hole"; the Fishpedia shows the cave fish's home as "???" until then.
+- **Secrets on the reef**: a sunken pineapple on the Drop-off, and later a pink starfish beside
+  it, with the hidden goal "Odd neighbours".
+- **Beach life**: seabirds rest on the sand and fly off when the wader comes close, shore crabs
+  scurry about, ghost crabs dash into their burrows, horseshoe crabs walk forwards in the
+  Jurassic Sea; palms in the tropics and washed-up seaweed.
+- **Kelp forests** of tall giant kelp that sways lazily, bends in a wave and gives way to passing
+  fish without flickering; fish and the wader can hide behind it.
+- **Headlamps at night** for the wading, snorkel, scuba and rebreather outfits, up to the
+  hard-hat helmet's own lamp (at 65% of the submarine's).
+- **New species**: Pacific saury, splendid alfonsino, red roman, chokka squid (inks) and the
+  broadnose sevengill shark, with their own sprites.
+- **Redrawn**: Liopleurodon, leopard and southern elephant seal, giant sea spider, smooth
+  stingray and reef manta ray (the rays from the game's slanted camera); ocean sunfish, basking
+  shark, Antarctic silverfish, Japanese flying squid and red lionfish with bolder outlines.
+- **Tiger puffers** blow themselves up when the net comes close.
+- **Weather**: storms pile the swell up and roll big waves along the buoy lines; lightning now
+  and then strikes the wader in the sea, its skeleton flickering with the flash.
+- **Buyers and sellers**: stone-age ones in the Jurassic Sea, warmly dressed ones in Antarctica.
+- **Tutorial and hints** speak in picture cards and arrows instead of explaining texts.
+- **Welcome-back card** shows when the game comes back, not at the next travel; short pauses
+  bring none.
+- **Gear shop**: repainted with a brass diving helmet and EXIT woven into the mat, the pads by
+  the walls in front of their displays.
+- **Tanks**: fish the tank cannot hold yet swim in black and white under a golden lock; the "Put
+  in tank" pad sits beside the middle of the tank as it grows.
+- **Basket**: the fish pile sits in the basket from every side and sways gently.
+- **Buoy lines** end at the spot's edges and no longer hang on mooring cables.
+- **Faster start**: the boot splash no longer waits a fixed 1.5 s before the game loads.
+- **Fixes**: fleeing fish stop at the waterline; a lost joystick release no longer freezes the
+  wader; the joystick sits clear of the bottom edge; Japan no longer stalls six hours at Sagami
+  Bay; no box around the wader on the glowing shore.
+- **Licence**: the code is under PolyForm Noncommercial, the artwork under CC BY-NC-SA.
+
 ## 0.10.0 (version code 12)
 
 ### What's new (Play Console)
