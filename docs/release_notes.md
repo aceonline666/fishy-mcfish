@@ -3,6 +3,26 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.11.1 (version code 14)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• Fixed: on phones, the wader could get stuck at the entrance of the secret cave in the Coral Reef.
+</en-US>
+<de-DE>
+• Behoben: Auf Handys konnte man am Eingang der geheimen Höhle im Korallenriff hängen bleiben.
+</de-DE>
+```
+
+### Changes
+
+- **Fix**: the blue hole's passage reached only 20 units into the cave chamber, the wader's walk
+  margin, so a 20-unit strip at the entrance belonged to neither; at a phone's frame rate the
+  wader's short steps snapped back there and it could not swim into the cave. The passage now
+  overlaps the chamber by 60 units.
+
 ## 0.11.0 (version code 13)
 
 ### What's new (Play Console)
