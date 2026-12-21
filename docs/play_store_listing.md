@@ -60,7 +60,7 @@ Fang echte Meerestiere, füll dein Becken und bau dein Fischgeschäft aus
 ```
 Wate mit deinem Kescher in die Brandung und fang echte Meeresbewohner: Sprotten, Heringe, Clownfische, Seepferdchen und viel später Haie, Wale und den Riesenkalmar.
 
-Fishy McFish ist ein entspanntes Idle-Spiel ums Fangen und Verkaufen von Fischen. Steuer deinen Watfischer mit einem Finger und fang die Fische, die vorbeischwimmen. Mehrere Fänge hintereinander ergeben eine Kombo. Große Fische wehren sich: Halt sie im Netz, bis sie aufgeben.
+Fishy McFish ist ein entspanntes Idle-Spiel ums Fangen und Verkaufen von Fischen. Steuer deine Figur mit einem Finger durchs Wasser und fang die Fische, die vorbeischwimmen. Mehrere Fänge hintereinander ergeben eine Kombo. Große Fische wehren sich: Halt sie im Netz, bis sie aufgeben.
 
 FÜLL DEIN BECKEN
 Bring deinen Fang ins Becken am Strand und verkauf ihn an deinem Stand, wo schon Kunden Schlange stehen. Große und seltene Fische bringen mehr ein.
