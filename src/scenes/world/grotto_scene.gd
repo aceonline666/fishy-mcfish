@@ -2,10 +2,10 @@ class_name GrottoScene
 extends Control
 ## The Coral Reef's secret level (Grotto) as a scene of its own, opened by main over the hidden
 ## fishing spot when the wader goes down the sinkhole in the drop-off. The wader comes down a
-## gap in the limestone wall into a dark cave chamber full of stalagmites, lit only by its
+## passage and a gap in the limestone wall into a dark cave chamber full of stalagmites, lit only by its
 ## headlamp, by daylight falling through a hole in the roof (none at night) and by god rays falling
-## in through the gap. The cave's own fish (the location's secret zone) swim there and are caught
-## as on the spot, into the same basket (`live_well`). Swimming back into the gap ends the scene
+## in at the passage's far end. The cave's own fish (the location's secret zone) swim there and are caught
+## as on the spot, into the same basket (`live_well`). Swimming back up the passage ends the scene
 ## (`left`), and the spot takes the wader back. The first visit counts for the "Blue hole" goal.
 
 signal left
@@ -22,26 +22,28 @@ const HOLD_DECAY := 2.0
 const HEADLAMP_LIGHT := 0.65
 const FLOOR_STRENGTH := 0.8
 const NEW_SPECIES_COLOR := Color(0.6, 1.0, 0.7)
-## The faint daylight in the gap, showing the way out: colour and radius.
+## The faint daylight at the passage's far end, showing the way out: colour and radius.
 const WAY_OUT_COLOR := Color(0.45, 0.8, 1.0, 0.3)
 const WAY_OUT_RADIUS := 130.0
-## God rays falling in through the gap from high above and onto the cave floor, pointing the way
-## out: how many; how high above the gap they start (screen units) and how wide that opening is
-## (ground units, along the wall); how far into the chamber they land (from, to) and how wide
-## that fan is; their width at the top and the bottom (screen units); colour and brightness, how
-## much of it is left at night. They stay straight, but the pattern shifts as under moving water:
-## each sweeps slowly to and fro (RAY_SWEEP, ground units where it lands), swells (RAY_SWELL, share
-## of its width), and fades in and out and flickers on its own (RAY_*_SPEED, radians per second).
-const RAYS := 9
-const RAY_HEIGHT := 360.0
-const RAY_OPENING := 260.0
-const RAY_REACH := Vector2(200.0, 700.0)
-const RAY_SPREAD := 700.0
-const RAY_WIDTH := Vector2(10.0, 50.0)
+## God rays falling steeply from high above onto the floor at the passage's far end, the way out,
+## lighting a pool there: how many; how high above the floor they start and how far they lean
+## (screen units); where they land round the way out (ground units: across the passage, and from
+## and to along it); their width at the top and the bottom (screen units); colour and brightness,
+## how much of it is left where they land and at night. They stay straight, but the pattern
+## shifts as under moving water: each sweeps slowly to and fro (RAY_SWEEP, ground units where it
+## lands), swells (RAY_SWELL, share of its width), and fades in and out and flickers on its own
+## (RAY_*_SPEED, radians per second).
+const RAYS := 7
+const RAY_HEIGHT := 760.0
+const RAY_LEAN := Vector2(-110.0, 0.0)
+const RAY_SPREAD := 170.0
+const RAY_REACH := Vector2(-50.0, 150.0)
+const RAY_WIDTH := Vector2(14.0, 34.0)
 const RAY_COLOR := Color(0.55, 0.85, 1.0)
-const RAY_ALPHA := 0.2
+const RAY_ALPHA := 0.22
+const RAY_FLOOR := 0.45
 const RAY_AT_NIGHT := 0.35
-const RAY_SWEEP := 60.0
+const RAY_SWEEP := 25.0
 const RAY_SWELL := 0.35
 const RAY_SWEEP_SPEED := 0.35
 const RAY_FADE_SPEED := 0.5
@@ -76,13 +78,13 @@ var goal_banner := GoalBanner.new()
 var _fish: Array[SwimmingFish] = []
 var _art: Dictionary[String, FishArt] = {}
 var _fish_area := PlayArea.new(Grotto.CHAMBER)
-var _walk_area := PlayArea.new(Grotto.CHAMBER)
+var _walk_area := PlayArea.new(Grotto.CHAMBER, [Grotto.PASSAGE])
 var _spawns: SpawnTable
 var _spawn_timer := SPAWN_INTERVAL_S
 var _light_dir := Vector2(1.0, 0.0)
 var _camera := Vector2.ZERO
 var _holding := false
-## The wader has moved away from the gap it came in by: from then on the gap takes it out (after
+## The wader has moved away from the way out it came in by: from then on it takes the wader out (after
 ## Grotto.ENTER_SECONDS at it, counted in _over_hole).
 var _armed := false
 var _time := 0.0
@@ -122,9 +124,9 @@ func _ready() -> void:
 			Vector3(Grotto.SKYLIGHT.x, Grotto.SKYLIGHT.y, Grotto.SKYLIGHT.z * _daylight))
 	_seabed.water = location.env
 	_world.add_child(_seabed)
-	_seabed.keep_clear(Grotto.EXIT, Grotto.EXIT_GAP)
+	_seabed.add_cave(Grotto.CHAMBER, Grotto.WALL_SPACING, Grotto.WALL_OFFSET, Grotto.PASSAGE)
+	_seabed.keep_clear(Grotto.MOUTH, Grotto.EXIT_GAP)
 	_seabed.keep_clear(Grotto.START, Grotto.START_CLEAR)
-	_seabed.add_cave(Grotto.CHAMBER, Grotto.WALL_SPACING, Grotto.WALL_OFFSET)
 	_seabed.add_zone(zone.id, PlayArea.new(Grotto.CHAMBER.grow(-60.0)))
 	_seabed.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 	_way_out.material = Glow.material()
@@ -213,7 +215,7 @@ func _process(delta: float) -> void:
 				_spawn_group(false)
 
 
-## At the gap for a moment (once the wader has been away from it) leaves.
+## At the passage's far end for a moment (once the wader has been away from it) leaves.
 func _check_way_out(delta: float) -> void:
 	if wader.ground_position.distance_to(Grotto.EXIT) > Grotto.ARM_DISTANCE:
 		_armed = true
@@ -225,7 +227,7 @@ func _check_way_out(delta: float) -> void:
 		leave()
 
 
-## Back out through the gap: hands the wader back (the spot takes it, FishingScene.return_from_grotto).
+## Back out up the passage: hands the wader back (the spot takes it, FishingScene.return_from_grotto).
 func leave() -> void:
 	if _gone:
 		return
@@ -303,7 +305,7 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 	var focus := Iso.to_screen(wader.ground_position) + Vector2(0.0, -60.0)
 	var view_center := Vector2(size.x * 0.5, (MARGIN_TOP + size.y - MARGIN_BOTTOM) * 0.5)
 	var target := view_center - focus * zoom
-	var cave := Grotto.CHAMBER
+	var cave := Grotto.CHAMBER.merge(Grotto.PASSAGE)
 	var bounds := Rect2(Iso.to_screen(cave.position), Vector2.ZERO)
 	for corner: Vector2 in [Vector2(cave.end.x, cave.position.y), cave.end, Vector2(cave.position.x, cave.end.y)]:
 		bounds = bounds.expand(Iso.to_screen(corner))
@@ -339,28 +341,30 @@ func _draw_way_out() -> void:
 	_draw_rays()
 
 
-## The god rays: straight, soft beams from high above the gap, spread along it, slanting into the
-## chamber, fading out where they land. Each sweeps, swells, fades and flickers on its own.
+## The god rays: straight, soft beams falling steeply onto the floor at the way out, each lighting
+## a little pool where it lands. Each sweeps, swells, fades and flickers on its own.
 func _draw_rays() -> void:
 	var strength := lerpf(RAY_AT_NIGHT, 1.0, _daylight)
-	var clear := Color(RAY_COLOR, 0.0)
 	for i in RAYS:
 		var share := (i + 0.5) / RAYS
 		var phase := i * 2.39
-		var reach := lerpf(RAY_REACH.x, RAY_REACH.y, fposmod(share * 2.7 + 0.3, 1.0))
+		var spot := Grotto.EXIT + Vector2((share - 0.5) * RAY_SPREAD, lerpf(RAY_REACH.x, RAY_REACH.y, fposmod(share * 2.7 + 0.3, 1.0)))
 		var sweep := sin(_time * RAY_SWEEP_SPEED + phase) * RAY_SWEEP
-		var from := Iso.to_screen(Grotto.EXIT + Vector2((share - 0.5) * RAY_OPENING, 0.0)) + Vector2(0.0, -RAY_HEIGHT)
-		var land := Iso.to_screen(Grotto.EXIT + Vector2((share - 0.5) * RAY_SPREAD + sweep, reach))
+		var land := Iso.to_screen(spot + Vector2(sweep, 0.0))
+		var from := Iso.to_screen(spot) + RAY_LEAN + Vector2(0.0, -RAY_HEIGHT)
 		var side := (land - from).orthogonal().normalized()
 		# Fading in and out slowly, with a quicker flicker over it.
 		var fade := clampf(0.55 + 0.6 * sin(_time * RAY_FADE_SPEED * (0.7 + share * 0.6) + phase * 1.3), 0.0, 1.0)
 		var flicker := 0.85 + 0.15 * sin(_time * RAY_FLICKER_SPEED + phase * 3.1) * sin(_time * RAY_FLICKER_SPEED * 0.37 + phase)
 		var color := Color(RAY_COLOR, RAY_ALPHA * strength * fade * flicker)
+		var below := Color(RAY_COLOR, color.a * RAY_FLOOR)
 		var swell := 1.0 + RAY_SWELL * sin(_time * RAY_SWEEP_SPEED * 1.6 + phase * 0.7)
 		var top := RAY_WIDTH.x * swell
-		var bottom := lerpf(RAY_WIDTH.x * 2.5, RAY_WIDTH.y, fposmod(share * 1.9, 1.0)) * swell
+		var bottom := lerpf(RAY_WIDTH.x, RAY_WIDTH.y, fposmod(share * 1.9, 1.0)) * swell
 		_way_out.draw_polygon(PackedVector2Array([from - side * top, from + side * top, land + side * bottom, land - side * bottom]),
-				PackedColorArray([color, color, clear, clear]))
+				PackedColorArray([color, color, below, below]))
+		# Where it hits the floor.
+		Glow.draw(_way_out, land, bottom * 1.8, Color(RAY_COLOR, color.a * 0.8), 0.5)
 
 
 #region Fish and catching

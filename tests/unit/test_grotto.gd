@@ -140,12 +140,12 @@ func test_a_fish_caught_in_the_cave_goes_home_in_the_basket() -> void:
 	assert_true(GameState.state.species_caught.has(fish.species.id))
 
 
-func test_swimming_away_and_back_into_the_gap_leaves_the_grotto() -> void:
+func test_swimming_away_and_back_up_the_passage_leaves_the_grotto() -> void:
 	var spot := await _open("coral_reef", 3)
 	var grotto := await _enter(spot)
 	watch_signals(grotto)
 	var wader := grotto.wader
-	assert_gt(wader.ground_position.distance_to(Grotto.EXIT), Grotto.HOLE_RADIUS, "starts just inside the gap")
+	assert_gt(wader.ground_position.distance_to(Grotto.EXIT), Grotto.HOLE_RADIUS, "starts in the passage, short of the way out")
 	wader.walk_to(Grotto.CHAMBER.get_center())
 	await wait_seconds(3.0)
 	assert_signal_not_emitted(grotto, "left")
@@ -163,7 +163,16 @@ func test_the_cave_is_lined_and_filled_with_limestone() -> void:
 	for name: String in ["stalagmite", "stalagmites", "cave_column", "stalactite_wall"]:
 		assert_true(names.has(name), name)
 	for prop: SeabedDecor.Prop in grotto._seabed._props:
-		assert_gt(prop.ground.distance_to(Grotto.EXIT), Grotto.EXIT_GAP - 1.0, "%s leaves the gap open" % prop.name)
+		if Grotto.CHAMBER.has_point(prop.ground):
+			assert_gt(prop.ground.distance_to(Grotto.MOUTH), Grotto.EXIT_GAP - 1.0, "%s leaves the gap open" % prop.name)
+		assert_false(Grotto.PASSAGE.has_point(prop.ground), "%s leaves the passage open" % prop.name)
+
+
+func test_the_wader_can_swim_a_grid_unit_out_of_the_chamber() -> void:
+	var spot := await _open("coral_reef", 3)
+	var grotto := await _enter(spot)
+	var deepest := grotto._walk_area.clamp_point(Grotto.MOUTH + Vector2(0.0, -1000.0), Wader.WALK_MARGIN)
+	assert_lte(deepest.y, Grotto.CHAMBER.position.y - Grid.UNIT)
 
 
 func test_the_stalagmites_are_in_the_waders_way() -> void:

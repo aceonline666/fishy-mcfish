@@ -7,7 +7,8 @@ extends RefCounted
 ## staying there a moment takes the wader down into the grotto, a scene of its own (GrottoScene):
 ## a dark cave chamber full of stalagmites, lit only by the headlamp and, in its middle, by
 ## daylight falling through a hole in the reef above. The wader comes in through a gap in the
-## cave's limestone wall, the way back out, where god rays fall in from above. The cave's own fish (the location's secret zone, DataRegistry.secret_zone) live nowhere
+## cave's limestone wall, down a short passage where god rays fall in from above: the way back
+## out. The cave's own fish (the location's secret zone, DataRegistry.secret_zone) live nowhere
 ## else. The first visit counts for the "Blue hole" goal (stat FOUND_STAT). All in ground units.
 
 const LOCATION := "coral_reef"
@@ -22,15 +23,18 @@ const HOLE_GAP := 120.0
 const HOLE_WIDTH := 190.0
 const HOLE_RADIUS := 55.0
 const ENTER_SECONDS := 0.6
-## Inside the grotto scene, in its own ground: the chamber; the gap in its north wall the wader
-## comes in by (and leaves by) and how far the wall's limestone keeps from it; where the wader
-## starts, just inside. The gap only takes the wader out once it has been further than
-## ARM_DISTANCE away from it. A sinkhole outside, the gap inside: Grotto.over() tells whether the
-## wader is at it.
+## Inside the grotto scene, in its own ground: the chamber; the gap in its north wall (MOUTH) and
+## how far the cave's stalagmites keep from it; the passage behind the gap, which the wader can
+## swim into more than a grid unit beyond the chamber, and its far end, the way out (EXIT); where
+## the wader starts, in the passage. The way out only takes the wader once it has been further
+## than ARM_DISTANCE away from it. A sinkhole outside, the way out inside: Grotto.over() tells
+## whether the wader is at it.
 const CHAMBER := Rect2(0.0, 2000.0, 1560.0, 1130.0)
-const EXIT := Vector2(300.0, 2000.0)
+const MOUTH := Vector2(300.0, 2000.0)
 const EXIT_GAP := 150.0
-const START := Vector2(300.0, 2150.0)
+const PASSAGE := Rect2(210.0, 1720.0, 180.0, 300.0)
+const EXIT := Vector2(300.0, 1750.0)
+const START := Vector2(300.0, 1960.0)
 const ARM_DISTANCE := 140.0
 ## The hole in the reef roof: its middle and radius; it is dark at night.
 const SKYLIGHT := Vector3(900.0, 2620.0, 300.0)
