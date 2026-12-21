@@ -19,12 +19,13 @@ const CRABS: Dictionary[String, Array] = {
 	"south_africa": ["ghost_crab", 2],
 	"jurassic_sea": ["horseshoe_crab", 2],
 }
-## Per crab kind: screen height, walking and fleeing speed (ground units per second), and whether
-## it has a burrow to hide in.
+## Per crab kind: screen height, walking and fleeing speed (ground units per second), whether
+## it has a burrow to hide in, and whether it steps (two poses and a hop). The horseshoe crab
+## glides under its shell: its two painted poses are not lined up on the shell, so it keeps one.
 const CRAB_KINDS: Dictionary[String, Array] = {
-	"shore_crab": [30.0, 45.0, 210.0, false],
-	"ghost_crab": [32.0, 60.0, 320.0, true],
-	"horseshoe_crab": [40.0, 18.0, 70.0, false],
+	"shore_crab": [30.0, 45.0, 210.0, false, true],
+	"ghost_crab": [32.0, 60.0, 320.0, true, true],
+	"horseshoe_crab": [40.0, 18.0, 45.0, false, false],
 }
 ## Per bird kind its resting sprite's screen height.
 const BIRD_HEIGHTS: Dictionary[String, float] = {
@@ -209,7 +210,7 @@ func _move_crab(crab: Crab, delta: float) -> void:
 
 
 func _show_crab(crab: Crab) -> void:
-	var walking := crab.pause <= 0.0
+	var walking: bool = crab.pause <= 0.0 and CRAB_KINDS[_crab_kind][4]
 	var pose := floori(crab.step) % 2 if walking else 0
 	crab.sprite.texture = load("res://assets/sprites/props/%s_%d.png" % [_crab_kind, pose + 1])
 	crab.sprite.position = Iso.to_screen(crab.ground)

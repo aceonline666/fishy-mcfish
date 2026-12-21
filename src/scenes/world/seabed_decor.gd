@@ -368,6 +368,16 @@ func sort_long_props_into(parent: Node2D) -> void:
 		parent.add_child(prop.node)
 
 
+## The giant kelp's strands, which the wader can wade behind (Layers.Cover): what each one's
+## sprite covers, around its foot.
+func long_covers() -> Array[Layers.Cover]:
+	var result: Array[Layers.Cover] = []
+	for prop in _props:
+		if prop.long:
+			result.append(Layers.Cover.new(Rect2(prop.at + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), prop.at.y))
+	return result
+
+
 func _draw() -> void:
 	for prop in _props:
 		if prop.node == null:
