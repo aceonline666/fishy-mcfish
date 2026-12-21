@@ -757,7 +757,8 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 	state.tutorial_step = Tutorial.Step.CATCH
 	_scene._refresh_squares()
 	await wait_process_frames(2)
-	assert_eq(guide.message_title(), "Welcome to Fishy McFish!")
+	assert_eq(guide.card_id(), "catch")
+	assert_eq(guide.card_texts(), ["0/%d" % _scene.live_well.capacity] as Array[String], "the basket's count")
 	assert_null(_scene.square("hire_seller"), "no sellers to hire during the tutorial")
 	assert_false(guide.has_arrow(), "no arrow while fetching fish")
 
@@ -766,7 +767,7 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 		catch.append("european_sprat")
 	await _catch(catch)
 	assert_eq(state.tutorial_step, Tutorial.Step.STORE, "a full basket goes to the tank")
-	assert_eq(guide.message_title(), "Basket full!")
+	assert_eq(guide.card_id(), "store")
 	assert_true(guide.has_arrow())
 	assert_almost_eq(guide._target, _scene.ground_to_scene(Grid.rect(Scene.STORE_CELL).position), Vector2.ONE * 2.0)
 
@@ -774,7 +775,7 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 	await wait_seconds(2.0)
 	assert_eq(state.tutorial_step, Tutorial.Step.SELL, "the catch is in the tank")
 	await wait_process_frames(2)
-	assert_eq(guide.message_title(), "Your fish are in the tank!")
+	assert_eq(guide.card_id(), "sell")
 	assert_almost_eq(guide._target, _scene.ground_to_scene(Grid.rect(Scene.PLAYER_BOOTH_CELL + Vector2i(-1, 0)).position),
 			Vector2.ONE * 2.0, "the arrow shows the way to the booth")
 	await _buyers_waiting(2)
@@ -783,7 +784,7 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 	_wader.ground_position = Vector2(Scene.PATH_X, 130.0)
 	await wait_process_frames(2)
 	assert_eq(state.tutorial_step, Tutorial.Step.GEAR, "sold for coins")
-	assert_eq(guide.message_title(), "You earned coins!")
+	assert_eq(guide.card_id(), "gear")
 
 	var front: float = Grid.rect(Scene.GEAR_SHOP_CELL, Scene.GEAR_SHOP_SIZE).end.y
 	_wader.ground_position = Vector2(Scene.GEAR_SHOP_DOOR_X, front + 10.0)
@@ -792,28 +793,32 @@ func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_sho
 	Tutorial.complete(state, Tutorial.Step.SHOP)
 	_scene.return_from_store()
 	assert_not_null(_scene.square("hire_seller"), "back from the shop, sellers can be hired")
-	assert_eq(guide.message_title(), "")
+	assert_eq(guide.card_id(), "")
 	assert_false(guide.has_arrow())
 
 
-func test_back_at_the_booth_a_tip_explains_the_hire_seller_pad() -> void:
+func test_back_at_the_booth_the_arrow_shows_the_hire_seller_pad() -> void:
 	var guide: TutorialGuide = _scene.tutorial
 	GameState.state.tutorial_step = Tutorial.Step.HIRE
 	_scene._refresh_squares()
 	await wait_process_frames(2)
 	assert_not_null(_scene.square("hire_seller"), "shown after the gear shop")
-	assert_eq(guide.tip_texts(), [] as Array[String], "not before the player comes back to sell")
+	assert_false(guide.has_arrow(), "not before the player comes back to sell")
 
 	_stand_on("sell")
 	await wait_process_frames(2)
-	assert_eq(guide.tip_texts(), ["Sells fish for you"] as Array[String])
+	var hire: ActionSquare = _scene.square("hire_seller")
+	assert_true(guide.has_arrow())
+	assert_almost_eq(guide._target, _scene.ground_to_scene(hire.ground_center - hire.half_extents), Vector2.ONE * 2.0)
 
 	GameState.add_money(Selling.next_seller_cost(GameState.here()))
 	_stand_on("hire_seller")
 	await wait_seconds(2.0)
 	assert_eq(GameState.here().seller_count, 1)
 	assert_eq(GameState.state.tutorial_step, Tutorial.Step.DONE, "hiring ends the tutorial")
-	assert_eq(guide.tip_texts(), [] as Array[String])
+	# Standing on "Sell fish" with an empty tank showed the tank's pad for a moment.
+	await wait_seconds(Scene.EMPTY_TANK_HINT_S)
+	assert_false(guide.has_arrow())
 
 
 func test_a_line_at_the_top_shows_how_far_the_zone_the_wader_is_in_is_charted() -> void:
@@ -852,10 +857,22 @@ func test_the_tutorial_arrow_waits_at_the_edge_pointing_to_a_place_out_of_view()
 	assert_gt(tip[1].dot(tip[0].direction_to(target)), 0.9, "and points towards the tank")
 
 
+func test_selling_from_an_empty_tank_shows_where_fish_go_in() -> void:
+	GameState.state.tutorial_step = Tutorial.Step.DONE
+	GameState.here().tank.fish.clear()
+	_stand_on("sell")
+	await wait_process_frames(3)
+	var guide: TutorialGuide = _scene.tutorial
+	assert_true(guide.has_arrow(), "the arrow shows the tank's pad")
+	assert_almost_eq(guide._target, _scene.ground_to_scene(Grid.rect(Scene.STORE_CELL).position), Vector2.ONE * 2.0)
+	await wait_seconds(Scene.EMPTY_TANK_HINT_S + 0.5)
+	assert_false(guide.has_arrow(), "for a few seconds")
+
+
 func test_a_finished_tutorial_shows_nothing() -> void:
 	GameState.state.tutorial_step = Tutorial.Step.DONE
 	await wait_process_frames(2)
-	assert_eq(_scene.tutorial.message_title(), "")
+	assert_eq(_scene.tutorial.card_id(), "")
 	assert_false(_scene.tutorial.has_arrow())
 
 #endregion

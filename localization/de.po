@@ -104,26 +104,11 @@ msgstr "Vergrößere dein Becken"
 msgid "Bigger basket!\n%d fish"
 msgstr "Größerer Korb!\n%d Fische"
 
-msgid "New drone!\nIt fishes here: %s"
-msgstr "Neue Drohne!\nSie fischt hier: %s"
-
-msgid "Seller hired!\nSells for you"
-msgstr "Verkäufer eingestellt!\nVerkauft für dich"
-
-msgid "%s!\nBig fish land faster"
-msgstr "%s!\nGroße Fische schneller im Netz"
-
-msgid "%s!\nNow you can reach: %s"
-msgstr "%s!\nJetzt erreichbar: %s"
-
 msgid "Goal reached!"
 msgstr "Ziel erreicht!"
 
 msgid "+%s coins"
 msgstr "+%s Münzen"
-
-msgid "Basket full!"
-msgstr "Korb voll!"
 
 msgid "Map"
 msgstr "Karte"
@@ -1330,59 +1315,14 @@ msgstr "Verkäufer 4"
 msgid "Fishing gear"
 msgstr "Angelbedarf"
 
-msgid "Stand on a pad to buy. Upgrades are for this beach only."
-msgstr "Stell dich auf ein Feld, um zu kaufen. Verbesserungen gelten nur für diesen Strand."
-
-msgid "Welcome to Fishy McFish!"
-msgstr "Willkommen bei Fishy McFish!"
-
-msgid "Wade into the sea and catch fish until your basket is full."
-msgstr "Wate ins Meer und fang Fische, bis dein Korb voll ist."
-
-msgid "Put the fish into the tank."
-msgstr "Bring die Fische ins Becken."
-
-msgid "You earned coins!"
-msgstr "Du hast Münzen verdient!"
-
-msgid "Spend them in the gear shop."
-msgstr "Gib sie im Angelladen aus."
-
-msgid "Welcome to the gear shop!"
-msgstr "Willkommen im Angelladen!"
-
-msgid "Buy a bigger basket first."
-msgstr "Kauf dir zuerst einen größeren Korb."
-
-msgid "More fish at once"
-msgstr "Mehr Fische auf einmal"
-
-msgid "Big fish faster"
-msgstr "Große Fische schneller"
-
-msgid "Swim further out"
-msgstr "Weiter hinausschwimmen"
-
-msgid "Room for more fish"
-msgstr "Platz für mehr Fische"
-
-msgid "Fishes for you"
-msgstr "Fischt für dich"
-
 msgid "Travel to next beach"
 msgstr "Zum nächsten Strand reisen"
 
 msgid "Goal: %s"
 msgstr "Ziel: %s"
 
-msgid "A new beach to fish"
-msgstr "Ein neuer Strand zum Fischen"
-
 msgid "Chart first: %s"
 msgstr "Erst kartieren: %s"
-
-msgid "Sells fish for you"
-msgstr "Verkauft Fische für dich"
 
 #. Antarctica and the Jurassic Sea, and the well-known species added with them
 msgid "Polar water"
@@ -1699,9 +1639,6 @@ msgstr "Metriorhynchus"
 msgid "A crocodile that lived only in the sea: instead of legs it had paddles, and its tail ended in a fin like a shark's."
 msgstr "Ein Krokodil, das nur im Meer lebte: Statt Beinen hatte es Paddel, und sein Schwanz endete in einer Flosse wie bei einem Hai."
 
-msgid "Chart it, then drones fish here"
-msgstr "Kartiere sie, dann fischen hier Drohnen"
-
 msgid "Seller 5"
 msgstr "Verkäufer 5"
 
@@ -1710,18 +1647,6 @@ msgstr "Verkäufer 6"
 
 msgid "%d in the tank"
 msgstr "%d im Becken"
-
-msgid "The tank is empty!\nPut fish into the tank first."
-msgstr "Das Becken ist leer!\nSetz zuerst Fische ins Becken."
-
-msgid "Your fish are in the tank!"
-msgstr "Deine Fische sind im Becken!"
-
-msgid "Sell them at your booth."
-msgstr "Verkaufe sie an deinem Stand."
-
-msgid "Room for one more seller"
-msgstr "Platz für einen weiteren Verkäufer"
 
 msgid "Australian pilchard"
 msgstr "Australische Sardine"
@@ -1743,12 +1668,6 @@ msgstr "Du"
 
 msgid "Tap to continue"
 msgstr "Tippen zum Weiterlesen"
-
-msgid "Smoke on the beach!"
-msgstr "Rauch am Strand!"
-
-msgid "A campfire is burning past the tank. Walk along the water to it."
-msgstr "Hinter dem Becken brennt ein Lagerfeuer. Geh am Wasser entlang dorthin."
 
 msgid "Dad? Is that you, Dad?"
 msgstr "Papa? Bist du das, Papa?"
@@ -1828,9 +1747,6 @@ msgstr "Gemacht mit"
 msgid "Travel back"
 msgstr "Zurückreisen"
 
-msgid "Back to the last beach"
-msgstr "Zurück zum letzten Strand"
-
 msgid "Free"
 msgstr "Gratis"
 
@@ -1851,3 +1767,12 @@ msgstr "Seltsame Nachbarn"
 
 msgid "Find the two secrets on the reef's sea floor"
 msgstr "Finde die zwei Geheimnisse auf dem Meeresboden des Riffs"
+
+msgid "Seller hired!"
+msgstr "Verkäufer eingestellt!"
+
+msgid "New drone!"
+msgstr "Neue Drohne!"
+
+msgid "Basket full!"
+msgstr "Korb voll!"

@@ -24,10 +24,13 @@ come within reach of the hand net are scooped up automatically and stack up in t
 Small fish go in at once; bigger ones (herring, mackerel) must stay in the net until the yellow
 ring fills. Catches in quick succession build a combo.
 
-A new game starts with a short tutorial: a card at the top says what to do next and a golden
-arrow shows where to walk: fill the basket, put the catch into the tank, sell it at your
-booth, then go into the gear shop, where a small arrow over each pad says what it is for
-until you buy something or leave. Saves from before the tutorial skip it.
+A new game starts with a short tutorial without words: a card at the top shows in pictures what
+to do next (fish → basket, basket → tank, tank → coins, coins → gear shop) and a golden arrow
+shows where to walk. In the gear shop the arrow shows the bigger basket, the only pad open until
+it is bought; back at the booth it shows the "Hire seller" pad. The game explains itself the
+same way later: selling from an empty tank shakes it and points at the "Put in tank" pad, and a
+drone with a padlock under the charting line shows that drones need charted zones. Saves from
+before the tutorial skip it.
 
 Up on the beach, pads act while you stand on them (walking on sand is faster than wading). A
 boardwalk in the middle leads from the water to the back of the beach without crossing any pad.
@@ -341,20 +344,12 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - Secret level entry somewhere in the depth on the east border. We could make a tiny hole into the rock barrier, which makes you enter a secret area. Discuss what should happen in that secret level.
-- Tourists bathing? More life on the beach (birds resting, crabs and palms are there now).
-
-### Ideas 
-- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining. Check where we have such texts, present an alternative and discuss.
-- Add more species - mostly the well known ones:
-  - Seals (North Sea - also at the beach)
+- There needs to be a southern border that explains why you cannot walk any deeper. Maybe we generate some trench sprite or some huge rocks. Also the stone barrier is currently very uniformly and should have more variances. This doesn't look very naturally. Some new sprites should be generated.
+- More species for the existing locations:
   - Hammerhead Shark
-  - Swordfish
+  - Swordfish - they should be the fasted in the game
   - Seasnakes (Australia?)
-  - Flying Fish
-  - Walrus (North Sea)
-  - Otter (with special swim and lay on the the back sprites and animation)
-  - Narwhal (North Sea)
-  - Manatee / Dugong (Florida?)
+  - Flying Fish - with flying animation.
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
@@ -366,7 +361,15 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Temnodontosaurus (Jura)
   - Pliosaurus funkei (Jura)
   - Jura Squids
-- Extension level could be Florida (mangroves, dugongs, bullsharks, aligators?) and Dad is at a retirement home.
+  - Walrus (North Sea)
+  - Narwhal (North Sea)
+  - Seals (North Sea)
+### Ideas 
+- Remove overall text messages as far as possible. There should be no long, explaining texts throughout the game, except the story line bottle messages and the fishpedia. But game mechanics should be pretty much self explaining. Check where we have such texts, present an alternative and discuss.
+- Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:
+  - Manatee / Dugong
+  - Bullshark
+  - Alligators
+  - Otter - do they live there? With special swim and lay on the the back sprites and animation
 - More languages for internationalization - select the device/playstore language by default.
-- Add "food-cycle" dynamics. For example turtles eating jellyfish, sharks/dolphins/tuna eating smaller fish etc. This should not affect the tanks, but in the open sea so you can also observe their behavior.
 - Connect the achievements to Google Play Games achievements (needs achievement IDs from the Play Console - which requires a Google Cloud Project - which would cause costs)

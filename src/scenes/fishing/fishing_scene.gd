@@ -44,6 +44,7 @@ const LANDSCAPE_MARGIN_BOTTOM := 40.0
 ## top stays below the HUD.
 const CHART_FONT_SIZE := 52
 const CHART_LABEL_TOP := 30.0
+const CHART_DRONE_SIZE := Vector2(120.0, 90.0)
 ## How far into the locked water (and off its sides) the lock sits, in ground units.
 const LOCK_INSET := 260.0
 ## Seconds after seeing the deep sea horror or the eyes before their secret goal is counted.
@@ -133,6 +134,11 @@ const DRONE_PAD := Vector2(TANK_CELL.x, TANK_CELL.y + 2.0) * Grid.UNIT
 ## The painted landing pad (art_source/props/drone_dock_sprite_prompt.md, cropped by
 ## tools/import_store_art.py), flat on the ground: the wader walks over it.
 const DRONE_DOCK_TEXTURE: Texture2D = preload("res://assets/sprites/props/drone_dock.png")
+## The tutorial's cards (TutorialGuide): the fish that goes into the basket, and the coins.
+const TUTORIAL_FISH := "atlantic_cod"
+const COINS_ICON: Texture2D = preload("res://assets/ui/icon_coins.png")
+## Seconds the arrow shows the "Put in tank" pad after selling from an empty tank.
+const EMPTY_TANK_HINT_S := 3.0
 ## The middle of the deck's base in the sprite, and the deck's west, south and east top corners,
 ## which are fitted to one cell.
 const DRONE_DOCK_ANCHOR := Vector2(654.0, 350.0)
@@ -370,6 +376,8 @@ var _shown_money := 0.0
 var _money_tween: Tween
 ## The player came back to the "Sell fish" pad during Tutorial.Step.HIRE: the hire tip shows.
 var _hire_tip_shown := false
+## Seconds the arrow still shows the "Put in tank" pad (EMPTY_TANK_HINT_S).
+var _empty_tank_hint := 0.0
 ## The location's treasure chest on the seabed while it waits to be found, else null.
 var _chest: TreasureChest
 var _chest_timer := 0.0
@@ -420,6 +428,9 @@ var _swell_time := 0.0
 @onready var _popups: Control = $Popups
 ## The charting line at the top of the play area (_update_hud), and whether it has something to show.
 var _chart_label := Label.new()
+## Under the charting line until a zone is charted anywhere: a drone with a padlock, as drones
+## fish only in charted zones.
+var _chart_drone := TextureRect.new()
 var _chart_wanted := false
 @onready var _hud_layout: VBoxContainer = $Hud/Layout
 @onready var _top_row: HBoxContainer = $Hud/Layout/TopBar/Row
@@ -526,6 +537,7 @@ func _ready() -> void:
 		var top := maxf(zone.depth_start, SHORE_Y + WATER_MARGIN)
 		_seabed.add_zone(zone.id, PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
 	_seabed.sort_long_props_into(_entities)
+	_decor_covers.append_array(_seabed.long_covers())
 	_add_ice_floes()
 	# Just above the seabed, below the fish.
 	_world.add_child(dark_things)
@@ -615,6 +627,7 @@ func _process(delta: float) -> void:
 	_update_squares(delta)
 	_update_customers(delta)
 	refresh_sell_pad()
+	_empty_tank_hint = maxf(_empty_tank_hint - delta, 0.0)
 	_update_tutorial()
 
 	if auto_spawn:
@@ -922,6 +935,16 @@ func _build_chart_label() -> void:
 	_chart_label.add_theme_constant_override("outline_size", maxi(CHART_FONT_SIZE / 5, 6))
 	_chart_label.hide()
 	_popups.add_sibling(_chart_label)
+	_chart_drone.texture = _prop("drone_1")
+	_chart_drone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_chart_drone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_chart_drone.size = CHART_DRONE_SIZE
+	_chart_drone.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var lock := LockPopup.new()
+	lock.full_scale = 0.45
+	lock.position = CHART_DRONE_SIZE * Vector2(0.85, 0.8)
+	_chart_drone.add_child(lock)
+	_chart_label.add_child(_chart_drone)
 
 
 func _update_location_label() -> void:
@@ -1784,8 +1807,10 @@ func _sell_one(target: ActionSquare) -> bool:
 		_finish_square_action()
 		if not _warned and _action_count == 0:
 			_warned = true
-			_announce(_world_to_scene(target.position + Vector2(0.0, -110.0)),
-					tr("The tank is empty!\nPut fish into the tank first."), WARNING_COLOR, 1.2)
+			# The tank shakes and the arrow shows where fish go into it.
+			_tank_node.bounce()
+			Sfx.play(&"wood", 0.6, -6.0)
+			_empty_tank_hint = EMPTY_TANK_HINT_S
 		return false
 	var buyer: Customer = _booths[0] if not _booths.is_empty() else null
 	if buyer == null or not buyer.is_waiting():
@@ -1832,7 +1857,7 @@ func _complete_purchase(target: ActionSquare) -> void:
 		GameState.hire_seller()
 		Tutorial.complete(GameState.state, Tutorial.Step.HIRE)
 		_sync_shops()
-		message = tr("Seller hired!\nSells for you")
+		message = tr("Seller hired!")
 	_announce(at, message, COMBO_COLOR, 1.0)
 	Sfx.play(&"ding", 1.0)
 	Sfx.play(&"ding", 1.5, -6.0)
@@ -2236,52 +2261,56 @@ func _bump(control: Control) -> void:
 
 #region Tutorial
 
-## Shows the tutorial's step (Tutorial): a card with what to do next, and an arrow to where.
+## Shows the tutorial's step (Tutorial): a card of pictures saying what to do next, and an arrow
+## to where: fish into the basket (counting up), the basket into the tank, the tank into coins,
+## the coins into the gear shop. Back from the shop, the arrow shows the "Hire seller" pad once the
+## player stands at the booth again. While Dad is to be found (Finale), a card shows his campfire
+## to the west, with no arrow on the beach.
 func _update_tutorial() -> void:
 	var state := GameState.state
 	if state.tutorial_step == Tutorial.Step.CATCH and live_well.is_full():
 		Tutorial.complete(state, Tutorial.Step.CATCH)
 	tutorial.allow_card(not goal_banner.is_showing() and not dad_dialog.is_playing())
-	_chart_label.visible = _chart_wanted and tutorial.message_title().is_empty()
+	_chart_label.visible = _chart_wanted and tutorial.card_id().is_empty()
 	tutorial.view_rect = Rect2(0.0, _margin_top, size.x, size.y - _margin_top - _margin_bottom)
 	match state.tutorial_step:
 		Tutorial.Step.CATCH:
-			tutorial.show_message(tr("Welcome to Fishy McFish!"),
-					tr("Wade into the sea and catch fish until your basket is full."))
+			var picture := FishPicture.new()
+			picture.art = FishArt.for_species(DataRegistry.species[TUTORIAL_FISH])
+			picture.fill = 1.6
+			tutorial.show_card("catch", [picture, Vector2.RIGHT, Wader.CATCH_BAG, "%d/%d" % [live_well.count(), live_well.capacity]])
 			tutorial.clear_arrow()
 		Tutorial.Step.STORE:
-			tutorial.show_message(tr("Basket full!"),
-					tr("Put the fish into the tank."))
+			tutorial.show_card("store", [Wader.CATCH_BAG, Vector2.RIGHT, _tank_picture()])
 			_point_tutorial_at(_store_pad_center() - Vector2.ONE * Grid.UNIT * 0.5)
 		Tutorial.Step.SELL:
-			tutorial.show_message(tr("Your fish are in the tank!"),
-					tr("Sell them at your booth."))
+			tutorial.show_card("sell", [_tank_picture(), Vector2.RIGHT, COINS_ICON])
 			_point_tutorial_at(Grid.rect(_booth_cell(0) + Vector2i(-1, 0)).position)
 		Tutorial.Step.GEAR:
-			tutorial.show_message(tr("You earned coins!"),
-					tr("Spend them in the gear shop."))
+			tutorial.show_card("gear", [COINS_ICON, Vector2.RIGHT, GearShopNode.TEXTURE])
 			_point_tutorial_at(Vector2(GEAR_SHOP_DOOR_X, Grid.rect(GEAR_SHOP_CELL, GEAR_SHOP_SIZE).end.y))
 		Tutorial.Step.HIRE:
-			tutorial.hide_message()
-			tutorial.clear_arrow()
+			tutorial.hide_card()
 			_hire_tip_shown = _hire_tip_shown or _current_square == _sell_square
 			var hire := square("hire_seller")
 			if _hire_tip_shown and hire != null:
-				# Over the pad's north corner, clear of its picture and text.
-				tutorial.show_tips([[ground_to_scene(hire.ground_center - hire.half_extents),
-						tr("Sells fish for you")]] as Array[Array])
+				_point_tutorial_at(hire.ground_center - hire.half_extents)
 			else:
-				tutorial.clear_tips()
+				tutorial.clear_arrow()
 		_:
-			tutorial.clear_tips()
-			if Finale.is_searching(state, location.id):
-				# No arrow: finding Dad is left to the player.
-				tutorial.show_message(tr("Smoke on the beach!"),
-						tr("A campfire is burning past the tank. Walk along the water to it."))
-				tutorial.clear_arrow()
+			if _empty_tank_hint > 0.0:
+				_point_tutorial_at(_store_pad_center() - Vector2.ONE * Grid.UNIT * 0.5)
 			else:
-				tutorial.hide_message()
 				tutorial.clear_arrow()
+			if Finale.is_searching(state, location.id):
+				tutorial.show_card("camp", [Vector2.LEFT, _prop("fire_pit")])
+			else:
+				tutorial.hide_card()
+
+
+## The tank as it is now, for the tutorial's cards.
+func _tank_picture() -> Texture2D:
+	return _prop("tank_%d" % GameState.here().tank.level)
 
 
 func _any_zone_charted() -> bool:
@@ -2311,16 +2340,16 @@ func _update_hud() -> void:
 		_chart_label.hide()
 		return
 	var lines := [tr(_wader_zone.name), Charting.progress_text(GameState.state, _wader_zone)]
-	if not _any_zone_charted():
-		lines.append(tr("Chart it, then drones fish here"))
+	_chart_drone.visible = not _any_zone_charted()
 	_chart_label.text = "\n".join(lines)
-	_chart_label.visible = tutorial.message_title().is_empty()
+	_chart_label.visible = tutorial.card_id().is_empty()
 	_place_chart_label()
 
 
 func _place_chart_label() -> void:
 	_chart_label.size = _chart_label.get_minimum_size()
 	_chart_label.position = Vector2((size.x - _chart_label.size.x) * 0.5, _margin_top + CHART_LABEL_TOP)
+	_chart_drone.position = Vector2((_chart_label.size.x - CHART_DRONE_SIZE.x) * 0.5, _chart_label.size.y)
 
 
 func _on_money_changed(money: float) -> void:

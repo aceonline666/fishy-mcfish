@@ -1,14 +1,14 @@
 class_name TutorialGuide
 extends Control
-## Shows the tutorial (Tutorial): a card at the top of the play area with what to do next, and a
-## golden arrow showing where to walk. While that place is in view the arrow bobs over it, pointing
-## down; while it is not, the arrow waits at the edge of the view, pointing towards it. Tips are
-## smaller arrows with a short text above them, one over each of several places (the gear shop's
-## pads), saying what can be done there. Covers its parent and lets every touch through.
+## Shows the tutorial (Tutorial) without words: a card at the top of the play area with a row of
+## pictures saying what to do next (the basket filling with fish, the basket going into the tank,
+## the tank turning into coins, ...), with golden arrows between them, and a golden arrow showing
+## where to walk. While that place is in view the arrow bobs over it, pointing down; while it is
+## not, the arrow waits at the edge of the view, pointing towards it. Covers its parent and lets
+## every touch through.
 
 const GOLD := Color(1.0, 0.85, 0.2)
 const CARD_COLOR := Color(0.1, 0.24, 0.4)
-const CARD_WIDTH := 900.0
 const ARROW_LENGTH := 110.0
 const ARROW_WIDTH := 84.0
 const ARROW_OUTLINE := 8.0
@@ -18,28 +18,24 @@ const BOB_SPEED := 6.0
 ## The arrow keeps this far inside the view's edges.
 const EDGE_MARGIN := 40.0
 const POP_IN_S := 0.35
-## A tip's arrow is this much smaller than the main one; its text (one line) this big.
-const TIP_SCALE := 0.55
-const TIP_FONT_SIZE := 34
+## The card's pictures are this tall; the arrows between them this long; a text (a count) this big.
+const PICTURE_HEIGHT := 110.0
+const CARD_ARROW_SCALE := 0.5
+const COUNT_FONT_SIZE := 44
 
 ## Top of the card.
 var top_offset := 280.0
-## If set (0 or more), the card sits at the bottom instead, its lower edge this far above the
-## bottom of the screen: where tips are shown, as they are mostly up the screen.
-var bottom_offset := -1.0
 ## Where the arrow may be (this control's coordinates): the play area between the HUD bars.
 var view_rect := Rect2()
 
 var _card: PanelContainer
-var _title: Label
-var _body: Label
+var _row: HBoxContainer
+var _card_id := ""
 var _card_wanted := false
 var _card_allowed := true
 var _target := Vector2.ZERO
 var _has_target := false
 var _time := 0.0
-## [position, text] of each tip.
-var _tips: Array[Array] = []
 
 
 func _ready() -> void:
@@ -52,19 +48,20 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_place_card()
-	if _has_target or not _tips.is_empty():
+	if _has_target:
 		queue_redraw()
 
 
-## Shows the card with `title` and `body`; pops it in again whenever the title changes. A new
-## body under the same title (progress) just replaces the text.
-func show_message(title: String, body: String) -> void:
-	if _card_wanted and _title.text == title:
-		_body.text = body
+## Shows the card `id` with a row of `items`: a Texture2D is a picture, a Control (a FishPicture)
+## is put in as it is, a String is a short text (a count), a Vector2 a golden arrow pointing that
+## way. Pops the card in whenever the id changes; new items under the same id (a count going up)
+## just replace the row.
+func show_card(id: String, items: Array) -> void:
+	_fill_row(items)
+	if _card_wanted and _card_id == id:
 		return
 	_card_wanted = true
-	_title.text = title
-	_body.text = body
+	_card_id = id
 	_update_card_visibility()
 	_place_card()
 	_card.scale = Vector2.ONE * 0.6
@@ -75,7 +72,7 @@ func show_message(title: String, body: String) -> void:
 	Sfx.play(&"ding", 1.2, -8.0)
 
 
-func hide_message() -> void:
+func hide_card() -> void:
 	_card_wanted = false
 	_update_card_visibility()
 
@@ -87,12 +84,18 @@ func allow_card(allowed: bool) -> void:
 		_update_card_visibility()
 
 
-func message_title() -> String:
-	return _title.text if _card_wanted else ""
+## The id of the card shown, or "" while none is.
+func card_id() -> String:
+	return _card_id if _card_wanted else ""
 
 
-func message_body() -> String:
-	return _body.text if _card_wanted else ""
+## The texts on the card (its counts).
+func card_texts() -> Array[String]:
+	var texts: Array[String] = []
+	for child in _row.get_children():
+		if child is Label:
+			texts.append((child as Label).text)
+	return texts
 
 
 ## Points the arrow at `at` (this control's coordinates): the place to walk to.
@@ -109,26 +112,6 @@ func clear_arrow() -> void:
 
 func has_arrow() -> bool:
 	return _has_target
-
-
-## Shows a tip over each place: `tips` holds [position (this control's coordinates), text].
-func show_tips(tips: Array[Array]) -> void:
-	_tips = tips
-	queue_redraw()
-
-
-func clear_tips() -> void:
-	if not _tips.is_empty():
-		_tips = []
-		queue_redraw()
-
-
-## The texts of the tips shown.
-func tip_texts() -> Array[String]:
-	var texts: Array[String] = []
-	for tip in _tips:
-		texts.append(tip[1])
-	return texts
 
 
 ## Where the arrow's tip is and the direction it points in, for the current target.
@@ -151,25 +134,9 @@ func arrow_tip() -> Array[Vector2]:
 
 
 func _draw() -> void:
-	for i in _tips.size():
-		_draw_tip(_tips[i][0], _tips[i][1], i)
 	if _has_target:
 		var tip := arrow_tip()
 		_draw_arrow(tip[0], tip[1], 1.0)
-
-
-## A small arrow bobbing over `at`, with `text` above it. Each tip bobs a little out of step.
-func _draw_tip(at: Vector2, text: String, index: int) -> void:
-	var bob := (0.5 + 0.5 * sin(_time * BOB_SPEED + index * 0.9)) * BOB_PX * TIP_SCALE
-	var tip := at + Vector2(0.0, -bob)
-	_draw_arrow(tip, Vector2.DOWN, TIP_SCALE)
-	# Measured, so a long text (German) is centred over the arrow and never cut off.
-	var font := get_theme_default_font()
-	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TIP_FONT_SIZE).x
-	var baseline := Vector2(tip.x - width * 0.5, tip.y - ARROW_LENGTH * TIP_SCALE - 12.0 - font.get_descent(TIP_FONT_SIZE))
-	draw_string_outline(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TIP_FONT_SIZE,
-			maxi(TIP_FONT_SIZE / 4, 6), Juice.OUTLINE_COLOR)
-	draw_string(font, baseline, text, HORIZONTAL_ALIGNMENT_LEFT, -1, TIP_FONT_SIZE, Color.WHITE)
 
 
 ## An outlined golden arrow, its tip at `tip`, pointing in `direction`.
@@ -182,7 +149,7 @@ func _draw_arrow(tip: Vector2, direction: Vector2, arrow_scale: float) -> void:
 
 
 ## An arrow with its tip at `tip`, pointing in `direction`.
-func _arrow_shape(tip: Vector2, direction: Vector2, arrow_scale: float = 1.0) -> PackedVector2Array:
+static func _arrow_shape(tip: Vector2, direction: Vector2, arrow_scale: float = 1.0) -> PackedVector2Array:
 	var length := ARROW_LENGTH * arrow_scale
 	var head := length * 0.55
 	var half := ARROW_WIDTH * arrow_scale * 0.5
@@ -197,7 +164,7 @@ func _arrow_shape(tip: Vector2, direction: Vector2, arrow_scale: float = 1.0) ->
 ## The view minus a margin, below the card while it shows. The arrow's tail stays inside it too.
 func _arrow_area() -> Rect2:
 	var area := view_rect if view_rect.has_area() else Rect2(Vector2.ZERO, size)
-	if _card.visible and bottom_offset < 0.0:
+	if _card.visible:
 		var below_card := _card.position.y + _card.size.y
 		var cut := clampf(below_card - area.position.y, 0.0, area.size.y * 0.5)
 		area = Rect2(area.position.x, area.position.y + cut, area.size.x, area.size.y - cut)
@@ -209,48 +176,81 @@ func _update_card_visibility() -> void:
 
 
 func _place_card() -> void:
-	var width := minf(CARD_WIDTH, size.x - 32.0) if size.x > 0.0 else CARD_WIDTH
-	_card.custom_minimum_size.x = width
-	# The wrapped text only knows its height once the card has its width.
 	_card.reset_size()
 	_card.pivot_offset = _card.size * 0.5
-	var top := size.y - bottom_offset - _card.size.y if bottom_offset >= 0.0 else top_offset
-	_card.position = Vector2((size.x - _card.size.x) * 0.5, top)
+	_card.position = Vector2((size.x - _card.size.x) * 0.5, top_offset)
 
 
 func _build_card() -> void:
 	_card = PanelContainer.new()
 	_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card.custom_minimum_size.x = CARD_WIDTH
 	var style := StyleBoxTexture.new()
 	style.texture = OverlayPanel.CARD_TEXTURE
 	style.set_texture_margin_all(32.0)
 	style.texture_margin_bottom = 40.0
-	style.set_content_margin_all(36.0)
-	style.content_margin_bottom = 42.0
+	style.set_content_margin_all(30.0)
+	style.content_margin_bottom = 36.0
 	var grey := OverlayPanel.CARD_GREY
 	style.modulate_color = Color(CARD_COLOR.r / grey, CARD_COLOR.g / grey, CARD_COLOR.b / grey)
 	_card.add_theme_stylebox_override("panel", style)
-	var column := VBoxContainer.new()
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_theme_constant_override("separation", 4)
-	_card.add_child(column)
-	_title = _label(48, GOLD)
-	_title.theme_type_variation = &"TitleLabel"
-	column.add_child(_title)
-	_body = _label(34, Color.WHITE)
-	column.add_child(_body)
+	_row = HBoxContainer.new()
+	_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	_row.add_theme_constant_override("separation", 18)
+	_card.add_child(_row)
 	_card.hide()
 	add_child(_card)
 
 
-func _label(font_size: int, color: Color) -> Label:
+func _fill_row(items: Array) -> void:
+	for child in _row.get_children():
+		_row.remove_child(child)
+		child.queue_free()
+	for item: Variant in items:
+		_row.add_child(_item(item))
+
+
+func _item(item: Variant) -> Control:
+	if item is Texture2D:
+		var picture := TextureRect.new()
+		picture.texture = item
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		var texture: Texture2D = item
+		picture.custom_minimum_size = Vector2(PICTURE_HEIGHT * minf(texture.get_width() / float(texture.get_height()), 1.6), PICTURE_HEIGHT)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return picture
+	if item is Control:
+		var control: Control = item
+		control.custom_minimum_size = Vector2(PICTURE_HEIGHT * 1.4, PICTURE_HEIGHT)
+		control.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		return control
+	if item is Vector2:
+		var arrow := CardArrow.new()
+		arrow.direction = item
+		arrow.custom_minimum_size = Vector2(ARROW_LENGTH, ARROW_WIDTH) * CARD_ARROW_SCALE + Vector2(12.0, 12.0)
+		return arrow
 	var label := Label.new()
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.text = str(item)
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	label.add_theme_font_size_override("font_size", font_size)
-	label.add_theme_color_override("font_color", color)
+	label.add_theme_font_size_override("font_size", COUNT_FONT_SIZE)
+	label.add_theme_color_override("font_color", Color.WHITE)
 	label.add_theme_color_override("font_outline_color", Juice.OUTLINE_COLOR)
-	label.add_theme_constant_override("outline_size", maxi(font_size / 5, 6))
+	label.add_theme_constant_override("outline_size", 10)
+	label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	return label
+
+
+## A golden arrow between the card's pictures.
+class CardArrow:
+	extends Control
+	var direction := Vector2.RIGHT
+
+	func _draw() -> void:
+		var length := ARROW_LENGTH * CARD_ARROW_SCALE
+		var tip := size * 0.5 + direction * length * 0.5
+		var points := TutorialGuide._arrow_shape(tip, direction, CARD_ARROW_SCALE)
+		var outline := points.duplicate()
+		outline.append(points[0])
+		draw_polyline(outline, Juice.OUTLINE_COLOR, ARROW_OUTLINE * CARD_ARROW_SCALE * 2.0, true)
+		draw_colored_polygon(points, GOLD)

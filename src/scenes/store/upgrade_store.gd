@@ -127,7 +127,6 @@ var _squares: Array[ActionSquare] = []
 var _money_label := Label.new()
 var _coin_icon := TextureRect.new()
 var _title_label := Label.new()
-var _hint_label := Label.new()
 var _camera := Vector2.ZERO
 var _holding := false
 ## The joystick at the bottom of the room, above the hint bar (MoveStick).
@@ -191,8 +190,6 @@ func _ready() -> void:
 	_popups.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_popups.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	add_child(_popups)
-	# At the bottom, clear of the tips over the pads.
-	tutorial.bottom_offset = PLAY_MARGIN_BOTTOM + 10.0
 	add_child(tutorial)
 	_goal_banner.top_offset = _margin_top + 260.0
 	_goal_banner.wallet = _coin_icon
@@ -348,12 +345,6 @@ func _build_hud() -> void:
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layout.add_child(spacer)
-	var bottom_bar := PanelContainer.new()
-	layout.add_child(bottom_bar)
-	_hint_label.add_theme_font_size_override("font_size", 32)
-	_hint_label.add_theme_color_override("font_color", Color(0.75, 0.88, 1.0))
-	_hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	bottom_bar.add_child(_hint_label)
 
 
 ## A HUD button like the beach's: an icon, a caption (none for the menu's cog) and what it opens.
@@ -404,7 +395,6 @@ func _on_travel_chosen(def: LocationDef) -> void:
 
 func _update_texts() -> void:
 	_title_label.text = "%s · %s" % [tr(GameState.here().location().name), tr("Fishing gear")]
-	_hint_label.text = tr("Stand on a pad to buy. Upgrades are for this beach only.")
 
 
 ## The props cut out of the painting; they take part in the depth sorting, and the wader can walk
@@ -653,24 +643,22 @@ func _complete_purchase(target: ActionSquare) -> void:
 		"upgrade_tank":
 			GameState.upgrade_tank()
 			message = "%s!\n%s L" % [tr(DataRegistry.tank_levels[site.tank.level - 1].name), NumberFormat.compact(Aquarium.capacity(site.tank))]
-			if site.tank.level <= DataRegistry.staff_levels.size():
-				message += "\n" + tr("Room for one more seller")
 		"upgrade_backpack":
 			GameState.upgrade_backpack()
 			message = tr("Bigger basket!\n%d fish") % Aquarium.backpack_capacity(site)
 		"buy_drone":
 			GameState.buy_drone()
-			message = tr("New drone!\nIt fishes here: %s") % tr(Automation.drone_zone(state, site, site.drone_count - 1).name)
+			message = "%s\n%s" % [tr("New drone!"), tr(Automation.drone_zone(state, site, site.drone_count - 1).name)]
 		"upgrade_net":
 			GameState.upgrade_net()
 			wader.net_level = site.net_level
 			wader.scoop_radius = Wader.SCOOP_RADIUS * (1.0 + NET_RADIUS_STEP * (site.net_level - 1))
-			message = tr("%s!\nBig fish land faster") % tr(DataRegistry.net_levels[site.net_level - 1].name)
+			message = "%s!" % tr(DataRegistry.net_levels[site.net_level - 1].name)
 		"upgrade_gear":
 			GameState.upgrade_gear()
 			wader.gear_level = site.gear_level
 			var zone := Charting.deepest_open_zone(site.location_id, site.gear_level)
-			message = tr("%s!\nNow you can reach: %s") % [tr(DataRegistry.gear_levels[site.gear_level - 1].name), tr(zone.name)]
+			message = "%s!\n%s" % [tr(DataRegistry.gear_levels[site.gear_level - 1].name), tr(zone.name)]
 	_announce(ground_to_scene(target.ground_center) + Vector2(0.0, -130.0 * zoom), message, COMBO_COLOR, 1.0)
 	Sfx.play(&"ding", 1.0)
 	Sfx.play(&"ding", 1.5, -6.0)
@@ -706,45 +694,18 @@ func _travel(def: LocationDef) -> void:
 
 #region Tutorial
 
-## On the first visit (Tutorial.Step.SHOP) a card welcomes the player and a tip over each pad says
-## what it is for, until something is bought or the player leaves. Meanwhile only the bigger
-## basket can be bought.
+## On the first visit (Tutorial.Step.SHOP) the arrow shows the bigger basket's pad, until it is
+## bought or the player leaves. Meanwhile only the bigger basket can be bought; the other pads are
+## greyed out.
 func _update_tutorial() -> void:
 	if _tutorial_lock != (GameState.state.tutorial_step == Tutorial.Step.SHOP):
 		_refresh_squares()
-	if GameState.state.tutorial_step != Tutorial.Step.SHOP:
-		tutorial.hide_message()
-		tutorial.clear_tips()
+	var basket := _square_by_id("upgrade_backpack")
+	if GameState.state.tutorial_step != Tutorial.Step.SHOP or basket == null:
+		tutorial.clear_arrow()
 		return
-	tutorial.allow_card(not _goal_banner.is_showing())
-	tutorial.show_message(tr("Welcome to the gear shop!"),
-			tr("Buy a bigger basket first."))
-	var tips: Array[Array] = []
-	for s in _squares:
-		if s.visible and not _pad_tip(s.id).is_empty():
-			# Over the pad's north corner, the top one on screen, clear of its picture and text.
-			tips.append([ground_to_scene(s.ground_center - s.half_extents), _pad_tip(s.id)])
-	tutorial.show_tips(tips)
-
-
-## What a pad is for, in a few words.
-func _pad_tip(square_id: String) -> String:
-	match square_id:
-		"upgrade_backpack":
-			return tr("More fish at once")
-		"upgrade_net":
-			return tr("Big fish faster")
-		"upgrade_gear":
-			return tr("Swim further out")
-		"upgrade_tank":
-			return tr("Room for more fish")
-		"buy_drone":
-			return tr("Fishes for you")
-		"travel_next":
-			return tr("A new beach to fish")
-		"travel_back":
-			return tr("Back to the last beach")
-	return ""
+	# The pad's north corner, the top one on screen, clear of its picture and text.
+	tutorial.point_at(ground_to_scene(basket.ground_center - basket.half_extents))
 
 #endregion
 

@@ -146,20 +146,20 @@ func test_the_beach_drones_keep_fishing_while_the_player_is_in_the_store() -> vo
 
 #region Tutorial
 
-func test_on_the_first_visit_a_tip_over_each_pad_says_what_it_is_for() -> void:
+func test_on_the_first_visit_the_arrow_shows_the_bigger_basket() -> void:
 	GameState.state.tutorial_step = Tutorial.Step.SHOP
 	await wait_process_frames(2)
-	assert_eq(_store.tutorial.message_title(), "Welcome to the gear shop!")
-	var tips := _store.tutorial.tip_texts()
-	assert_has(tips, "More fish at once")
-	assert_eq(tips.size(), _store._squares.filter(func(s: ActionSquare) -> bool: return s.visible and s.kind == ActionSquare.Kind.BUY).size(), "one per pad")
+	var basket: ActionSquare = _store.square("upgrade_backpack")
+	assert_true(_store.tutorial.has_arrow())
+	assert_almost_eq(_store.tutorial._target, _store.ground_to_scene(basket.ground_center - basket.half_extents), Vector2.ONE * 2.0)
+	assert_eq(_store.tutorial.card_id(), "", "no card in the shop")
 
 	GameState.add_money(Aquarium.backpack_upgrade_cost(GameState.here()))
 	_stand_on("upgrade_backpack")
 	await wait_seconds(2.0)
-	assert_eq(GameState.state.tutorial_step, Tutorial.Step.HIRE, "buying something ends the shop's tips")
-	assert_eq(_store.tutorial.message_title(), "")
-	assert_eq(_store.tutorial.tip_texts(), [] as Array[String])
+	assert_eq(GameState.state.tutorial_step, Tutorial.Step.HIRE, "buying the basket ends the shop's part")
+	await wait_process_frames(2)
+	assert_false(_store.tutorial.has_arrow())
 
 
 func test_during_the_shops_tips_only_the_bigger_basket_can_be_bought() -> void:
@@ -191,7 +191,7 @@ func test_leaving_the_gear_shop_ends_its_tips() -> void:
 func test_no_tips_once_the_tutorial_is_done() -> void:
 	GameState.state.tutorial_step = Tutorial.Step.DONE
 	await wait_process_frames(2)
-	assert_eq(_store.tutorial.tip_texts(), [] as Array[String])
+	assert_false(_store.tutorial.has_arrow())
 
 #endregion
 
