@@ -53,13 +53,6 @@ logo, no border.
 
 ## 3. Phone screenshots (from the game)
 
-Portrait 1080×1920, 4–8 shots, made with `tools/screenshot.gd`. Captions may be added on a band
-at the top (English set and German set). Suggested shots:
-
-1. Wading in the North Sea, net full of fish, combo shown – "Catch real sea creatures"
-2. The beach business: tank, booths with buyers queueing – "Raise them and sell them"
-3. Gear shop with the upgrade pads – "Upgrade your net, tank and gear"
-4. A deep zone with a big creature (shark, sunfish or anglerfish) – "Dive down to the deep sea"
-5. Coral Reef with clownfish and blue tangs – "Travel to five places around the world"
-6. Fishpedia page of a rare species – "Collect 86 hand-painted species"
-7. Drones bringing fish to the tank – "Drones and sellers work while you are away"
+Not generated: real gameplay, portrait 1080×1920, taken with `tools/store_screenshots.gd` and
+framed with a caption by `tools/make_play_store_art.py`, in English and German (see the README,
+"Store graphics"). The shots and their captions are the `CAPTIONS` list in that script.

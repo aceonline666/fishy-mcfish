@@ -11,7 +11,7 @@ in-app purchases, no data collected, offline). The image prompts are in
 **Short description** (max. 80):
 
 ```
-Catch real sea creatures, raise them in your tank and grow a beach fish business
+Catch real sea creatures, fill your tank and grow a beach fish business
 ```
 
 **Full description** (max. 4000):
@@ -19,16 +19,16 @@ Catch real sea creatures, raise them in your tank and grow a beach fish business
 ```
 Wade into the surf with your hand net and catch real ocean species: sprats, herring, clownfish, seahorses and, much later, sharks, whales and the giant squid.
 
-Fishy McFish is a relaxed idle game about catching, raising and selling fish. Steer your wader with one finger and scoop up fish as they swim past. Catch a few in a row to build a combo. Bigger fish fight back, so hold them in the net until they give up.
+Fishy McFish is a relaxed idle game about catching and selling fish. Steer your wader with one finger and scoop up fish as they swim past. Catch a few in a row to build a combo. Bigger fish fight back, so hold them in the net until they give up.
 
-GROW YOUR CATCH
-Put your catch into the tank on the beach and watch it grow. Grown fish are worth three times as much. Sell them at your booth, where buyers are already queueing.
+FILL YOUR TANK
+Bring your catch to the tank on the beach and sell it at your booth, where buyers are already queueing. Bigger and rarer fish fetch more.
 
 BUILD A BEACH BUSINESS
-Buy a bigger tank, a better net and a bigger basket. Turn your fish stall into a seafood palace with up to ten booths, and hire sellers who keep working while the game is closed.
+Buy a bigger tank, a better net and a bigger basket, from a small glass tank all the way up to an ocean dome. Every bigger tank makes room for another booth: hire up to six sellers, who keep working while the game is closed.
 
 DIVE DEEPER
-Snorkel, scuba gear, rebreather, hard-hat suit and submarine take you past the buoys into deeper water, all the way to the deep sea with its anglerfish, coelacanths and other rare creatures.
+Snorkel, scuba gear, rebreather, hard-hat suit and submersible take you past the buoys into deeper water, all the way to the deep sea with its anglerfish, coelacanths and other rare creatures.
 
 AUTOMATE
 Chart a zone and send a drone out to fish it for you. Drones only catch species you have caught yourself, and they keep filling your tanks while you are away.
@@ -39,7 +39,7 @@ Seven locations, each with six zones and its own beach business: North Sea, Cora
 COLLECT THEM ALL
 127 real species, hand-painted, each with facts in the Fishpedia. Goals with coin rewards keep you busy along the way.
 
-- Play for free: no ads, no in-app purchases
+- Pay once: no ads, no in-app purchases
 - Plays offline, no account needed
 - Progress continues while the game is closed
 - English and German
@@ -52,7 +52,7 @@ COLLECT THEM ALL
 **Short description**:
 
 ```
-Fang echte Meerestiere, zieh sie im Becken groß und bau dein Fischgeschäft aus
+Fang echte Meerestiere, füll dein Becken und bau dein Fischgeschäft aus
 ```
 
 **Full description**:
@@ -60,13 +60,13 @@ Fang echte Meerestiere, zieh sie im Becken groß und bau dein Fischgeschäft aus
 ```
 Wate mit deinem Kescher in die Brandung und fang echte Meeresbewohner: Sprotten, Heringe, Clownfische, Seepferdchen und viel später Haie, Wale und den Riesenkalmar.
 
-Fishy McFish ist ein entspanntes Idle-Spiel ums Fangen, Großziehen und Verkaufen von Fischen. Steuer deinen Watfischer mit einem Finger und fang die Fische, die vorbeischwimmen. Mehrere Fänge hintereinander ergeben eine Kombo. Große Fische wehren sich: Halt sie im Netz, bis sie aufgeben.
+Fishy McFish ist ein entspanntes Idle-Spiel ums Fangen und Verkaufen von Fischen. Steuer deinen Watfischer mit einem Finger und fang die Fische, die vorbeischwimmen. Mehrere Fänge hintereinander ergeben eine Kombo. Große Fische wehren sich: Halt sie im Netz, bis sie aufgeben.
 
-ZIEH DEINEN FANG GROSS
-Setz deinen Fang ins Becken am Strand und sieh ihm beim Wachsen zu. Ausgewachsene Fische sind dreimal so viel wert. Verkauf sie an deinem Stand, wo schon Kunden Schlange stehen.
+FÜLL DEIN BECKEN
+Bring deinen Fang ins Becken am Strand und verkauf ihn an deinem Stand, wo schon Kunden Schlange stehen. Große und seltene Fische bringen mehr ein.
 
 BAU DEIN STRANDGESCHÄFT AUS
-Kauf ein größeres Becken, einen besseren Kescher und einen größeren Korb. Mach aus deinem Fischstand einen Meeresfrüchte-Palast mit bis zu zehn Ständen und stell Verkäufer ein, die auch weiterarbeiten, wenn das Spiel geschlossen ist.
+Kauf ein größeres Becken, einen besseren Kescher und einen größeren Korb, vom kleinen Glasbecken bis zur Ozeankuppel. Jedes größere Becken bringt Platz für einen weiteren Stand: Stell bis zu sechs Verkäufer ein, die auch weiterarbeiten, wenn das Spiel geschlossen ist.
 
 TAUCH TIEFER
 Schnorchel, Tauchausrüstung, Kreislauftauchgerät, Helmtauchanzug und Tauchboot bringen dich hinter die Bojen in tieferes Wasser, bis hinab in die Tiefsee mit Anglerfischen, Quastenflossern und anderen seltenen Tieren.
@@ -80,7 +80,7 @@ Sieben Orte mit je sechs Zonen und einem eigenen Strandgeschäft: Nordsee, Koral
 SAMMEL SIE ALLE
 127 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia. Ziele mit Münzbelohnungen begleiten dich unterwegs.
 
-- Kostenlos spielen: keine Werbung, keine In-App-Käufe
+- Einmal zahlen: keine Werbung, keine In-App-Käufe
 - Offline spielbar, kein Konto nötig
 - Fortschritt läuft weiter, wenn das Spiel geschlossen ist
 - Deutsch und Englisch
@@ -90,9 +90,9 @@ SAMMEL SIE ALLE
 
 | Asset | Source |
 |---|---|
-| App icon 512×512 | `art_source/play_store/prompts.md` (prompt 1); upload a full square, Play rounds the corners itself. The current `assets/ui/icon.png` has its own rounded corners and would be rounded twice. |
-| Feature graphic 1024×500 | Prompt 2, then the title from `tools/make_logo.py` is placed on it. |
-| Phone screenshots | Real gameplay (Play policy), 1080×1920 portrait, see the shot list in the prompts file. |
+| App icon 512×512 | `art_source/play_store/icon_512.png`, a full square from `icon_source.png` (prompt 1 in `art_source/play_store/prompts.md`); Play rounds the corners itself. Not `assets/ui/icon.png`, which has its own rounded corners and would be rounded twice. |
+| Feature graphic 1024×500 | `art_source/play_store/feature_graphic.png`: prompt 2, with the title from `tools/make_logo.py` placed on it. |
+| Phone screenshots | `art_source/play_store/screenshots/<lang>/`: real gameplay (Play policy), 1080×1920 portrait, with captions (`CAPTIONS` in `tools/make_play_store_art.py`). |
 | Tablet screenshots | Optional, the same shots at 1200×1920 (7") and 1600×2560 (10"). |
 
 ## Store settings
