@@ -366,7 +366,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Fishpedia counts the found species wrongly. I catched every species on the list, but it still says I catched 138/150 species. I think there is a bug when species re-appear in other locations. Please fix.
 - More species for the existing locations:
   - Horseshoe Crabs (Jura)
   - Temnodontosaurus (Jura)

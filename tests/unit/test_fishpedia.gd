@@ -23,7 +23,7 @@ func test_lists_every_species_and_counts_the_caught_ones() -> void:
 	await wait_process_frames(2)
 
 	assert_true(_book.visible)
-	assert_string_contains(_book._title.text, "2 / %d" % DataRegistry.species.size())
+	assert_string_contains(_book._title.text, "2 / ")
 	var listed := {}
 	for index in DataRegistry.locations.size():
 		for card: Button in _grid(index).get_children():
@@ -139,3 +139,16 @@ func test_card_texts_keep_clear_of_the_drone_sign() -> void:
 						"%s, %s: '%s' runs under the drone sign" % [language, "caught" if caught else "not caught", label.text])
 			_book.hide()
 	TranslationServer.set_locale(locale)
+
+
+## The title counts only species that live somewhere: with all of them caught it reads n / n.
+func test_title_counts_the_species_that_can_be_caught() -> void:
+	var findable := {}
+	for zone: ZoneDef in DataRegistry.zones + DataRegistry.secret_zones:
+		for id: String in zone.spawns_at_night():
+			findable[id] = true
+	for id: String in findable:
+		GameState.record_catch(id)
+	_book.open()
+	await wait_process_frames(2)
+	assert_string_contains(_book._title.text, "%d / %d" % [findable.size(), findable.size()])

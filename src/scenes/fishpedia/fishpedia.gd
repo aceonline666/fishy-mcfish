@@ -71,8 +71,12 @@ func _refresh() -> void:
 	for child in _curio_grid.get_children():
 		child.queue_free()
 	var caught := GameState.state.species_caught
-	var species_list := DataRegistry.species.values()
-	set_title(tr("Fishpedia  %d / %d") % [caught.size(), species_list.size()])
+	# Only species living somewhere count (one still without a zone cannot be caught).
+	var findable := {}
+	for zone: ZoneDef in DataRegistry.zones + DataRegistry.secret_zones:
+		for id: String in zone.spawns_at_night():
+			findable[id] = true
+	set_title(tr("Fishpedia  %d / %d") % [findable.keys().filter(func(id: String) -> bool: return caught.has(id)).size(), findable.size()])
 	_species_title.text = tr("Species")
 	var finds := Curiosities.shown_ids(GameState.state)
 	var found := GameState.state.curiosities
