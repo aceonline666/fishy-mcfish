@@ -32,6 +32,7 @@ var _detail_facts: Label
 var _detail_activity: HBoxContainer
 var _detail_activity_icon: ActivityIcon
 var _detail_activity_text: Label
+var _detail_no_drones: HBoxContainer
 var _detail_size: SizeComparison
 var _detail_size_caption: Label
 var _detail_fun_fact: Label
@@ -281,6 +282,16 @@ func _build_detail() -> void:
 	_detail_activity_text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_detail_activity.add_child(_detail_activity_text)
 	column.add_child(_detail_activity)
+	_detail_no_drones = HBoxContainer.new()
+	_detail_no_drones.alignment = BoxContainer.ALIGNMENT_CENTER
+	_detail_no_drones.add_theme_constant_override("separation", 12)
+	var badge := NoDronesBadge.new()
+	badge.custom_minimum_size = Vector2(56.0, 56.0)
+	_detail_no_drones.add_child(badge)
+	var no_drones_text := make_label(tr("Too heavy for drones: catch it by hand"), 32)
+	no_drones_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_detail_no_drones.add_child(no_drones_text)
+	column.add_child(_detail_no_drones)
 	_detail_size = SizeComparison.new()
 	_detail_size.custom_minimum_size = Vector2(0.0, 190.0)
 	column.add_child(_detail_size)
@@ -308,14 +319,13 @@ func _show_detail(def: SpeciesDef) -> void:
 	_detail_rarity.text = _rarity_name(def.rarity) if known else ""
 	_detail_rarity.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
 	_detail_activity_icon.active = def.active
+	_detail_no_drones.visible = Automation.too_heavy_for_drones(def)
 	_detail_activity.visible = def.active != SpeciesDef.Active.ALWAYS
 	_detail_activity_text.text = tr("Active at night") if def.active == SpeciesDef.Active.NIGHT else tr("Active by day")
 	if known:
 		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s") % [
 			NumberFormat.length(def.length_cm), int(def.min_tank_l), NumberFormat.compact(def.space_l),
 			NumberFormat.compact(Economy.sale_price(def)), _where_found(def)]
-		if Automation.too_heavy_for_drones(def):
-			_detail_facts.text += "\n" + tr("Too heavy for drones: catch it by hand")
 		_detail_fun_fact.text = tr(def.fun_fact)
 	else:
 		_detail_facts.text = _where_found(def)
