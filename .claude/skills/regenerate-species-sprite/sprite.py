@@ -243,8 +243,12 @@ def commit(species_id: str) -> None:
 
 
 def discard(species_id: str) -> None:
-    sprites = [f"assets/sprites/fish_painted/{species_id}_{p}.png" for p in ("body", "tail")]
-    subprocess.run(["git", "checkout", "--", *sprites], check=False)
+    # Committed sprites come back; a new species' cut sprites are deleted.
+    for sprite in [f"assets/sprites/fish_painted/{species_id}_{p}.png" for p in ("body", "tail")]:
+        if subprocess.run(["git", "ls-files", "--error-unmatch", sprite], capture_output=True).returncode == 0:
+            subprocess.run(["git", "checkout", "--", sprite], check=True)
+        else:
+            (ROOT / sprite).unlink(missing_ok=True)
     # A species drawn again (e.g. for thinner outlines) gets its committed view image back.
     view = VIEWS / f"{species_id}.png"
     if subprocess.run(["git", "ls-files", "--error-unmatch", str(view)], capture_output=True).returncode == 0:
