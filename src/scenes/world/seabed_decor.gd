@@ -74,14 +74,6 @@ const EDGE_PROPS: Dictionary[String, Array] = {
 			["edge_coral_staghorn", 140.0], ["edge_coral_plates", 150.0], ["edge_coral_pillar", 135.0]],
 }
 const EDGE_REPEAT := 3
-## The rim of the trench at the far (south) end of the last zone (add_trench()): huge dark rocks
-## (art_source/ground/trench_rim_prompt.md) in a row along it, picked and mirrored like the edge
-## rocks, their ground distance apart and how far outside the last zone they lie. Beyond them the
-## sea floor drops away into the dark (the water shader's trench_y).
-const RIM_PROPS: Array[Array] = [["rim_crag", 230.0], ["rim_boulders", 230.0], ["rim_ledge", 240.0],
-		["rim_spires", 220.0], ["rim_sponges", 230.0], ["rim_arch", 230.0]]
-const RIM_SPACING := 170.0
-const RIM_OFFSET := Vector2(30.0, 80.0)
 ## Ground distance between edge rocks along the edge, and how far outside the edge they lie
 ## (between the two values).
 ## The limestone lining a cave (add_cave()): sprite and width, in turn along the walls.
@@ -262,22 +254,6 @@ func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 			if side < 0.0 or not east_gaps.any(func(gap: Vector2) -> bool: return y > gap.x and y < gap.y):
 				_props.append(_make_prop(entry[0], ground, float(entry[1]), 0.0, rng.randf() < 0.5))
 			y += EDGE_SPACING * rng.randf_range(0.8, 1.2)
-	_sort_props()
-	queue_redraw()
-
-
-## Lines the far (south) end of the sea, ground y `rim_y`, between `from_x` and `to_x` with the
-## trench's rim rocks (RIM_PROPS).
-func add_trench(from_x: float, to_x: float, rim_y: float, seed_value: int = 4) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = seed_value
-	var recent: Array[String] = []
-	var x := from_x - rng.randf_range(0.0, RIM_SPACING * 0.5)
-	while x < to_x + RIM_SPACING * 0.5:
-		var entry := _pick(RIM_PROPS, recent, rng)
-		var ground := Vector2(x, rim_y + rng.randf_range(RIM_OFFSET.x, RIM_OFFSET.y))
-		_props.append(_make_prop(entry[0], ground, float(entry[1]), 0.0, rng.randf() < 0.5))
-		x += RIM_SPACING * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()
 

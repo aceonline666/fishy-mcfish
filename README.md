@@ -366,10 +366,10 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Trench and east/west barriers look unnatural. They repeat the same two or three sprites very consistently and are along a clearly visible line. Nothing that would happen in nature. Behind the barrier there is nothing - only plain sea floor. The surrounding seafloor should probably also contain some rocks / corals and maybe some sparse fish to be more relastic.
+- The east/west barriers look unnatural. They repeat the same two or three sprites very consistently and are along a clearly visible line. Nothing that would happen in nature. Behind the barrier there is nothing - only plain sea floor. The surrounding seafloor should probably also contain some rocks / corals and maybe some sparse fish to be more relastic.
 - The cave looks not like a cave, but like a normal seafloor surrounded by some rocks. Reason is that you can see the "outside" seafloor and the rocks that surround you are only about the waders height. The outside seafloor should not be visible and the rocks should be much taller than the wader.
-- The trench to limit to walk into even deeper water was meant like an abyss, not as a rock barrier. It should be a plain black abyss that is clearly too deep to walk down. And it continues endlessly from there, so it's like a cliff that you stand next to and that can't be walked down. There also the huge seamonster appears which makes sense since it is not reachable.
-- Fishpedia detail page should show the money value on first sight - with a money icon. Also some descriptions are contracting the facts written above. E.g. for the European Conger it says that they grow up to 3 meters, but on the size it says 2m. Check for such inconsistencies and clear them out.
+- Fishpedia detail page should show the money value on first sight - with a money icon. Also some descriptions are contracting the facts written above. E.g. for the European Conger it says that they grow up to 3 meters, but on the size it says 2m. Check for such inconsistencies and clear them out. If possible show the money-value also on the overview together with the money icon.
+- Not enough fish in the cave. We have reduced their amount too much. Now you sometimes walk around for a minute until some fish shows up. Increase the showing-up rate by 200%. 
 - More species for the existing locations:
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
