@@ -244,7 +244,8 @@ apps sooner, without a crash report
 (https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html).
 Since 0.12.1 the sprites are imported "VRAM compressed". On a Fairphone 6, after a new game on the
 North Sea pier, Godot's texture memory dropped from 119 MB to 52 MB and the app's GPU memory from
-271 MB to 185 MB. Measure the GPU memory with `adb shell dumpsys gpu --gpumem` (the line for the
+271 MB to 185 MB; on a Fairphone 3 (4 GB) the textures went from 115 MB to 48 MB, "Graphics" from
+178 MB to 107 MB and the whole app (TOTAL PSS) from 317 MB to 238 MB. Measure the GPU memory with `adb shell dumpsys gpu --gpumem` (the line for the
 app's pid). `dumpsys meminfo`'s "Graphics" row is wrong on Adreno chips; its RssAnon and swap
 (`/proc/<pid>/status`) count the rest. Test with a copy of the debug preset under another
 package name, so the installed game and its save are never touched.
