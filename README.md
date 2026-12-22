@@ -363,8 +363,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - More species for the existing locations:
-  - Swordfish - they should be the fasted in the game - locations?
-  - Seasnakes (Australia?)
   - Flying Fish - with flying animation - locations?
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea

@@ -1653,6 +1653,12 @@ msgstr "Bogenstirn-Hammerhai"
 msgid "Its wide hammer head carries its eyes and senses far apart; by day hundreds gather in schools around sea mounts."
 msgstr "Sein breiter Hammerkopf trägt Augen und Sinne weit auseinander; tagsüber sammeln sich Hunderte in Schulen um Unterwasserberge."
 
+msgid "Yellow-bellied sea snake"
+msgstr "Plättchen-Seeschlange"
+
+msgid "It spends its whole life at sea, swims with a flat, paddle-shaped tail and can breathe through its skin."
+msgstr "Sie verbringt ihr ganzes Leben auf dem Meer, schwimmt mit einem flachen Ruderschwanz und kann durch ihre Haut atmen."
+
 msgid "Barreleye"
 msgstr "Gespensterfisch"
 
@@ -1664,6 +1670,12 @@ msgstr "Dumbo-Oktopus"
 
 msgid "It flaps two ear-like fins on its head to hover over the deep sea floor, more than 3,000 metres down."
 msgstr "Er schlägt mit zwei ohrartigen Flossen am Kopf, um über dem Tiefseeboden zu schweben, mehr als 3.000 Meter tief."
+
+msgid "Swordfish"
+msgstr "Schwertfisch"
+
+msgid "One of the fastest fish in the sea; it slashes through schools with its flat sword and warms its eyes and brain."
+msgstr "Einer der schnellsten Fische im Meer; er schlägt mit seinem flachen Schwert durch Schwärme und wärmt seine Augen und sein Gehirn."
 
 msgid "Prickly dogfish"
 msgstr "Australischer Schweinshai"

@@ -133,3 +133,5 @@ dumbo_octopus,Dumbo octopus,Grimpoteuthis bathynectes,rare,60000,30,0.8,15,200,0
 prickly_dogfish,Prickly dogfish,Oxynotus bruniensis,rare,20000,70,0.4,40,400,1,shrimp,temperate,1,,#8a7a6a,"A rough-skinned little deep-sea shark with two sail-like dorsal fins, each with a spine hidden inside."
 megamouth_shark,Megamouth shark,Megachasma pelagios,legendary,3000000,500,0.3,1500,40000,12,plankton,temperate,1,0.8,#5a5050,"So rarely seen that it was only discovered in 1976; it swims with its huge mouth open, filtering shrimp."
 yeti_crab,Yeti crab,Kiwa tyleri,uncommon,500000,15,0.6,4,120,0.3,bacteria,polar,3-5,0.4,#f0e8d8,"Thousands crowd round warm vents and grow bacteria on their hairy chests, which they comb off and eat."
+yellow_bellied_sea_snake,Yellow-bellied sea snake,Hydrophis platurus,rare,3000,80,0.08,8,120,0.6,fish,tropical,1,,#e0c030,"It spends its whole life at sea, swims with a flat, paddle-shaped tail and can breathe through its skin."
+swordfish,Swordfish,Xiphias gladius,epic,100000,300,0.2,400,12000,6,squid,temperate,1,2.5,#3a4a6a,One of the fastest fish in the sea; it slashes through schools with its flat sword and warms its eyes and brain.
