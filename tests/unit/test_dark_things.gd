@@ -26,7 +26,7 @@ func test_the_horror_swims_along_the_far_edge_beyond_the_water() -> void:
 	assert_true(start.x < 0.0 or start.x > 2160.0, "starts beyond a side of the spot")
 	_dark._update_horror(1.0)
 	assert_eq(_dark._horror_at.y, start.y, "keeps to the edge")
-	assert_almost_eq(absf(_dark._horror_at.x - start.x), DarkThings.HORROR_SPEED, 0.01)
+	assert_almost_eq(absf(_dark._horror_at.x - start.x), DarkThings.horror_speed(), 0.01)
 
 
 func test_the_horror_is_gone_once_past_the_other_side() -> void:
@@ -40,3 +40,8 @@ func test_no_horror_without_a_far_edge() -> void:
 	_dark.horror_edge = INF
 	_dark.send_horror()
 	assert_false(_dark.horror_passing())
+
+
+func test_the_horror_is_twice_as_fast_as_the_wader_at_full_speed() -> void:
+	var top := Wader.WALK_SPEED * DataRegistry.gear_levels[-1].capacity
+	assert_almost_eq(DarkThings.horror_speed(), 2.0 * top, 0.01)

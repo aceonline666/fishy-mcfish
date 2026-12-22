@@ -178,7 +178,7 @@ func _shot_view() -> void:
 		var dark: DarkThings = spot.dark_things
 		dark.wader_ground = _view
 		# It reaches the wader about when the first shot is taken, 3 s on.
-		dark.send_horror(DarkThings.HORROR_SPEED * 3.0 + 300.0)
+		dark.send_horror(DarkThings.horror_speed() * 3.0 + 300.0)
 	if _birds:
 		var birds: Seabirds = spot.seabirds
 		# Once the camera has come to the wader.

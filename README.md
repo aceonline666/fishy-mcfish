@@ -81,9 +81,10 @@ would hide it), with a glint over its coins (`src/sim/treasure.gd`,
 10k at the North Sea, growing to 5M in the Jurassic Sea); it turns up somewhere else 20 hours later.
 Secret goals: finding chests, catching a fish between midnight and 4 a.m., keeping still for
 a minute in a location's deepest zone, and seeing the things in the dark
-(`src/scenes/world/dark_things.gd`): glowing eyes in the last zones, and the deep sea horror that
-about every five minutes swims along the far (south) edge of the last zone, outside the water you
-can swim in, whether the wader is there or not. A
+(`src/scenes/world/dark_things.gd`): glowing eyes out in the black of the abyss past the last
+zone's cliff (seen while in the last zones), and the deep sea horror that about every five minutes
+swims along the far (south) edge of the last zone, outside the water you can swim in, at twice the
+wader's top speed, whether the wader is there or not. A
 sighting counts five seconds later, so the goal banner does not spoil the moment.
 
 **The blue hole** (`src/sim/grotto.gd`): the Coral Reef's secret level, after Palau's reef caves

@@ -7,8 +7,9 @@ extends Node2D
 ##   spot's far (south) edge, out in the trench where no one can swim, its body and tail
 ##   lashing in waves like a sea serpent's, barely visible in the dark; the submarine's
 ##   spotlight shows it. It does not wait for the wader: whoever is not there misses it.
-## - Glowing eyes: in the dark of the last zones pairs of eyes open somewhere off in the water,
-##   blink, and are gone as soon as the wader comes close or shines its light on them.
+## - Glowing eyes: while the wader is in the last zones, pairs of eyes open out in the black of
+##   the abyss past the trench's cliff, where nobody can reach them (nor the lamp's light), blink,
+##   and close again after a while.
 ## Each is reported once it has been on screen (horror_seen, eyes_seen), for the secret goals.
 
 ## The horror passing now has come into view.
@@ -24,12 +25,13 @@ const EYES: Array[Texture2D] = [
 ## Seconds from the start of one pass of the horror to the next, shortest and longest (also the
 ## first pass after the spot opens).
 const HORROR_INTERVAL := Vector2(240.0, 360.0)
-## Screen length of the horror and its speed (ground units per second). It swims along the far
+## Screen length of the horror and its speed (horror_speed()). It swims along the far
 ## edge of the spot, this far beyond it (ground units, enough that its body stays clear of the
 ## walkable water), from beyond one side of the spot to beyond the other. It swooshes past in
 ## surges: its speed swells and ebbs by HORROR_SURGE (share) HORROR_SURGE_RATE times a second.
 const HORROR_LENGTH := 820.0
-const HORROR_SPEED := 520.0
+## Its speed is this many times the wader's at full speed (with the best diving gear).
+const HORROR_SPEED_FACTOR := 2.0
 const HORROR_SURGE := 0.35
 const HORROR_SURGE_RATE := 0.45
 ## Its body lashes like a sea serpent's: a wave runs from the head to the tail, HORROR_WAVES waves
@@ -45,19 +47,16 @@ const HORROR_DARK_ALPHA := 0.5
 const HORROR_LIT_ALPHA := 0.95
 ## Its eye, teeth and lights shine through the dark: an additive copy at this strength.
 const HORROR_SHINE := 0.45
-## Eyes: how many pairs at most, where they open (ground distance from the wader), how close the
-## wader may come before they vanish, how much spotlight they bear, and the seconds until a pair
-## opens somewhere else. When that wait is over, the pair opens only with EYE_CHANCE; otherwise
-## it waits again.
+## Eyes: how many pairs at most, where they open (how far past the far edge of the spot, past the
+## cliff's face, and how far along the edge from straight below the wader, ground units) and the
+## seconds until a pair opens somewhere else. When that wait is over, the pair opens
+## only with EYE_CHANCE; otherwise it waits again.
 const EYE_PAIRS := 2
 const EYE_CHANCE := 0.25
-const EYE_DISTANCE := Vector2(420.0, 750.0)
-const EYE_SHY := 330.0
-const EYE_SHY_LIGHT := 0.25
+const EYE_BEYOND := Vector2(500.0, 850.0)
+const EYE_SPREAD := 450.0
 const EYE_WAIT := Vector2(50.0, 140.0)
 const EYE_HEIGHT := 34.0
-## The eyes show only where the deep sea is at least this dark (SeaDepth.abyss).
-const EYE_MIN_DARK := 0.5
 
 ## Set by the scene: the wader, the far edge of the spot (ground y; INF: no horror), the ground
 ## rows of the zones with eyes, and the spotlight (Spotlight).
@@ -127,7 +126,7 @@ func _update_horror(delta: float) -> void:
 	if _horror_dir == 0.0:
 		return
 	var surge := 1.0 + HORROR_SURGE * sin(_time * TAU * HORROR_SURGE_RATE)
-	_horror_at.x += _horror_dir * HORROR_SPEED * surge * delta
+	_horror_at.x += _horror_dir * horror_speed() * surge * delta
 	if not _horror_reported and _on_screen(Iso.to_screen(_horror_at)):
 		_horror_reported = true
 		horror_seen.emit()
@@ -142,8 +141,7 @@ func _on_screen(point: Vector2) -> bool:
 
 func _update_eyes(eyes: Eyes, delta: float) -> void:
 	if eyes.shown:
-		var lit := Spotlight.amount(eyes.ground, light_origin, light_dir, light_on)
-		var shy := eyes.ground.distance_to(wader_ground) < EYE_SHY or lit > EYE_SHY_LIGHT or not _in_rows(wader_ground.y, eye_rows)
+		var shy := not _in_rows(wader_ground.y, eye_rows)
 		eyes.alpha = move_toward(eyes.alpha, 0.0 if shy or eyes.closing else 1.0, delta * (4.0 if shy else 0.7))
 		if shy:
 			eyes.closing = true
@@ -155,7 +153,7 @@ func _update_eyes(eyes: Eyes, delta: float) -> void:
 			eyes_seen.emit()
 		return
 	eyes.wait -= delta
-	if eyes.wait > 0.0 or not _in_rows(wader_ground.y, eye_rows):
+	if eyes.wait > 0.0 or is_inf(horror_edge) or not _in_rows(wader_ground.y, eye_rows):
 		return
 	# Roll once per wait (not again while looking for a place to open).
 	if not eyes.due:
@@ -163,13 +161,10 @@ func _update_eyes(eyes: Eyes, delta: float) -> void:
 			eyes.wait = _rng.randf_range(EYE_WAIT.x, EYE_WAIT.y)
 			return
 		eyes.due = true
-	var angle := _rng.randf() * TAU
-	var ground := wader_ground + Vector2.from_angle(angle) * _rng.randf_range(EYE_DISTANCE.x, EYE_DISTANCE.y)
-	ground.x = clampf(ground.x, 60.0, spot_width - 60.0)
-	if not _in_rows(ground.y, eye_rows) or SeaDepth.abyss(ground.y) < EYE_MIN_DARK \
-			or Spotlight.amount(ground, light_origin, light_dir, light_on) > 0.0:
-		eyes.wait = 0.5
-		return
+	# Below the wader on screen (down the screen adds the same to ground x and y), then off
+	# along the edge.
+	var y := horror_edge + _rng.randf_range(EYE_BEYOND.x, EYE_BEYOND.y)
+	var ground := Vector2(wader_ground.x + (y - wader_ground.y) + _rng.randf_range(-EYE_SPREAD, EYE_SPREAD), y)
 	eyes.ground = ground
 	eyes.texture = EYES[_rng.randi() % EYES.size()]
 	eyes.shown = true
@@ -181,6 +176,12 @@ func _update_eyes(eyes: Eyes, delta: float) -> void:
 	# They look a while, then close and open somewhere else.
 	eyes.stay = _rng.randf_range(6.0, 14.0)
 	eyes.since = 0.0
+
+
+## The horror's speed (ground units per second, before its surges): HORROR_SPEED_FACTOR times the
+## wader's with the best diving gear.
+static func horror_speed() -> float:
+	return HORROR_SPEED_FACTOR * Wader.WALK_SPEED * DataRegistry.gear_levels[-1].capacity
 
 
 ## The horror on `canvas`: plain, or (`shine`) its additive copy.
