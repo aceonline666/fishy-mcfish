@@ -29,6 +29,9 @@ var _detail_name: Label
 var _detail_scientific: Label
 var _detail_rarity: Label
 var _detail_facts: Label
+var _detail_activity: HBoxContainer
+var _detail_activity_icon: ActivityIcon
+var _detail_activity_text: Label
 var _detail_size: SizeComparison
 var _detail_size_caption: Label
 var _detail_fun_fact: Label
@@ -221,6 +224,11 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 		subtitle.text = _where_found(def)
 		subtitle.add_theme_color_override("font_color", MUTED)
 	column.add_child(subtitle)
+	if def.active != SpeciesDef.Active.ALWAYS:
+		var activity := ActivityIcon.new()
+		activity.active = def.active
+		activity.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_KEEP_SIZE, 12)
+		card.add_child(activity)
 	if Automation.too_heavy_for_drones(def):
 		var no_drones := NoDronesBadge.new()
 		no_drones.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 10)
@@ -264,6 +272,15 @@ func _build_detail() -> void:
 	column.add_child(_detail_rarity)
 	_detail_facts = make_label("", 32)
 	column.add_child(_detail_facts)
+	_detail_activity = HBoxContainer.new()
+	_detail_activity.alignment = BoxContainer.ALIGNMENT_CENTER
+	_detail_activity.add_theme_constant_override("separation", 12)
+	_detail_activity_icon = ActivityIcon.new(48.0)
+	_detail_activity.add_child(_detail_activity_icon)
+	_detail_activity_text = make_label("", 32)
+	_detail_activity_text.autowrap_mode = TextServer.AUTOWRAP_OFF
+	_detail_activity.add_child(_detail_activity_text)
+	column.add_child(_detail_activity)
 	_detail_size = SizeComparison.new()
 	_detail_size.custom_minimum_size = Vector2(0.0, 190.0)
 	column.add_child(_detail_size)
@@ -290,6 +307,9 @@ func _show_detail(def: SpeciesDef) -> void:
 	_detail_scientific.text = def.scientific_name if known else ""
 	_detail_rarity.text = _rarity_name(def.rarity) if known else ""
 	_detail_rarity.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
+	_detail_activity_icon.active = def.active
+	_detail_activity.visible = def.active != SpeciesDef.Active.ALWAYS
+	_detail_activity_text.text = tr("Active at night") if def.active == SpeciesDef.Active.NIGHT else tr("Active by day")
 	if known:
 		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s") % [
 			NumberFormat.length(def.length_cm), int(def.min_tank_l), NumberFormat.compact(def.space_l),

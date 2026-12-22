@@ -145,7 +145,8 @@ some species come up from the deep or out of hiding into shallower zones (`night
 charting). Species that sleep or hide at night (clownfish, tangs, wrasses, turtles, penguins)
 turn up only a tenth as often then, and night hunters (conger, octopuses, the Port Jackson shark)
 a tenth as often by day but four times as often at night (column `active` in
-`data/species.csv`, `ZoneDef.for_time`). At the Coral Reef the waves breaking on the beach glow blue at night, like the "Sea
+`data/species.csv`, `ZoneDef.for_time`; the Fishpedia marks them with a sun or a moon,
+`ActivityIcon`, also before they are caught). At the Coral Reef the waves breaking on the beach glow blue at night, like the "Sea
 of Stars" on Vaadhoo in the Maldives (`GlowingShore`). Glowing species carry their lights on the sprite: a lure or light
 organ (`FishArt.LURES`) or rows of small light organs (`FishArt.PHOTOPHORES`: the skinnycheek
 lanternfish, Antarctic krill, vampire squid, Sloane's viperfish and the colossal squid's eyes),
@@ -365,10 +366,10 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Add a small moon or sun icon for species that are only active during night / day. No special icon if they are active during both times. The icon should be visible in the fishipedia also before you catched them so it's clear where and when to search for the missing species. Icon should also be visible in the overview. In the detail page the icon is additional to a short text description like "night active".
 - Trench and east/west barriers look unnatural. They repeat the same two or three sprites very consistently and are along a clearly visible line. Nothing that would happen in nature. Behind the barrier there is nothing - only plain sea floor. The surrounding seafloor should probably also contain some rocks / corals and maybe some sparse fish to be more relastic.
 - The cave looks not like a cave, but like a normal seafloor surrounded by some rocks. Reason is that you can see the "outside" seafloor and the rocks that surround you are only about the waders height. The outside seafloor should not be visible and the rocks should be much taller than the wader.
 - The trench to limit to walk into even deeper water was meant like an abyss, not as a rock barrier. It should be a plain black abyss that is clearly too deep to walk down. And it continues endlessly from there, so it's like a cliff that you stand next to and that can't be walked down. There also the huge seamonster appears which makes sense since it is not reachable.
+- Fishpedia detail page should show the money value on first sight - with a money icon. Also some descriptions are contracting the facts written above. E.g. for the European Conger it says that they grow up to 3 meters, but on the size it says 2m. Check for such inconsistencies and clear them out.
 - More species for the existing locations:
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
@@ -383,7 +384,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Walrus (North Sea)
   - Narwhal (North Sea)
   - Seals (North Sea)
-- Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure.
+- Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
+- Check the Android Guidelines and optimizations regarding memory consumption and loading times. See https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html and https://developer.android.com/games/optimize/memory-overview?hl=de
 
 ### Ideas
 - Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:

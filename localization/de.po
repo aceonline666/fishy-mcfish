@@ -171,6 +171,12 @@ msgstr "%s (nachts)"
 msgid "Not found here"
 msgstr "Hier nicht zu finden"
 
+msgid "Active by day"
+msgstr "Tagaktiv"
+
+msgid "Active at night"
+msgstr "Nachtaktiv"
+
 msgid "Too heavy for drones: catch it by hand"
 msgstr "Zu schwer für Drohnen: nur von Hand zu fangen"
 
