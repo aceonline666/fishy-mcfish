@@ -153,8 +153,8 @@ msgstr "Zurück"
 msgid "Not discovered yet"
 msgstr "Noch nicht entdeckt"
 
-msgid "Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s"
-msgstr "Bis zu %s · braucht ein Becken ab %d L\nBelegt %s L · wert %s Münzen\n%s"
+msgid "Up to %s · needs a tank of %d L or more · takes %s L\n%s"
+msgstr "Bis zu %s · braucht ein Becken ab %d L · belegt %s L\n%s"
 
 msgid "Size next to a person"
 msgstr "Größe im Vergleich zu einem Menschen"
@@ -631,8 +631,8 @@ msgstr "Seewölfe haben Frostschutz-Proteine im Blut und überleben so in fast e
 msgid "European conger"
 msgstr "Meeraal"
 
-msgid "European congers can grow up to three metres long."
-msgstr "Meeraale können bis zu drei Meter lang werden."
+msgid "By day European congers hide in wrecks and rock crevices; at night they come out to hunt."
+msgstr "Tagsüber verstecken sich Meeraale in Wracks und Felsspalten, nachts kommen sie zum Jagen heraus."
 
 msgid "Ocellaris clownfish"
 msgstr "Falscher Clownfisch"

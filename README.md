@@ -366,26 +366,26 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
-- Fishpedia detail page should show the money value on first sight - with a money icon. Also some descriptions are contracting the facts written above. E.g. for the European Conger it says that they grow up to 3 meters, but on the size it says 2m. Check for such inconsistencies and clear them out. If possible show the money-value also on the overview together with the money icon.
 - Not enough fish in the cave. We have reduced their amount too much. Now you sometimes walk around for a minute until some fish shows up. Increase the showing-up rate by 200%.
 - Fishpedia counts the found species wrongly. I catched every species on the list, but it still says I catched 138/150 species. I think there is a bug when species re-appear in other locations. Please fix.
 - More species for the existing locations:
+  - Horseshoe Crabs (Jura)
+  - Temnodontosaurus (Jura)
+  - Pliosaurus funkei (Jura)
+  - More species for antarctica - besides the Jura sea it has by far the least amount of species.
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
     - Helmet jellyfish (Periphylla periphylla) – deep sea, glows blue
     - Crystal jelly (Aequorea victoria) – a ring of green light round its bell rim
     - Comb jellies (e.g. Mnemiopsis leidyi) – rainbow cilia by day, blue glow at night
   - Night-glowing squids: Firefly squid (Watasenia scintillans) – Japan, glows blue all over
-  - Horseshoe Crabs (Jura)
-  - Temnodontosaurus (Jura)
-  - Pliosaurus funkei (Jura)
   - Jura Squids
   - Walrus (North Sea)
   - Narwhal (North Sea)
   - Seals (North Sea)
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
 - Check the Android Guidelines and optimizations regarding memory consumption and loading times. See https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html and https://developer.android.com/games/optimize/memory-overview?hl=de
+- Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 
 ### Ideas
 - Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:

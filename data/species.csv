@@ -7,7 +7,7 @@ european_plaice,European plaice,Pleuronectes platessa,uncommon,70,50,0.55,20,200
 lumpsucker,Lumpsucker,Cyclopterus lumpus,rare,600,40,0.65,15,200,4,frozen_krill,temperate,1,,,#7fa64a,Its pelvic fins form a suction disc that lets it cling to rocks in strong currents.
 atlantic_cod,Atlantic cod,Gadus morhua,rare,800,100,0.32,80,1000,20,frozen_krill,temperate,1,,,#a39a6b,A large female cod can release millions of eggs in a single spawning season.
 atlantic_wolffish,Atlantic wolffish,Anarhichas lupus,epic,6000,120,0.28,120,1000,25,squid_fish,temperate,1,,,#6b7480,Wolffish have antifreeze proteins in their blood to survive near-freezing water.
-conger_eel,European conger,Conger conger,epic,7500,200,0.13,120,1200,30,squid_fish,temperate,1,,night,#4d5a5e,European congers can grow up to three metres long.
+conger_eel,European conger,Conger conger,epic,7500,200,0.13,120,1200,30,squid_fish,temperate,1,,night,#4d5a5e,By day European congers hide in wrecks and rock crevices; at night they come out to hunt.
 ocellaris_clownfish,Ocellaris clownfish,Amphiprion ocellaris,common,10,11,0.5,2,40,0.5,flakes,tropical,2-3,,day,#ff8a2a,Clownfish live among sea anemones; a coat of mucus protects them from the stinging tentacles.
 blue_green_chromis,Blue-green chromis,Chromis viridis,common,8,10,0.45,2,40,0.4,flakes,tropical,3-5,,day,#6fd6c8,Blue-green chromis hover in clouds above branching corals and dive into them when danger comes.
 blue_tang,Blue tang,Paracanthurus hepatus,uncommon,90,30,0.6,15,300,3,pellets,tropical,2-4,,day,#2b6fe0,"A blue tang has a sharp spine near its tail, like a scalpel, which it uses for defence."

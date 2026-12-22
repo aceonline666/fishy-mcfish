@@ -14,6 +14,8 @@ const RARITY_COLORS: Array[Color] = [
 ]
 
 const CARD_HEIGHT := 300.0
+const COINS_ICON: Texture2D = preload("res://assets/ui/icon_coins.png")
+const COINS_COLOR := Color(1.0, 0.85, 0.35)
 ## Gap between a card's edge and its drone sign.
 const BADGE_INSET := 10.0
 
@@ -33,6 +35,7 @@ var _detail_texture: TextureRect
 var _detail_name: Label
 var _detail_scientific: Label
 var _detail_rarity: Label
+var _detail_value: MarginContainer
 var _detail_facts: Label
 var _detail_activity: HBoxContainer
 var _detail_activity_icon: ActivityIcon
@@ -241,6 +244,7 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 	if known:
 		subtitle.text = tr("%s · caught %d") % [_rarity_name(def.rarity), GameState.state.species_caught[def.id]]
 		subtitle.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
+		text_column.add_child(_value_row(def, 40.0, 26))
 	else:
 		subtitle.text = _where_found(def)
 		subtitle.add_theme_color_override("font_color", MUTED)
@@ -268,6 +272,26 @@ static func _grow_with(card: Button, column: Control) -> void:
 		card.custom_minimum_size.y = maxf(height, column.get_combined_minimum_size().y + column.offset_top - column.offset_bottom)
 	column.minimum_size_changed.connect(fit, CONNECT_DEFERRED)
 	column.resized.connect(fit, CONNECT_DEFERRED)
+
+
+## The coin icon and what one of the species sells for, centred.
+func _value_row(def: SpeciesDef, icon_size: float, font_size: int) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.texture = COINS_ICON
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(icon_size, icon_size)
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	var value := make_label(NumberFormat.compact(Economy.sale_price(def)), font_size)
+	value.autowrap_mode = TextServer.AUTOWRAP_OFF
+	value.add_theme_color_override("font_color", COINS_COLOR)
+	row.add_child(value)
+	return row
 
 func _build_detail() -> void:
 	_detail = PanelContainer.new()
@@ -303,6 +327,8 @@ func _build_detail() -> void:
 	column.add_child(_detail_scientific)
 	_detail_rarity = make_label("", 34)
 	column.add_child(_detail_rarity)
+	_detail_value = MarginContainer.new()
+	column.add_child(_detail_value)
 	_detail_facts = make_label("", 32)
 	column.add_child(_detail_facts)
 	_detail_activity = HBoxContainer.new()
@@ -350,14 +376,18 @@ func _show_detail(def: SpeciesDef) -> void:
 	_detail_scientific.text = def.scientific_name if known else ""
 	_detail_rarity.text = _rarity_name(def.rarity) if known else ""
 	_detail_rarity.add_theme_color_override("font_color", RARITY_COLORS[def.rarity])
+	for child in _detail_value.get_children():
+		child.queue_free()
+	_detail_value.visible = known
+	if known:
+		_detail_value.add_child(_value_row(def, 64.0, 44))
 	_detail_activity_icon.active = def.active
 	_detail_no_drones.visible = Automation.too_heavy_for_drones(def)
 	_detail_activity.visible = def.active != SpeciesDef.Active.ALWAYS
 	_detail_activity_text.text = tr("Active at night") if def.active == SpeciesDef.Active.NIGHT else tr("Active by day")
 	if known:
-		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more\nTakes %s L · worth %s coins\n%s") % [
-			NumberFormat.length(def.length_cm), int(def.min_tank_l), NumberFormat.compact(def.space_l),
-			NumberFormat.compact(Economy.sale_price(def)), _where_found(def)]
+		_detail_facts.text = tr("Up to %s · needs a tank of %d L or more · takes %s L\n%s") % [
+			NumberFormat.length(def.length_cm), int(def.min_tank_l), NumberFormat.compact(def.space_l), _where_found(def)]
 		_detail_fun_fact.text = tr(def.fun_fact)
 	else:
 		_detail_facts.text = _where_found(def)
