@@ -255,8 +255,10 @@ from scratch each time: draw static shapes once in their own node and only move 
 
 ## Building the Google Play release
 
-The **Android Play Store** export preset builds a signed `.aab` (Gradle build, arm64) into
-`build/fishy-mcfish.aab`. The **Android** preset stays the quick debug APK for the phone.
+The **Android Play Store** export preset builds a signed `.aab` (Gradle build, arm64 and 32-bit
+armeabi-v7a) into `build/fishy-mcfish.aab`. The 32-bit library is for older devices that run 32-bit
+Android on a 64-bit chip (e.g. the Galaxy Tab A 9.7, SM-T550, Android 7.1.1); Play gives each device only
+its own library, so the download does not grow. The minimum is Android 7.0 (Godot's `minSdk` 24). The **Android** preset stays the quick debug APK for the phone.
 `tools/build_android_release.sh` only builds and verifies the bundle; uploading it in Play
 Console is done by hand.
 
