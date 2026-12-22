@@ -1,6 +1,7 @@
 class_name MoveStick
 extends Control
-## A fixed joystick at the bottom of the screen, half see-through so the fish behind it stay
+## A fixed joystick at the bottom of the screen (in landscape at the right edge, centred
+## vertically, under the right thumb), half see-through so the fish behind it stay
 ## visible, and a constant hint that the wader can be steered from here. A touch that starts on
 ## it steers the wader in the knob's direction (screen directions: up on the stick is up on the
 ## screen), the further out the faster; lifting the finger stops it. Touches elsewhere still walk
@@ -17,6 +18,8 @@ const KNOB_RADIUS := 46.0
 const GRAB_MARGIN := 30.0
 ## The space between the ring and the bottom edge (above the gesture bar).
 const BOTTOM_GAP := 80.0
+## In landscape: the space between the ring and the right edge (beside a notch or gesture bar).
+const SIDE_GAP := 70.0
 ## Pushes shorter than this share of the radius do not move the wader.
 const DEAD_ZONE := 0.15
 ## The slowest pace (share of the full walking speed) just outside the dead zone.
@@ -58,9 +61,14 @@ func _notification(what: int) -> void:
 		release()
 
 
-## Puts the stick at the bottom centre of a view this size, clear of a bottom inset (gesture bar).
-func place(view_size: Vector2, bottom_inset: float = 0.0) -> void:
-	position = Vector2(view_size.x * 0.5 - RADIUS, view_size.y - bottom_inset - BOTTOM_GAP - RADIUS * 2.0)
+## Puts the stick at the bottom centre of a view this size, clear of a bottom inset (gesture bar);
+## in landscape at the right edge, centred vertically, clear of a right inset (notch), so the
+## right thumb steers while the phone is held sideways.
+func place(view_size: Vector2, bottom_inset: float = 0.0, right_inset: float = 0.0) -> void:
+	if Platform.is_landscape(view_size):
+		position = Vector2(view_size.x - right_inset - SIDE_GAP - RADIUS * 2.0, view_size.y * 0.5 - RADIUS)
+	else:
+		position = Vector2(view_size.x * 0.5 - RADIUS, view_size.y - bottom_inset - BOTTOM_GAP - RADIUS * 2.0)
 
 
 ## The stick's centre in its parent's coordinates.

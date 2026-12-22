@@ -1030,7 +1030,8 @@ func _apply_layout() -> void:
 	goal_banner.top_offset = _margin_top + 260.0
 	goal_banner.coin_radius = 12.0 * zoom
 	tutorial.top_offset = _margin_top + 10.0
-	move_stick.place(size, Platform.safe_area_margins(get_viewport()).w)
+	var insets := Platform.safe_area_margins(get_viewport())
+	move_stick.place(size, insets.w, insets.z)
 	var buttons_home: Container = _top_row if wide else _hud_layout
 	if _hud_buttons.get_parent() != buttons_home:
 		_hud_buttons.reparent(buttons_home, false)

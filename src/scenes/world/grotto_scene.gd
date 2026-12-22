@@ -184,7 +184,8 @@ func _ready() -> void:
 
 
 func _on_resized() -> void:
-	move_stick.place(size, Platform.safe_area_margins(get_viewport()).w)
+	var insets := Platform.safe_area_margins(get_viewport())
+	move_stick.place(size, insets.w, insets.z)
 
 
 func _process(delta: float) -> void:

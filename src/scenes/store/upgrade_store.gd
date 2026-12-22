@@ -434,9 +434,9 @@ func _push_out(area: Rect2) -> void:
 	wader.position = Iso.to_screen(at)
 
 
-## Puts the joystick just above the hint bar at the bottom.
+## Puts the joystick just above the hint bar at the bottom (in landscape at the right edge).
 func _place_stick() -> void:
-	move_stick.place(size, PLAY_MARGIN_BOTTOM - MoveStick.BOTTOM_GAP + 20.0)
+	move_stick.place(size, PLAY_MARGIN_BOTTOM - MoveStick.BOTTOM_GAP + 20.0, Platform.safe_area_margins(get_viewport()).z)
 
 
 #region Camera
