@@ -137,9 +137,34 @@ def old_sprite_reference(species_id: str) -> Path | None:
     return out
 
 
+REAL_REFERENCES = ROOT / "build" / "species_refs"
+
+
+def real_animal_reference(species_id: str) -> Path | None:
+    """For a species without a sprite: the picture of the real animal saved as
+    build/species_refs/<id>.(png|jpg|jpeg|webp), shrunk to ATTACH_BOX. None if there is none."""
+    from PIL import Image
+
+    source = next((p for p in sorted(REAL_REFERENCES.glob(f"{species_id}.*"))
+                   if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp")), None)
+    if source is None:
+        return None
+    image = Image.open(source).convert("RGB")
+    image.thumbnail(ATTACH_BOX)
+    CHECK.mkdir(parents=True, exist_ok=True)
+    out = CHECK / f"real_{species_id}.png"
+    image.save(out, optimize=True)
+    return out
+
+
 def info(query: str) -> None:
     row = find(query)
     old = old_sprite_reference(row["id"]) if row["id"] != "atlantic_cod" else None
+    if old is None and row["id"] != "atlantic_cod":
+        old = real_animal_reference(row["id"])
+        if old is None:
+            sys.exit(f"{row['id']} has no sprite yet: save a picture of the real animal (search its Latin name "
+                     f"{row['scientific_name']!r}, e.g. on Wikimedia Commons) as {REAL_REFERENCES / (row['id'] + '.png')}.")
     print(json.dumps({
         "id": row["id"],
         "name": label(row),

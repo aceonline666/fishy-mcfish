@@ -214,6 +214,10 @@ GLOW_FLOOR = {"sea_creatures_sheet.png": 120, "species_sheet_6.png": 120, "speci
               "species_sheet_8.png": 120, "species_sheet_9.png": 120, "species_sheet_10.png": 120,
               "species_sheet_11.png": 120}
 MAX_TAIL_SHARE = 0.3
+# Species whose narrowest column in the back part is not the tail root: where the root lies
+# (share of the width from the tail end). The hammerhead's long, thin upper tail lobe is narrower
+# than its tail root.
+TAIL_ROOTS = {"scalloped_hammerhead": 0.28}
 
 
 def main() -> None:
@@ -265,6 +269,8 @@ def _write(species: str, img: np.ndarray, split: bool, out: Path) -> None:
         lo, hi = int(w * 0.08), int(w * MAX_TAIL_SHARE * 1.2)
         root = lo + int(np.argmin(heights[lo:hi] + np.linspace(0, 2, hi - lo)))
         root = min(root, int(w * MAX_TAIL_SHARE))
+        if species in TAIL_ROOTS:
+            root = int(w * TAIL_ROOTS[species])
         rows = np.nonzero(opaque[:, root])[0]
         axis = int(rows.mean()) if len(rows) else h // 2
     else:

@@ -33,6 +33,8 @@ KIND = {
     "crust": " It walks to the left on its legs.",
     "upright": " It swims upright, snout pointing left.",
     "big": "",
+    # Comb jellies have no bell and no tentacles: an upright, see-through lobed body (FishArt jelly pulse).
+    "comb": " A comb jelly does not swim head first like a fish and has no tail: it is painted straight along a vertical line, upright and symmetric, the mouth end down. It has no eyes and no face: draw no eyes, no mouth and no smile on it.",
 }
 
 # id: (kind, description). Names and scientific names come from data/species.csv; the sheet 14
@@ -174,6 +176,30 @@ CREATURES = [
     ("leatherback_turtle", "big", "the dark blue-black leathery shell with long ridges and white spots, very long front flippers"),
     ("emperor_penguin", "big", "Emperor penguin (Aptenodytes forsteri), swimming: the black back and head, golden-yellow neck patches, a white belly, only ONE flipper (the near one, held back along the side) and exactly TWO feet together at the tail"),
     ("adelie_penguin", "big", "Adélie penguin (Pygoscelis adeliae), swimming: smaller and rounder, the black back and head, a white eye ring, a white belly, only ONE flipper (the near one, held back along the side) and exactly TWO feet together at the tail"),
+    # New species (2026-12-22)
+    ("harbour_seal", "big", "a plump, spotted grey-brown seal, a round dog-like head with big dark eyes, whiskers, V-shaped nostrils, short front flippers at its sides and the two hind flippers held together behind"),
+    ("walrus", "big", "a huge, wrinkly, pinkish-brown walrus with two long white tusks pointing down from the upper jaw, a thick bristly moustache, small eyes, the front flippers at its sides and the hind flippers together behind"),
+    ("narwhal", "big", "a mottled grey-white whale with dark spots on its back, a rounded head with no beak, a long straight spiral tusk pointing forward out of the upper lip, short flippers, no dorsal fin (only a low ridge), the wide flukes"),
+    ("stoplight_loosejaw", "fish", "a slim black deep-sea dragonfish with a huge, open lower jaw with no floor (just a frame with long fangs), a red light organ under the eye and a smaller blue-green one behind it, the dorsal and anal fins far back near the tail"),
+    ("barreleye", "fish", "a small dark brown deep-sea fish with a completely see-through dome-shaped head, through which its two green barrel-shaped tube eyes look upwards; above the mouth two small dark spots that look like eyes (they are its nostrils); big fan-like fins"),
+    ("prickly_dogfish", "shark", "a small, chunky deep-sea shark, triangular in cross-section, dark grey-brown with rough skin, two very tall sail-like dorsal fins each with a spine at the front, a flat snout, big green eyes"),
+    ("megamouth_shark", "shark", "a big, soft, dark brown-grey filter-feeding shark with a huge rounded head and an enormous wide mouth at the very front, its lips lined with a pale band, small eyes, a long upper tail lobe"),
+    ("scalloped_hammerhead", "shark", "a grey-bronze shark with a wide, flat hammer-shaped head (in this side view the hammer is seen edge-on as a flat blade in front, with the eye at its tip), a tall pointed first dorsal fin, a white belly, a long upper tail lobe"),
+    ("swordfish", "fish", "a sleek, dark purple-grey fish with a long, flat, sword-like bill (about a third of its length), a big eye, a tall rigid sickle-shaped dorsal fin, no scales, a pale belly, a big crescent tail with a keel on the tail root"),
+    ("flying_fish", "fish", "a slim, silvery-blue fish with a dark blue back, gliding with its huge, wing-like pectoral fins spread wide like a dragonfly's wings, the lower lobe of its forked tail longer than the upper one"),
+    ("yellow_bellied_sea_snake", "eel", "a sea snake: a long thin snake, the upper half black and the lower half bright yellow, a flat paddle-shaped tail with yellow and black spots, a small head with a forked tongue tip"),
+    ("firefly_squid", "ceph", "a tiny squid with a deep blue-violet body covered in many tiny glowing blue light dots, big eyes, small fins at the mantle tip, eight arms and two tentacles, three bright blue lights at the tips of two of the arms"),
+    ("dumbo_octopus", "octopus", "a small, soft, pale pink-orange deep-sea octopus with two big ear-like fins on top of its mantle (like an elephant's ears), short arms joined by a web like an umbrella"),
+    ("plesioteuthis", "ceph", "Jurassic: a slim, streamlined squid relative, reddish-brown, a long pointed mantle with a pair of small fins at the tip, eight short arms"),
+    ("mauve_stinger", "jelly", "a small mushroom-shaped mauve-pink bell covered in little warts, eight long thin tentacles and four long frilly mouth arms, a faint green-blue glow"),
+    ("crown_jellyfish", "jelly", "a deep red, flat, crown-shaped bell with a deep groove round it and a ring of glowing blue light spots, many short tentacles and one single very long tentacle"),
+    ("helmet_jellyfish", "jelly", "a tall, cone-shaped, helmet-like dark red-purple bell, see-through at the rim, twelve stiff, thick tentacles that curve up from the rim, faint blue glow spots"),
+    ("crystal_jelly", "jelly", "a clear, glass-like flat bell, almost invisible, with a ring of glowing green dots round its rim, many fine short tentacles hanging from the rim"),
+    ("sea_walnut", "comb", "a comb jelly: a see-through, walnut-shaped oval body with two big rounded lobes at the bottom, eight rows of tiny comb plates running from top to bottom that shimmer in rainbow colours, a faint blue glow"),
+    ("jurassic_horseshoe_crab", "crust", "Jurassic: a brown horseshoe crab, a smooth rounded dome-shaped shell in front, a spiny hinged back part, a long straight tail spike, small legs under the shell"),
+    ("yeti_crab", "crust", "a pale, cream-white eyeless crab-like squat lobster, the claws and chest covered in thick silky white-blond hair, small blank spots where eyes would be (no eyes), long legs. Draw no eyes"),
+    ("temnodontosaurus", "big", "Temnodontosaurus (Temnodontosaurus platyodon), Jurassic: a huge ichthyosaur shaped like a dolphin, blue-grey with a pale belly, a long toothy snout, an enormous eye with a bony ring, a dorsal fin, four flippers, a crescent tail"),
+    ("pliosaurus_funkei", "big", "Pliosaurus funkei, Jurassic: a giant pliosaur, a huge long crocodile-like head with big teeth, a short thick neck, a massive streamlined body with four big flippers, a short tail, dark brown-grey with a pale belly"),
 ]
 
 
@@ -206,6 +232,15 @@ Image 2 shows this species as it looks in the game now, drawn in an older style.
 the anatomy: the body shape and proportions, the fins and where they sit, the markings, and where
 the eye and the mouth are. Do not copy its style, line work, shading or pose: the view and the style
 come from Image 1 only."""
+
+# Image 2 for a species not in the game yet: a picture of the real animal (a photo or a scientific
+# drawing, build/species_refs/<id>.png, found by its Latin name), for the anatomy and colours only.
+REAL_ANIMAL = """
+
+Image 2 shows the real animal (a photo or a scientific drawing). Use it only for the anatomy and
+the colours: the body shape and proportions, the fins, the markings, and where the eye and the
+mouth are. Do not copy its realism, lighting or pose: the view and the style come from Image 1
+only."""
 
 # Every species is drawn on the same canvas but shown in the sea at its own size
 # (CatchRules.body_length: a blue whale about 8 times as long as the cod, a clownfish less than
@@ -276,7 +311,7 @@ def main() -> None:
             scale = 1.0
         description += KIND[kind]
         # Upright swimmers and the kinds with arms or bells say in KIND what their animation needs.
-        if kind not in ("upright", "jelly", "ceph", "octopus"):
+        if kind not in ("upright", "jelly", "comb", "ceph", "octopus"):
             description += MOTION_HINTS.get(motion.get(cid, "TAIL"), "")
         new = "" if cid in species else " – new (sheet 14), add to data/species.csv"
         if cid in species and os.path.exists(os.path.join(OUT, f"{cid}.png")):
@@ -290,7 +325,7 @@ Save as `art_source/fish/views/{cid}.png`, then `python tools/extract_species_vi
 
 ```
 {PROMPT.format(description=description, not_cod="" if cid == REFERENCE_ID else NOT_COD, outline=outline_text(scale),
-                old_sprite=OLD_SPRITE if has_sprite else "")}
+                old_sprite=OLD_SPRITE if has_sprite else ("" if cid == REFERENCE_ID else REAL_ANIMAL))}
 ```
 """)
     doc = f"""# Species views – generation prompts

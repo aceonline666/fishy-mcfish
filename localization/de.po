@@ -1639,6 +1639,50 @@ msgstr "Metriorhynchus"
 msgid "A crocodile that lived only in the sea: instead of legs it had paddles, and its tail ended in a fin like a shark's."
 msgstr "Ein Krokodil, das nur im Meer lebte: Statt Beinen hatte es Paddel, und sein Schwanz endete in einer Flosse wie bei einem Hai."
 
+#. Species added in December 2026
+
+msgid "Stoplight loosejaw"
+msgstr "Rotlicht-Drachenfisch"
+
+msgid "One of the very few animals that makes red light: its red headlight is invisible to almost everything else in the deep."
+msgstr "Eines der ganz wenigen Tiere, die rotes Licht machen: Sein roter Scheinwerfer ist für fast alle anderen in der Tiefe unsichtbar."
+
+msgid "Scalloped hammerhead"
+msgstr "Bogenstirn-Hammerhai"
+
+msgid "Its wide hammer head carries its eyes and senses far apart; by day hundreds gather in schools around sea mounts."
+msgstr "Sein breiter Hammerkopf trägt Augen und Sinne weit auseinander; tagsüber sammeln sich Hunderte in Schulen um Unterwasserberge."
+
+msgid "Barreleye"
+msgstr "Gespensterfisch"
+
+msgid "Its head is see-through: its green, tube-shaped eyes look up through a clear dome and can turn to look forwards."
+msgstr "Sein Kopf ist durchsichtig: Seine grünen Röhrenaugen schauen durch eine klare Kuppel nach oben und lassen sich nach vorn drehen."
+
+msgid "Dumbo octopus"
+msgstr "Dumbo-Oktopus"
+
+msgid "It flaps two ear-like fins on its head to hover over the deep sea floor, more than 3,000 metres down."
+msgstr "Er schlägt mit zwei ohrartigen Flossen am Kopf, um über dem Tiefseeboden zu schweben, mehr als 3.000 Meter tief."
+
+msgid "Prickly dogfish"
+msgstr "Australischer Schweinshai"
+
+msgid "A rough-skinned little deep-sea shark with two sail-like dorsal fins, each with a spine hidden inside."
+msgstr "Ein kleiner Tiefseehai mit rauer Haut und zwei segelartigen Rückenflossen, in denen je ein Stachel steckt."
+
+msgid "Megamouth shark"
+msgstr "Riesenmaulhai"
+
+msgid "So rarely seen that it was only discovered in 1976; it swims with its huge mouth open, filtering shrimp."
+msgstr "So selten gesehen, dass er erst 1976 entdeckt wurde; er schwimmt mit weit offenem Maul und filtert Krebschen."
+
+msgid "Yeti crab"
+msgstr "Yeti-Krabbe"
+
+msgid "Thousands crowd round warm vents and grow bacteria on their hairy chests, which they comb off and eat."
+msgstr "Tausende drängen sich um warme Quellen und züchten Bakterien auf ihrer haarigen Brust, die sie abkämmen und fressen."
+
 msgid "Seller 5"
 msgstr "Verkäufer 5"
 

@@ -55,6 +55,12 @@ const MOTIONS: Dictionary[String, Motion] = {
 	"southern_blue_ringed_octopus": Motion.PULSE,
 	"giant_squid": Motion.TENTACLES, "colossal_squid": Motion.TENTACLES, "japanese_flying_squid": Motion.TENTACLES,
 	"chokka_squid": Motion.TENTACLES,
+	"stoplight_loosejaw": Motion.WAVE, "yellow_bellied_sea_snake": Motion.WAVE, "harbour_seal": Motion.WAVE,
+	"walrus": Motion.WAVE, "narwhal": Motion.WAVE, "dumbo_octopus": Motion.TENTACLES,
+	"firefly_squid": Motion.TENTACLES, "plesioteuthis": Motion.TENTACLES, "yeti_crab": Motion.CRAWL,
+	"jurassic_horseshoe_crab": Motion.CRAWL, "pliosaurus_funkei": Motion.PADDLE,
+	"mauve_stinger": Motion.PULSE, "crown_jellyfish": Motion.PULSE, "helmet_jellyfish": Motion.PULSE,
+	"crystal_jelly": Motion.PULSE, "sea_walnut": Motion.PULSE,
 }
 const WAVES: Dictionary[String, Vector2] = {
 	"conger_eel": Vector2(0.07, 1.2), "frilled_shark": Vector2(0.06, 1.0), "giant_oarfish": Vector2(0.05, 1.6),
@@ -64,6 +70,8 @@ const WAVES: Dictionary[String, Vector2] = {
 	"sperm_whale": Vector2(0.05, 0.6), "smooth_stingray": Vector2(0.03, 0.9),
 	"orca": Vector2(0.05, 0.6), "common_bottlenose_dolphin": Vector2(0.06, 0.6),
 	"leopard_seal": Vector2(0.06, 0.8), "southern_elephant_seal": Vector2(0.05, 0.7),
+	"stoplight_loosejaw": Vector2(0.06, 1.2), "yellow_bellied_sea_snake": Vector2(0.08, 1.5),
+	"harbour_seal": Vector2(0.06, 0.8), "walrus": Vector2(0.05, 0.7), "narwhal": Vector2(0.05, 0.6),
 }
 const GENTLE_WAVE := Vector2(0.025, 0.6)
 ## Flapping: the share of the sprite's height around the body axis that stays put (shell or body),
@@ -165,6 +173,8 @@ const PHOTOPHORES: Dictionary[String, Array] = {
 		Vector3(0.74, 0.3, 0.045), Vector3(0.74, 0.66, 0.045)], Color(0.45, 0.8, 1.0)],
 	# The light organs on its eyes.
 	"colossal_squid": [[Vector3(0.567, 0.55, 0.02)], Color(0.55, 0.9, 1.0)],
+	# Its red headlight under the eye, which hardly anything else in the deep can see.
+	"stoplight_loosejaw": [[Vector3(0.81, 0.32, 0.03)], Color(1.0, 0.22, 0.18)],
 	# The big bean-shaped organ under its eye, full of glowing bacteria.
 	"flashlight_fish": [[Vector3(0.79, 0.585, 0.09)], Color(0.6, 0.95, 1.0)],
 }
@@ -219,6 +229,7 @@ const TENTACLES: Dictionary[String, Array] = {
 	"giant_pacific_octopus": [Vector2(0.66, 0.5), Vector2(0.07, 0.5), Vector2(0.9, 0.45), 0.03, 0.04, 0.25, 0.5],
 	"common_octopus": [Vector2(0.6, 0.45), Vector2(0.08, 0.45), Vector2(0.85, 0.45), 0.03, 0.04, 0.25, 0.5],
 	"portuguese_man_o_war": [Vector2(0.6, 0.34), Vector2(0.6, 1.0), Vector2(0.5, 0.15), 0.05, 0.04, 0.0, 0.25],
+	"dumbo_octopus": [Vector2(0.55, 0.55), Vector2(0.08, 0.55), Vector2(0.82, 0.4), 0.05, 0.04, 0.25, 0.45],
 }
 const TENTACLES_DEFAULT: Array = [Vector2(0.4, 0.5), Vector2(0.05, 0.5), Vector2(0.8, 0.5), 0.1, 0.05, 0.2, 0.5]
 ## Waves along the arms, and how much neighbouring arms sway out of step (waves around the root).

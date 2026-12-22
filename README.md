@@ -363,8 +363,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - More species for the existing locations:
-  - Check for more, interesting species for the last two zones. These zones are very expensive but contain sometimes only a few, disappointing species that repeat each other across the levels. These should be the final reward for buying these expensive zones.
-  - Hammerhead Shark - which locations?
   - Swordfish - they should be the fasted in the game - locations?
   - Seasnakes (Australia?)
   - Flying Fish - with flying animation - locations?
