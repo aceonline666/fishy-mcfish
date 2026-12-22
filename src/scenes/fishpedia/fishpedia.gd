@@ -232,7 +232,7 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 		card.add_child(activity)
 	if Automation.too_heavy_for_drones(def):
 		var no_drones := NoDronesBadge.new()
-		no_drones.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 10)
+		no_drones.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 10)
 		card.add_child(no_drones)
 	return card
 
