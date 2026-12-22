@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cf78g0yrrcqgi"
-path="res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.ctex"
+path.s3tc="res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.s3tc.ctex"
+path.etc2="res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/store_baskets.png"
-dest_files=["res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.ctex"]
+dest_files=["res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.s3tc.ctex", "res://.godot/imported/store_baskets.png-0b5a4683e8b6d012c53bd8a7b7de6b1a.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

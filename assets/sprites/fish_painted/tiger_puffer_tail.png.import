@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ck7y3u17n3q7x"
-path="res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.ctex"
+path.s3tc="res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.s3tc.ctex"
+path.etc2="res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/tiger_puffer_tail.png"
-dest_files=["res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.ctex"]
+dest_files=["res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.s3tc.ctex", "res://.godot/imported/tiger_puffer_tail.png-161e74853f6e33e34f3158ec4b896a1b.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

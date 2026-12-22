@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e3l5v4n87u32"
-path="res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.ctex"
+path.s3tc="res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.s3tc.ctex"
+path.etc2="res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/australian_salmon_tail.png"
-dest_files=["res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.ctex"]
+dest_files=["res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.s3tc.ctex", "res://.godot/imported/australian_salmon_tail.png-24ef27aac311aee1440b5c2c708eafee.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

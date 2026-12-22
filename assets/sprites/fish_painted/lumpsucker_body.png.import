@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cbcjmtk0ri4u5"
-path="res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.ctex"
+path.s3tc="res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.s3tc.ctex"
+path.etc2="res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/lumpsucker_body.png"
-dest_files=["res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.ctex"]
+dest_files=["res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.s3tc.ctex", "res://.godot/imported/lumpsucker_body.png-88ff7176d1418d8ef0f18b80143c8037.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

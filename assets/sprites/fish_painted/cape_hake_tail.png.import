@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dslagbe3hvjww"
-path="res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.ctex"
+path.s3tc="res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.s3tc.ctex"
+path.etc2="res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/cape_hake_tail.png"
-dest_files=["res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.ctex"]
+dest_files=["res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.s3tc.ctex", "res://.godot/imported/cape_hake_tail.png-037c2d44026b45889ac52f784cca90ec.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

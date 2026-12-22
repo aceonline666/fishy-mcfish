@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bujkaxxgbbqkf"
-path="res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.ctex"
+path.s3tc="res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.s3tc.ctex"
+path.etc2="res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/port_jackson_shark_tail.png"
-dest_files=["res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.ctex"]
+dest_files=["res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.s3tc.ctex", "res://.godot/imported/port_jackson_shark_tail.png-9f5206c205dbcf09b6b94076b23abc90.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

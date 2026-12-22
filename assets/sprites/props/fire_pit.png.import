@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://duc0dwvfx8sf1"
-path="res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.ctex"
+path.s3tc="res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.s3tc.ctex"
+path.etc2="res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/fire_pit.png"
-dest_files=["res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.ctex"]
+dest_files=["res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.s3tc.ctex", "res://.godot/imported/fire_pit.png-9c2908804bfe37e75d5d342e7656dfa1.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cyltbqq7g7t3n"
-path="res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.ctex"
+path.s3tc="res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.s3tc.ctex"
+path.etc2="res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/hybodus_tail.png"
-dest_files=["res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.ctex"]
+dest_files=["res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.s3tc.ctex", "res://.godot/imported/hybodus_tail.png-4fec73b978b5c0351a5a2c8f676a7c45.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

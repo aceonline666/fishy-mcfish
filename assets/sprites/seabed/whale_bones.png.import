@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bltjlkvwxuseq"
-path="res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.ctex"
+path.s3tc="res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.s3tc.ctex"
+path.etc2="res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/whale_bones.png"
-dest_files=["res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.ctex"]
+dest_files=["res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.s3tc.ctex", "res://.godot/imported/whale_bones.png-a5b82144da96161435030db2f097af7c.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

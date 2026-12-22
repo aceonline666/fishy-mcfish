@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dqxxvenr0c23h"
-path="res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.ctex"
+path.s3tc="res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.s3tc.ctex"
+path.etc2="res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/dapedium_body.png"
-dest_files=["res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.ctex"]
+dest_files=["res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.s3tc.ctex", "res://.godot/imported/dapedium_body.png-f68c705a5bc4678d69d234940563c9bc.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

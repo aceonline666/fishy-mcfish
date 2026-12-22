@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c530vll5sm215"
-path="res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.ctex"
+path.s3tc="res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.s3tc.ctex"
+path.etc2="res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/sea_fan.png"
-dest_files=["res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.ctex"]
+dest_files=["res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.s3tc.ctex", "res://.godot/imported/sea_fan.png-46f1d3f8cfa0fadcdb12adbefc54b11d.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

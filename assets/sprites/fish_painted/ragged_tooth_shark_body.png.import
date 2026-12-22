@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://53cmrv1ks5n7"
-path="res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.ctex"
+path.s3tc="res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.s3tc.ctex"
+path.etc2="res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/ragged_tooth_shark_body.png"
-dest_files=["res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.ctex"]
+dest_files=["res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.s3tc.ctex", "res://.godot/imported/ragged_tooth_shark_body.png-ece081200b79da52ac7c1f390e3a3fb7.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

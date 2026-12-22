@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1j5oe71lgv6x"
-path="res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.ctex"
+path.s3tc="res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.s3tc.ctex"
+path.etc2="res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/roundnose_grenadier_body.png"
-dest_files=["res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.ctex"]
+dest_files=["res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.s3tc.ctex", "res://.godot/imported/roundnose_grenadier_body.png-0d82471c95ba2ba23f05f46701a73449.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cya2ji0vkqsv8"
-path="res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.ctex"
+path.s3tc="res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.s3tc.ctex"
+path.etc2="res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/location_jurassic_sea.png"
-dest_files=["res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.ctex"]
+dest_files=["res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.s3tc.ctex", "res://.godot/imported/location_jurassic_sea.png-f73e9890dde744c240a67358275805bd.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

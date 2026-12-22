@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://blqpqkkt24td3"
-path="res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.ctex"
+path.s3tc="res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.s3tc.ctex"
+path.etc2="res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/birds/herring_gull_mid.png"
-dest_files=["res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.ctex"]
+dest_files=["res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.s3tc.ctex", "res://.godot/imported/herring_gull_mid.png-abb4d53d620d7d9e9b436a7fba3981d2.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

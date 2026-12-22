@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d4kmam8a6qghf"
-path="res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.ctex"
+path.s3tc="res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.s3tc.ctex"
+path.etc2="res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/fish_bowl.png"
-dest_files=["res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.ctex"]
+dest_files=["res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.s3tc.ctex", "res://.godot/imported/fish_bowl.png-bc28ff1694b9f98d90ee68bdfbc6e39a.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

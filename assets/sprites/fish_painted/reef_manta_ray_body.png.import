@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caeoabhqb4rw2"
-path="res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.ctex"
+path.s3tc="res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.s3tc.ctex"
+path.etc2="res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/reef_manta_ray_body.png"
-dest_files=["res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.ctex"]
+dest_files=["res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.s3tc.ctex", "res://.godot/imported/reef_manta_ray_body.png-3eb7c91fcb936d296ebe32a554810eab.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -266,12 +266,11 @@ static func for_species(def: SpeciesDef) -> FishArt:
 	art.is_upright = def.id in UPRIGHT
 	var body_path := PAINTED_DIR + def.id + "_body.png"
 	var tail_path := PAINTED_DIR + def.id + "_tail.png"
-	if ResourceLoader.exists(body_path) and ResourceLoader.exists(tail_path):
+	if ResourceLoader.exists(body_path):
 		art.body = load(body_path)
-		art.tail = load(tail_path)
-		# Creatures without a cut tail have an empty tail image.
-		if art.motion != Motion.TAIL and art.tail.get_image().is_invisible():
-			art.tail = null
+		# Creatures without a cut tail have no tail image.
+		if ResourceLoader.exists(tail_path):
+			art.tail = load(tail_path)
 	var puffed_path := PAINTED_DIR + def.id + "_puffed.png"
 	if ResourceLoader.exists(puffed_path):
 		art.puffed = load(puffed_path)

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://np8dkplailii"
-path="res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.ctex"
+path.s3tc="res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.s3tc.ctex"
+path.etc2="res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/birds/pterodactylus_up.png"
-dest_files=["res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.ctex"]
+dest_files=["res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.s3tc.ctex", "res://.godot/imported/pterodactylus_up.png-019829f313980cedf2982a5603e14c44.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

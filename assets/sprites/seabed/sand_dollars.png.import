@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dvtnlxwh83wu5"
-path="res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.ctex"
+path.s3tc="res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.s3tc.ctex"
+path.etc2="res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/sand_dollars.png"
-dest_files=["res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.ctex"]
+dest_files=["res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.s3tc.ctex", "res://.godot/imported/sand_dollars.png-980e424dc7d45f7224a79de6cff9dbeb.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

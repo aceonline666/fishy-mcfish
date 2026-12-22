@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bms847yn10uuf"
-path="res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.ctex"
+path.s3tc="res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.s3tc.ctex"
+path.etc2="res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/opah_tail.png"
-dest_files=["res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.ctex"]
+dest_files=["res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.s3tc.ctex", "res://.godot/imported/opah_tail.png-3cdefa1b59bb19041c0b575c3a17b023.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

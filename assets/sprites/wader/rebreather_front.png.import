@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dp4pquwdyygda"
-path="res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.ctex"
+path.s3tc="res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.s3tc.ctex"
+path.etc2="res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/rebreather_front.png"
-dest_files=["res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.ctex"]
+dest_files=["res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.s3tc.ctex", "res://.godot/imported/rebreather_front.png-0058c24f697ba554e905793728582bde.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

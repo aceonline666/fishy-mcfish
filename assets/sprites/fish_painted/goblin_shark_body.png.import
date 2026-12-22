@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db0ledwh6kniu"
-path="res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.ctex"
+path.s3tc="res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.s3tc.ctex"
+path.etc2="res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/goblin_shark_body.png"
-dest_files=["res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.ctex"]
+dest_files=["res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.s3tc.ctex", "res://.godot/imported/goblin_shark_body.png-340b2440d5f49de920915d9579c8cb60.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

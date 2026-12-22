@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://78k30satk27c"
-path="res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.ctex"
+path.s3tc="res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.s3tc.ctex"
+path.etc2="res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/broadnose_sevengill_shark_body.png"
-dest_files=["res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.ctex"]
+dest_files=["res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.s3tc.ctex", "res://.godot/imported/broadnose_sevengill_shark_body.png-45ba91f5b296681a0d87b2f49a346811.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

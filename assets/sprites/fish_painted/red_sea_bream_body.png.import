@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bd638by1c6s7v"
-path="res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.ctex"
+path.s3tc="res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.s3tc.ctex"
+path.etc2="res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/red_sea_bream_body.png"
-dest_files=["res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.ctex"]
+dest_files=["res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.s3tc.ctex", "res://.godot/imported/red_sea_bream_body.png-96e2bb1179b66bf1d54f697aba7dffeb.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

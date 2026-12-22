@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dgw5b27md47c1"
-path="res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.ctex"
+path.s3tc="res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.s3tc.ctex"
+path.etc2="res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/giant_clam.png"
-dest_files=["res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.ctex"]
+dest_files=["res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.s3tc.ctex", "res://.godot/imported/giant_clam.png-0670fe53c0b1d5026051dfc8d7378779.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

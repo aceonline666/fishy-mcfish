@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bbfqevwngt2wp"
-path="res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.ctex"
+path.s3tc="res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.s3tc.ctex"
+path.etc2="res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/stalactite_wall.png"
-dest_files=["res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.ctex"]
+dest_files=["res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.s3tc.ctex", "res://.godot/imported/stalactite_wall.png-8084c6367f18d9b552cd6b1cf1e409b2.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

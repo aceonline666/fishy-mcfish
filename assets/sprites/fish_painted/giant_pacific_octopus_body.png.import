@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://drjrjucwfc5p7"
-path="res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.ctex"
+path.s3tc="res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.s3tc.ctex"
+path.etc2="res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/giant_pacific_octopus_body.png"
-dest_files=["res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.ctex"]
+dest_files=["res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.s3tc.ctex", "res://.godot/imported/giant_pacific_octopus_body.png-02d70926645ce5fdf69b7cf65026bad0.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

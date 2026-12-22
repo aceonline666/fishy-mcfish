@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://2df8xhinu3ee"
-path="res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.ctex"
+path.s3tc="res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.s3tc.ctex"
+path.etc2="res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/brain_coral.png"
-dest_files=["res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.ctex"]
+dest_files=["res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.s3tc.ctex", "res://.godot/imported/brain_coral.png-eafc924e56fc4ee7f8438163f2150801.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

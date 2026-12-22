@@ -61,7 +61,7 @@ theme/custom="res://src/scenes/ui/main_theme.tres"
 
 texture={
 "compress/lossy_quality": 0.9,
-"compress/mode": 1
+"compress/mode": 2
 }
 
 [input_devices]

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cvhk1uqucddxt"
-path="res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.ctex"
+path.s3tc="res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.s3tc.ctex"
+path.etc2="res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/liopleurodon_body.png"
-dest_files=["res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.ctex"]
+dest_files=["res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.s3tc.ctex", "res://.godot/imported/liopleurodon_body.png-26e477ab55bcf5d6c1be35fbd1599506.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2hqnxmc7qs2q"
-path="res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.ctex"
+path.s3tc="res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.s3tc.ctex"
+path.etc2="res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/weedy_seadragon_body.png"
-dest_files=["res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.ctex"]
+dest_files=["res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.s3tc.ctex", "res://.godot/imported/weedy_seadragon_body.png-ab92c6345efa87855b9eb94f8dda3534.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhquea55b7rp7"
-path="res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.ctex"
+path.s3tc="res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.s3tc.ctex"
+path.etc2="res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/bluntnose_sixgill_shark_body.png"
-dest_files=["res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.ctex"]
+dest_files=["res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.s3tc.ctex", "res://.godot/imported/bluntnose_sixgill_shark_body.png-9963d56d3ff319130e89e2054a05698c.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

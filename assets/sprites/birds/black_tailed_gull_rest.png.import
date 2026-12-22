@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccxfxi144yda8"
-path="res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.ctex"
+path.s3tc="res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.s3tc.ctex"
+path.etc2="res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/birds/black_tailed_gull_rest.png"
-dest_files=["res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.ctex"]
+dest_files=["res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.s3tc.ctex", "res://.godot/imported/black_tailed_gull_rest.png-21ff62dbdf6a418be7544e479d2d5fb5.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://do3pkbwss8qwo"
-path="res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.ctex"
+path.s3tc="res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.s3tc.ctex"
+path.etc2="res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/tank_7_front.png"
-dest_files=["res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.ctex"]
+dest_files=["res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.s3tc.ctex", "res://.godot/imported/tank_7_front.png-9c0f61e7465c3af458d462e3b4cc8bee.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

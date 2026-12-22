@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dhju3p264ncc0"
-path="res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.ctex"
+path.s3tc="res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.s3tc.ctex"
+path.etc2="res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/wall_sponges.png"
-dest_files=["res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.ctex"]
+dest_files=["res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.s3tc.ctex", "res://.godot/imported/wall_sponges.png-4de65218663755f3008b38d76515f54a.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

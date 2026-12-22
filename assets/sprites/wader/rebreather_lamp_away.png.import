@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dw68kg8vl27eb"
-path="res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.ctex"
+path.s3tc="res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.s3tc.ctex"
+path.etc2="res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/rebreather_lamp_away.png"
-dest_files=["res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.ctex"]
+dest_files=["res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.s3tc.ctex", "res://.godot/imported/rebreather_lamp_away.png-ae9736f45e719ea3937cbc07d61710c1.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://db03mqvowmgeh"
-path="res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.ctex"
+path.s3tc="res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.s3tc.ctex"
+path.etc2="res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/pelican_eel_body.png"
-dest_files=["res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.ctex"]
+dest_files=["res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.s3tc.ctex", "res://.godot/imported/pelican_eel_body.png-3c15f46800dafc02a9607a443097a495.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

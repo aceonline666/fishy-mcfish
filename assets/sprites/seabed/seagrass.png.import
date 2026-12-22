@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bye1hur8a8oen"
-path="res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.ctex"
+path.s3tc="res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.s3tc.ctex"
+path.etc2="res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/seagrass.png"
-dest_files=["res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.ctex"]
+dest_files=["res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.s3tc.ctex", "res://.godot/imported/seagrass.png-9761eef7bf4d8249032291137b992432.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

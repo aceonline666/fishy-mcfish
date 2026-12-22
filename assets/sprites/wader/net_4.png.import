@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://brvs3ido1mhqm"
-path="res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.ctex"
+path.s3tc="res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.s3tc.ctex"
+path.etc2="res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/net_4.png"
-dest_files=["res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.ctex"]
+dest_files=["res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.s3tc.ctex", "res://.godot/imported/net_4.png-8b4f3d03203b9053bf269c1035b3df39.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

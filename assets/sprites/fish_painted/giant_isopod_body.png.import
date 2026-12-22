@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://4fasu4525rhm"
-path="res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.ctex"
+path.s3tc="res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.s3tc.ctex"
+path.etc2="res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/giant_isopod_body.png"
-dest_files=["res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.ctex"]
+dest_files=["res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.s3tc.ctex", "res://.godot/imported/giant_isopod_body.png-8423516de97812aa3a18a8f61be74857.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

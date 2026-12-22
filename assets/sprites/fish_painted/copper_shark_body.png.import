@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://8r30fpduoayj"
-path="res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.ctex"
+path.s3tc="res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.s3tc.ctex"
+path.etc2="res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/copper_shark_body.png"
-dest_files=["res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.ctex"]
+dest_files=["res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.s3tc.ctex", "res://.godot/imported/copper_shark_body.png-d3e6e6ec56d570c190d2702c3552ba77.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

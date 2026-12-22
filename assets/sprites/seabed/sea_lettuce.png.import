@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dbh8nmu6ya15p"
-path="res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.ctex"
+path.s3tc="res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.s3tc.ctex"
+path.etc2="res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/sea_lettuce.png"
-dest_files=["res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.ctex"]
+dest_files=["res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.s3tc.ctex", "res://.godot/imported/sea_lettuce.png-fff7bfad0f26df6661acc133c1c68820.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

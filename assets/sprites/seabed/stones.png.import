@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccp7dm64sm26a"
-path="res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.ctex"
+path.s3tc="res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.s3tc.ctex"
+path.etc2="res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/seabed/stones.png"
-dest_files=["res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.ctex"]
+dest_files=["res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.s3tc.ctex", "res://.godot/imported/stones.png-3f038d4de6beecd490b5f6a5932da5f1.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

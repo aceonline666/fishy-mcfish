@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b45av7gy4tgaq"
-path="res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.ctex"
+path.s3tc="res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.s3tc.ctex"
+path.etc2="res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/megamouth_shark_body.png"
-dest_files=["res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.ctex"]
+dest_files=["res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.s3tc.ctex", "res://.godot/imported/megamouth_shark_body.png-09aabf4a2a2242d4dea0af2995869927.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

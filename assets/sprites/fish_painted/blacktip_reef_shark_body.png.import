@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b86rsg27ti2gw"
-path="res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.ctex"
+path.s3tc="res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.s3tc.ctex"
+path.etc2="res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/blacktip_reef_shark_body.png"
-dest_files=["res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.ctex"]
+dest_files=["res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.s3tc.ctex", "res://.godot/imported/blacktip_reef_shark_body.png-4b9c8b2d8869c1b30618ef6bb7dc4053.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

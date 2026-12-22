@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://nokj0g4m1wq"
-path="res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.ctex"
+path.s3tc="res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.s3tc.ctex"
+path.etc2="res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/european_sprat_tail.png"
-dest_files=["res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.ctex"]
+dest_files=["res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.s3tc.ctex", "res://.godot/imported/european_sprat_tail.png-8e7072974b7b6d1efdb144c46ab6ed70.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

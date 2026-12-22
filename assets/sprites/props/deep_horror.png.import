@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://xd12uticeffc"
-path="res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.ctex"
+path.s3tc="res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.s3tc.ctex"
+path.etc2="res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/deep_horror.png"
-dest_files=["res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.ctex"]
+dest_files=["res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.s3tc.ctex", "res://.godot/imported/deep_horror.png-60ef2298a75e8fe756c82a848d78c422.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

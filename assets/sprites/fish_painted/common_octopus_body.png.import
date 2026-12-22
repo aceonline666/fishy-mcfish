@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://5ykr53krkt2g"
-path="res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.ctex"
+path.s3tc="res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.s3tc.ctex"
+path.etc2="res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/common_octopus_body.png"
-dest_files=["res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.ctex"]
+dest_files=["res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.s3tc.ctex", "res://.godot/imported/common_octopus_body.png-1a0d17128b2eb98b30411972edc44b68.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bry4mr5w0g4s1"
-path="res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.ctex"
+path.s3tc="res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.s3tc.ctex"
+path.etc2="res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/blue_tang_tail.png"
-dest_files=["res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.ctex"]
+dest_files=["res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.s3tc.ctex", "res://.godot/imported/blue_tang_tail.png-a332c6dd23a7056dab820b10b12a8952.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

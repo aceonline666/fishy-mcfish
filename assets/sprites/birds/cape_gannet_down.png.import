@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cs7b7q770050h"
-path="res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.ctex"
+path.s3tc="res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.s3tc.ctex"
+path.etc2="res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/birds/cape_gannet_down.png"
-dest_files=["res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.ctex"]
+dest_files=["res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.s3tc.ctex", "res://.godot/imported/cape_gannet_down.png-946c593176c56dd49ceafb08dbca253f.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

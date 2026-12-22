@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://co2ryxp86ar7l"
-path="res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.ctex"
+path.s3tc="res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.s3tc.ctex"
+path.etc2="res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/buyers/buyer_1_front_fish.png"
-dest_files=["res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.ctex"]
+dest_files=["res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.s3tc.ctex", "res://.godot/imported/buyer_1_front_fish.png-2ef3ae3dc12f23e105a2d6646bd388e8.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

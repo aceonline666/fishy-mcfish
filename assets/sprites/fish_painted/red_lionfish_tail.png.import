@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b47c614rw0lai"
-path="res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.ctex"
+path.s3tc="res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.s3tc.ctex"
+path.etc2="res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/red_lionfish_tail.png"
-dest_files=["res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.ctex"]
+dest_files=["res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.s3tc.ctex", "res://.godot/imported/red_lionfish_tail.png-6486d355e21686e2c6a226a690588d1d.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

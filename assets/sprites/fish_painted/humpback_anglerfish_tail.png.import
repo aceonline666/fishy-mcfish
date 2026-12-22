@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ojjpmtxb5lb3"
-path="res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.ctex"
+path.s3tc="res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.s3tc.ctex"
+path.etc2="res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/humpback_anglerfish_tail.png"
-dest_files=["res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.ctex"]
+dest_files=["res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.s3tc.ctex", "res://.godot/imported/humpback_anglerfish_tail.png-b0355e8bb1d3e0880bae3d081bed5020.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

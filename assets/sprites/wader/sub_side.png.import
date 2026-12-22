@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1ewbdo5gun3g"
-path="res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.ctex"
+path.s3tc="res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.s3tc.ctex"
+path.etc2="res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/sub_side.png"
-dest_files=["res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.ctex"]
+dest_files=["res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.s3tc.ctex", "res://.godot/imported/sub_side.png-437c1eb531d4d8c84960db6d8f1b7f62.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

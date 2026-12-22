@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cb2ah8rxlidfy"
-path="res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.ctex"
+path.s3tc="res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.s3tc.ctex"
+path.etc2="res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/basket_2.png"
-dest_files=["res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.ctex"]
+dest_files=["res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.s3tc.ctex", "res://.godot/imported/basket_2.png-21f1202780b5310badcb153be45f7cbb.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

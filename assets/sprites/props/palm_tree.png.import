@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dngjqu813jji5"
-path="res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.ctex"
+path.s3tc="res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.s3tc.ctex"
+path.etc2="res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/props/palm_tree.png"
-dest_files=["res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.ctex"]
+dest_files=["res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.s3tc.ctex", "res://.godot/imported/palm_tree.png-c31e84645942893a1d40a626c6fa8b1f.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

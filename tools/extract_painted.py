@@ -298,7 +298,12 @@ def _write(species: str, img: np.ndarray, split: bool, out: Path) -> None:
     end = min(start + tail.shape[1], tail_width)
     tail_canvas[:, start:end] = tail[:, :end - start]
     Image.fromarray(body_canvas).save(out / f"{species}_body.png")
-    Image.fromarray(tail_canvas).save(out / f"{species}_tail.png")
+    # No tail file for a creature without a cut tail (FishArt then draws the body alone).
+    tail_file = out / f"{species}_tail.png"
+    if tail_canvas[:, :, 3].any():
+        Image.fromarray(tail_canvas).save(tail_file)
+    else:
+        tail_file.unlink(missing_ok=True)
     print(f"{species}: {w}x{h}, tail {root}px")
 
 

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://lxcjd0pdhd6e"
-path="res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.ctex"
+path.s3tc="res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.s3tc.ctex"
+path.etc2="res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/cashier/cashier_7.png"
-dest_files=["res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.ctex"]
+dest_files=["res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.s3tc.ctex", "res://.godot/imported/cashier_7.png-5c8af6182d2c19099f4051c7595f5b04.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

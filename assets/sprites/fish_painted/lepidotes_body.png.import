@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b5kqsl2r2o6jx"
-path="res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.ctex"
+path.s3tc="res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.s3tc.ctex"
+path.etc2="res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/lepidotes_body.png"
-dest_files=["res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.ctex"]
+dest_files=["res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.s3tc.ctex", "res://.godot/imported/lepidotes_body.png-00d0cfbfd0ef6aa8c4988724d1827552.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

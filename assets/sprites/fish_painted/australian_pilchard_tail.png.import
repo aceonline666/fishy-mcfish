@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b0e14l0mmoggi"
-path="res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.ctex"
+path.s3tc="res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.s3tc.ctex"
+path.etc2="res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/australian_pilchard_tail.png"
-dest_files=["res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.ctex"]
+dest_files=["res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.s3tc.ctex", "res://.godot/imported/australian_pilchard_tail.png-c671956c38bfb5be259c1020eac8a7fd.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

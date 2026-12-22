@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://ccfyvjnxttu6c"
-path="res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.ctex"
+path.s3tc="res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.s3tc.ctex"
+path.etc2="res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/humpback_whale_body.png"
-dest_files=["res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.ctex"]
+dest_files=["res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.s3tc.ctex", "res://.godot/imported/humpback_whale_body.png-491ff6b653cce6f17e208b0451f964df.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

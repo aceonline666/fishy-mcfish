@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://gtb1gqlsqpp5"
-path="res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.ctex"
+path.s3tc="res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.s3tc.ctex"
+path.etc2="res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/whale_shark_tail.png"
-dest_files=["res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.ctex"]
+dest_files=["res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.s3tc.ctex", "res://.godot/imported/whale_shark_tail.png-a4a476aa5d7f01f9ec77542494a9ef3a.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bcl4igqasig38"
-path="res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.ctex"
+path.s3tc="res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.s3tc.ctex"
+path.etc2="res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/wader/scuba_lamp_side.png"
-dest_files=["res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.ctex"]
+dest_files=["res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.s3tc.ctex", "res://.godot/imported/scuba_lamp_side.png-ea94ab3561aa5f660f583ddcd63a72ae.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0

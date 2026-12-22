@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b4cr52rdfv7aj"
-path="res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.ctex"
+path.s3tc="res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.s3tc.ctex"
+path.etc2="res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/sprites/fish_painted/plesiosaurus_body.png"
-dest_files=["res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.ctex"]
+dest_files=["res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.s3tc.ctex", "res://.godot/imported/plesiosaurus_body.png-17cb3fc209e3282c3475f4230e438cf7.etc2.ctex"]
 
 [params]
 
-compress/mode=1
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.9
 compress/uastc_level=0
