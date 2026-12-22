@@ -3,6 +3,56 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.12.0 (version code 15)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• 11 new species: swordfish, hammerhead, megamouth shark, barreleye, flying fish and more.
+• Some fish sleep at night, others only come out in the dark.
+• Fishpedia: sun and moon for day and night species, a sign for fish too heavy for drones, and each fish's price.
+• The sea ends at a dark abyss, with rocky reefs to the sides.
+• The secret cave feels like a cave, with more fish.
+• Building in South Africa, Antarctica and the Jurassic Sea is cheaper.
+</en-US>
+<de-DE>
+• 11 neue Arten: Schwertfisch, Hammerhai, Riesenmaulhai, Gespensterfisch, Fliegender Fisch und mehr.
+• Manche Fische schlafen nachts, andere kommen nur im Dunkeln heraus.
+• Fischpedia: Sonne und Mond für Tag- und Nachttiere, ein Zeichen für zu schwere Fische für Drohnen und der Preis jedes Fischs.
+• Das Meer endet an einem dunklen Abgrund, seitlich an felsigen Riffen.
+• Die geheime Höhle wirkt wie eine Höhle, mit mehr Fischen.
+• Bauen in Südafrika, der Antarktis und dem Jurameer ist günstiger.
+</de-DE>
+```
+
+### Changes
+
+- **11 new species**: stoplight loosejaw (North Sea deep sea), barreleye (twilight zone), dumbo
+  octopus (Australian abyss), prickly dogfish (continental slope), megamouth shark (Japan Trench),
+  yeti crab (Antarctic vents), scalloped hammerhead, yellow-bellied sea snake and tropical two-wing
+  flyingfish (Coral Reef open ocean; the flyingfish glides three times as long as the flying
+  squid), swordfish (Southern Ocean, Agulhas current; the fastest fish in the game) and the mauve
+  stinger (North Sea open sea). The coelacanth and the colossal squid live in one more zone each.
+  Each species only lives where its water type matches (the tanks hold the location's water).
+- **Day and night**: day-active species (clownfish, tangs, wrasses, turtles, penguins, sand eels)
+  turn up a tenth as often at night; night hunters (conger, octopuses, Port Jackson shark) a tenth
+  as often by day and four times as often at night (`active` in `data/species.csv`).
+- **Fishpedia**: a sun or a moon marks day- and night-active species, a crossed-out drone the ones
+  too heavy for drones (both also before they are caught, and explained on the species page);
+  every caught species shows its price with the coin icon; card texts keep clear of the signs and
+  cards grow with long German hints; the count includes only species that live somewhere; the
+  conger's fun fact no longer contradicts its length.
+- **Edges of the sea**: the far end is a cliff over a black abyss with a rocky face, where glowing
+  eyes open out of reach and the deep sea horror rushes past, in surges and twice as fast as the
+  wader at full speed. The side edges are reef walls of clusters with a looser row behind, sea
+  floor beyond and a few fish swimming out there.
+- **The blue hole**: outside the cave is solid black, the back walls tower over the wader, fish
+  come back three times as often, and going in and out (like the shop's door) happens at once.
+- **Prices**: building in South Africa, Antarctica and the Jurassic Sea costs a fifth less.
+- In landscape the joystick sits at the right edge; in the cave the headlamp also shows when
+  swimming away from the camera; the splash image is freed from memory after the start.
+
 ## 0.11.1 (version code 14)
 
 ### What's new (Play Console)
