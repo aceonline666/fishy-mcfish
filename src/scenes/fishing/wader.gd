@@ -116,6 +116,14 @@ const NIGHT_LAMPS: Dictionary[String, Dictionary] = {
 			"away": Vector2(44.0, 36.0), "back": Vector2(75.0, 30.0)},
 }
 const LAMP_COLOR := Color(1.0, 0.95, 0.8)
+## The night headlamp in the away view sits on the far side of the head, out of sight: there its
+## rim peeks out at the front edge of the beanie instead (pixels in the standing frame, as
+## NIGHT_LAMPS), a small light drawn over the figure, so swimming away from the camera (as into
+## the Grotto) the lamp still shows.
+const AWAY_PEEKS: Dictionary[String, Vector2] = {
+	"wader": Vector2(18.0, 46.0), "snorkel": Vector2(30.0, 54.0), "scuba": Vector2(28.0, 50.0),
+	"rebreather": Vector2(32.0, 52.0),
+}
 ## The beam reaches the seabed this far ahead of the sub (ground units), as wide as the cone
 ## (half angle), and starts this bright at the lamp.
 const BEAM_REACH := 400.0
@@ -222,6 +230,8 @@ var _overlay := Node2D.new()
 ## The headlamp's glow and beam, drawn additively; behind the figure while the beam points away
 ## from the camera.
 var _beam := Node2D.new()
+## The night lamp's rim peeking out at the head in the away view (AWAY_PEEKS), over the figure.
+var _peek := Node2D.new()
 
 
 func _ready() -> void:
@@ -239,6 +249,9 @@ func _ready() -> void:
 	_beam.material = Glow.material()
 	_beam.draw.connect(_draw_beam)
 	add_child(_beam)
+	_peek.material = Glow.material()
+	_peek.draw.connect(_draw_lamp_peek)
+	add_child(_peek)
 	Layers.put(_overlay, Layers.WADER)
 	_overlay.draw.connect(_draw_overlay)
 	add_child(_overlay)
@@ -417,6 +430,9 @@ func simulate(delta: float, area: PlayArea) -> void:
 	if _beam.visible:
 		_beam.show_behind_parent = Iso.to_screen(light_dir).y < 0.0
 		_beam.queue_redraw()
+	_peek.visible = _beam.visible and wears_night_lamp() and _view(Iso.to_screen(facing).normalized())[0] == "away"
+	if _peek.visible:
+		_peek.queue_redraw()
 	if _see_through.visible:
 		_see_through_figure.queue_redraw()
 
@@ -546,7 +562,8 @@ func lamp_position() -> Vector2:
 
 
 ## The headlamp's light: a soft fan from the lamp down to where the spotlight meets the seabed,
-## fading out towards it and to its sides, and a glow on the lamp unless it faces away.
+## fading out towards it and to its sides, and a glow on the lamp unless it faces away (the night
+## lamp's rim then peeks out at the head, _draw_lamp_peek()).
 func _draw_beam() -> void:
 	var lamp := lamp_position()
 	var ground_dir := light_dir.normalized()
@@ -569,6 +586,19 @@ func _draw_beam() -> void:
 	if view != "back" and (in_submarine() or view != "away"):
 		Glow.draw(_beam, lamp, 34.0, Color(LAMP_COLOR, 0.7 * light_on))
 		Glow.draw(_beam, lamp, 12.0, Color(LAMP_COLOR, light_on))
+
+
+## The night lamp's rim at the front edge of the beanie in the away view: a small bright light
+## with a soft glow.
+func _draw_lamp_peek() -> void:
+	var view := _view(Iso.to_screen(facing).normalized())
+	var outfit := OUTFITS[clampi(_gear(), 1, OUTFITS.size()) - 1]
+	var texture := _texture("%s_lamp_away" % outfit)
+	var frame_size := Vector2(texture.get_width() / (WALK_FRAMES + 1.0), texture.get_height())
+	var peek: Vector2 = AWAY_PEEKS[outfit] - Vector2(frame_size.x * 0.5, frame_size.y)
+	var at := Vector2(peek.x * view[1], peek.y)
+	Glow.draw(_peek, at, 22.0, Color(LAMP_COLOR, 0.6 * light_on))
+	Glow.draw(_peek, at, 7.0, Color(LAMP_COLOR, light_on))
 
 
 ## The view for a screen direction, as [view name, mirror].
