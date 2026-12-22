@@ -221,10 +221,10 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 		subtitle.text = _where_found(def)
 		subtitle.add_theme_color_override("font_color", MUTED)
 	column.add_child(subtitle)
-	if known and Automation.too_heavy_for_drones(def):
-		var heavy := make_label(tr("Too heavy for drones"), 22)
-		heavy.add_theme_color_override("font_color", MUTED)
-		column.add_child(heavy)
+	if Automation.too_heavy_for_drones(def):
+		var no_drones := NoDronesBadge.new()
+		no_drones.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 10)
+		card.add_child(no_drones)
 	return card
 
 
