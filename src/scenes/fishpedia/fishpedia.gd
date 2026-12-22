@@ -263,6 +263,8 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 static func _grow_with(card: Button, column: Control) -> void:
 	var height := card.custom_minimum_size.y
 	var fit := func() -> void:
+		if not is_instance_valid(card):
+			return
 		card.custom_minimum_size.y = maxf(height, column.get_combined_minimum_size().y + column.offset_top - column.offset_bottom)
 	column.minimum_size_changed.connect(fit, CONNECT_DEFERRED)
 	column.resized.connect(fit, CONNECT_DEFERRED)
