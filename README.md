@@ -120,7 +120,8 @@ pad at the back travels on to the next location, and one by the door goes back t
 one for free. Every location has its own beach
 business that starts from scratch (smallest net, first zone only, a small tank and a fish stall). Building
 further on costs more (`data/locations.csv`): the data prices times `price_factor` (6.5 at the
-Reef, 600 in the Jurassic Sea), but never less than a floor that starts at `price_floor` for the
+Reef, 480 in the Jurassic Sea; South Africa, Antarctica and the Jurassic Sea a fifth below their
+first factors, so progress there does not stall for days), but never less than a floor that starts at `price_floor` for the
 cheapest upgrade and rises slowly with the price, so a new beach's first upgrades still matter next
 to the income the beaches before bring in. Coins, the
 Fishpedia, charted zones and goals are shared, and sellers and drones keep working at the
@@ -361,7 +362,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Make buys in South Africa, Antarctica and Jura slightly cheaper (maybe 20% cheaper prices) to ease the game there a bit. Otherwise you will have to wait for several days to make progress.
 - There needs to be a southern border that explains why you cannot walk any deeper. Maybe we generate some trench sprite or some huge rocks. Also the stone barrier is currently very uniformly and should have more variances. This doesn't look very naturally. Some new sprites should be generated.
 - The huge uncatchable sea monster is moving very slowly which takes away the horror a bit. Instead it should swoosh along. Also it is completely unanimated. The tail should wiggle like it is a sea serpent.
 - More species for the existing locations:
