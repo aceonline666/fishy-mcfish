@@ -18,10 +18,11 @@ const HOLE_OUTSIDE := 10.0
 const HOLE_Y := 2660.0
 const HOLE_GAP := 120.0
 ## A sinkhole's sprite width (screen units at zoom 1), and how close to its middle the wader must
-## be (ground units), for how long (seconds), to go down it.
+## be (ground units), for how long (seconds), to go down it: no wait, like any door (only the
+## shop's pads wait, so nothing is bought by walking over them).
 const HOLE_WIDTH := 190.0
 const HOLE_RADIUS := 55.0
-const ENTER_SECONDS := 0.6
+const ENTER_SECONDS := 0.0
 ## Inside the grotto scene, in its own ground: the chamber; the gap in its west wall (MOUTH) and
 ## how far the cave's stalagmites keep from it; the passage behind the gap, which the wader can
 ## swim into more than a grid unit beyond the chamber, and its far end, the way out (EXIT); where

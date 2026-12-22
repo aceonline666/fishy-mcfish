@@ -92,8 +92,8 @@ const SOLIDS: Array[Rect2] = [
 ]
 #endregion
 
-## Seconds the wader stands on the doormat before walking out.
-const DOOR_DELAY_S := 0.3
+## Seconds the wader stands on the doormat before walking out: none, like the other doors.
+const DOOR_DELAY_S := 0.0
 ## The only pad that takes coins during the shop's tutorial.
 const TUTORIAL_PAD := "upgrade_backpack"
 ## Seconds the wader stands on a pad before it takes the first coin (or, if free, acts): crossing
