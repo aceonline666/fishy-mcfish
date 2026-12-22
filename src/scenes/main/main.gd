@@ -5,7 +5,8 @@ extends Control
 
 const FishingSceneFile := preload("res://src/scenes/fishing/fishing_scene.tscn")
 ## The boot splash (project settings) fades into the game instead of cutting to it.
-const SPLASH := preload("res://assets/ui/splash.png")
+## Loaded only for the fade (not preloaded), so its 8 MB leave memory with it.
+const SPLASH_PATH := "res://assets/ui/splash.png"
 const SPLASH_HOLD_S := 0.3
 const SPLASH_FADE_S := 0.6
 
@@ -22,7 +23,7 @@ func _ready() -> void:
 
 func _fade_from_splash() -> void:
 	var cover := TextureRect.new()
-	cover.texture = SPLASH
+	cover.texture = load(SPLASH_PATH)
 	cover.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	cover.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

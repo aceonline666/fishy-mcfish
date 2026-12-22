@@ -382,7 +382,10 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Narwhal (North Sea)
   - Seals (North Sea)
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
-- Check the Android Guidelines and optimizations regarding memory consumption and loading times. See https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html and https://developer.android.com/games/optimize/memory-overview?hl=de
+- Android memory (from Android 17 the system kills apps over a RAM-based limit, background apps sooner, without a crash report; see https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html). Measured on desktop in Dec 2026: about 120 MB of textures in memory right after start, all uncompressed (every PNG is imported as "lossy", which only shrinks the download; on the GPU it is plain RGBA8). Next steps, each to check on a phone first:
+  - Import the sprites "VRAM compressed" (ETC2/ASTC are already enabled in the project): about a quarter of the memory and faster loading, but crisp outlines may get blocky, so compare screenshots first.
+  - Shrink sprites far bigger than they ever show (e.g. catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size.
+  - Measure on a 4 GB phone with `adb shell dumpsys meminfo` (RssAnon + swap), in front and in the background, and later in the Play Console's memory vitals.
 - Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 
 ### Ideas
