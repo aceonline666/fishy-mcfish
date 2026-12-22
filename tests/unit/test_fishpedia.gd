@@ -94,7 +94,7 @@ func _grid(section: int) -> GridContainer:
 
 
 func _card_name(card: Button) -> String:
-	return (card.get_child(0).get_child(1) as Label).text
+	return (card.find_child("Name", true, false) as Label).text
 
 
 ## A card's picture is wide and low: tall animals (jellyfish, seahorses) must fit by their height.
@@ -107,3 +107,35 @@ func test_every_species_fits_inside_its_card_picture() -> void:
 		var length := picture.drawn_length()
 		assert_true(length <= picture.size.x, "%s is wider than its picture" % id)
 		assert_true(picture.art.drawn_height(length) <= picture.size.y + 0.01, "%s is taller than its picture" % id)
+
+
+## No card text (name, rarity, hints where to search) runs under the drone sign or out of its
+## card, in English and German, caught or not.
+func test_card_texts_keep_clear_of_the_drone_sign() -> void:
+	var locale := TranslationServer.get_locale()
+	for language: String in ["en", "de"]:
+		TranslationServer.set_locale(language)
+		for caught: bool in [false, true]:
+			if caught:
+				for id: String in DataRegistry.species:
+					GameState.record_catch(id)
+			_book.open()
+			await wait_process_frames(4)
+			for index in DataRegistry.locations.size():
+				for card: Button in _grid(index).get_children():
+					for label: Label in card.find_children("*", "Label", true, false):
+						assert_true(card.get_global_rect().grow(1.0).encloses(label.get_global_rect()),
+							"%s: '%s' runs out of its card" % [language, label.text])
+			var badges := _book.find_children("*", "NoDronesBadge", true, false)
+			assert_gt(badges.size(), 0)
+			for badge: NoDronesBadge in badges:
+				var card := badge.get_parent()
+				if card is not Button:
+					continue
+				for label: Label in card.find_children("*", "Label", true, false):
+					if label.text == "?":
+						continue
+					assert_false(label.get_global_rect().intersects(badge.get_global_rect()),
+						"%s, %s: '%s' runs under the drone sign" % [language, "caught" if caught else "not caught", label.text])
+			_book.hide()
+	TranslationServer.set_locale(locale)

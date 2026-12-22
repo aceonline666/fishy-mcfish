@@ -13,7 +13,12 @@ const RARITY_COLORS: Array[Color] = [
 	Color(0.8, 0.84, 0.88), Color(0.5, 0.9, 0.5), Color(0.45, 0.7, 1.0), Color(0.8, 0.55, 1.0), Color(1.0, 0.7, 0.25),
 ]
 
+const CARD_HEIGHT := 300.0
+## Gap between a card's edge and its drone sign.
+const BADGE_INSET := 10.0
+
 ## Returns the FishArt for a species id.
+
 var art_for: Callable
 
 ## One title + card grid per location, in location order.
@@ -131,6 +136,7 @@ func _make_curio_card(find_id: String, known: bool) -> Button:
 	column.offset_bottom = -12.0
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(column)
+	_grow_with(card, column)
 	column.add_child(_curio_picture(find_id, known, 120.0))
 	column.add_child(make_label(tr(Curiosities.find_name(find_id)) if known else "???", 26))
 	var place := make_label(tr(_location_name(find_id)), 22)
@@ -189,7 +195,7 @@ func _show_curio_detail(find_id: String) -> void:
 ## zones of that location.
 func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(0.0, 300.0)
+	card.custom_minimum_size = Vector2(0.0, CARD_HEIGHT)
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for state_name: String in ["normal", "hover", "pressed", "focus"]:
 		card.add_theme_stylebox_override(state_name, card_style(CARD_HOVER if state_name == "hover" else CARD_COLOR))
@@ -203,6 +209,7 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 	column.offset_bottom = -12.0
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(column)
+	_grow_with(card, column)
 
 	if known:
 		var picture := FishPicture.new()
@@ -216,7 +223,20 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 		mark.custom_minimum_size = Vector2(0.0, 160.0)
 		mark.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		column.add_child(mark)
-	column.add_child(make_label(tr(def.common_name) if known else "???", 32))
+	# Under the drone sign (bottom left) the texts keep clear of it on both sides, to stay centred.
+	var heavy := Automation.too_heavy_for_drones(def)
+	var texts := MarginContainer.new()
+	texts.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var clearance := NoDronesBadge.SIZE + BADGE_INSET - column.offset_left if heavy else 0.0
+	texts.add_theme_constant_override("margin_left", int(clearance))
+	texts.add_theme_constant_override("margin_right", int(clearance))
+	column.add_child(texts)
+	var text_column := VBoxContainer.new()
+	text_column.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	texts.add_child(text_column)
+	var species_name := make_label(tr(def.common_name) if known else "???", 32)
+	species_name.name = "Name"
+	text_column.add_child(species_name)
 	var subtitle := make_label("", 26)
 	if known:
 		subtitle.text = tr("%s · caught %d") % [_rarity_name(def.rarity), GameState.state.species_caught[def.id]]
@@ -224,18 +244,28 @@ func _make_card(def: SpeciesDef, known: bool, location_id: String) -> Button:
 	else:
 		subtitle.text = _where_found(def)
 		subtitle.add_theme_color_override("font_color", MUTED)
-	column.add_child(subtitle)
+	text_column.add_child(subtitle)
 	if def.active != SpeciesDef.Active.ALWAYS:
 		var activity := ActivityIcon.new()
 		activity.active = def.active
 		activity.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_KEEP_SIZE, 12)
 		card.add_child(activity)
-	if Automation.too_heavy_for_drones(def):
+	if heavy:
 		var no_drones := NoDronesBadge.new()
-		no_drones.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 10)
+		no_drones.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, int(BADGE_INSET))
 		card.add_child(no_drones)
 	return card
 
+
+
+## A button does not grow with its children: the card grows when its texts wrap to more lines
+## (long hints where to search, in German).
+static func _grow_with(card: Button, column: Control) -> void:
+	var height := card.custom_minimum_size.y
+	var fit := func() -> void:
+		card.custom_minimum_size.y = maxf(height, column.get_combined_minimum_size().y + column.offset_top - column.offset_bottom)
+	column.minimum_size_changed.connect(fit, CONNECT_DEFERRED)
+	column.resized.connect(fit, CONNECT_DEFERRED)
 
 func _build_detail() -> void:
 	_detail = PanelContainer.new()
