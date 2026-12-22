@@ -354,7 +354,9 @@ func add_cave(chamber: Rect2, spacing: float, offset: Vector2, passage: Rect2 = 
 			var in_opening := outside == Vector2.LEFT and opening.has_area() and ground.y > opening.position.y and ground.y < opening.end.y
 			if not _in_keep_clear(ground) and not in_opening:
 				var scale := CAVE_BACK_WALL_SCALE if outside == Vector2.UP or outside == Vector2.LEFT else 1.0
-				_props.append(_make_prop(entry[0], ground, float(entry[1]) * scale * rng.randf_range(0.9, 1.2), 0.0))
+				# The limestone is painted for a wall running down-left on screen: the north wall runs
+				# down-right, so its rocks are mirrored.
+				_props.append(_make_prop(entry[0], ground, float(entry[1]) * scale * rng.randf_range(0.9, 1.2), 0.0, outside == Vector2.UP))
 			along += spacing * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()
