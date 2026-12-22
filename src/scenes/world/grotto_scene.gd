@@ -57,7 +57,7 @@ const RAY_FLICKER_SPEED := 4.0
 const SPAWN_ANYWHERE_OFF := 300.0
 const SPAWN_UNSEEN_OFF := 700.0
 ## Seconds after the last catch before the cave tops its fish up again, one group at a time.
-const SPAWN_INTERVAL_S := 30.0
+const SPAWN_INTERVAL_S := 10.0
 const LABEL_FONT_SIZE := 44
 
 var wader: Wader
