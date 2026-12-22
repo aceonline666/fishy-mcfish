@@ -24,18 +24,36 @@ uniform float abyss_start = 3000.0;
 uniform float abyss_end = 6600.0;
 uniform vec4 abyss_color : source_color = vec4(0.01, 0.03, 0.09, 1.0);
 // The trench at the far end of the sea: at ground y trench_y (give or take TRENCH_WOBBLE, so the
-// edge is not ruler-straight) the floor ends at a cliff and drops, within TRENCH_DROP, into a
-// black that the lamp does not reach. The last TRENCH_LIP before the edge catch a little light.
+// edge is not ruler-straight) the floor ends at a cliff. Its rock face hangs straight down the
+// screen from the edge: craggy ridges and ledges, lit at the top (and by the lamp), sinking into
+// the black within CLIFF_HEIGHT (ground units, ragged by CLIFF_RAGGED). The last TRENCH_LIP before
+// the edge catch a little light.
 uniform float trench_y = 1.0e9;
-const float TRENCH_DROP = 70.0;
 const float TRENCH_WOBBLE = 22.0;
 const float TRENCH_LIP = 26.0;
+const float CLIFF_HEIGHT = 300.0;
+const float CLIFF_RAGGED = 0.45;
 // A cave's open space (GrottoScene): two ground rects (x, y, width, height; zero width: none).
 // Past ROOM_MARGIN outside them the rock is solid: black, over ROOM_FADE, and the lamp stops.
 uniform vec4 room_a = vec4(0.0);
 uniform vec4 room_b = vec4(0.0);
 const float ROOM_MARGIN = 70.0;
 const float ROOM_FADE = 90.0;
+
+float trench_edge(float x) {
+	return trench_y + (sin(x * 0.011) * 0.7 + sin(x * 0.037 + 1.3) * 0.3) * TRENCH_WOBBLE;
+}
+
+float hash(vec2 p) {
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float value_noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0)), f.x), f.y);
+}
 
 float outside_rect(vec2 g, vec4 r) {
 	if (r.z <= 0.0) {
@@ -97,9 +115,26 @@ void fragment() {
 		color = mix(color, dune_color.rgb, smoothstep(dunes_y + 40.0, dunes_y - 40.0, g.y) * (1.0 - sand_strength * 0.5));
 		color *= 1.0 - grid * 0.06 * (1.0 - sand_strength);
 	} else {
-		// Beyond the trench's edge the floor falls away into the black.
-		float edge = trench_y + (sin(g.x * 0.011) * 0.7 + sin(g.x * 0.037 + 1.3) * 0.3) * TRENCH_WOBBLE;
-		float drop = smoothstep(edge, edge + TRENCH_DROP, g.y);
+		// The trench: the edge straight above this point on screen (moving down the screen adds the
+		// same to ground x and y) and how far below it the point lies on the cliff's face.
+		float along = g.x - g.y;
+		float edge = trench_edge(along + trench_y);
+		edge = trench_edge(along + edge);
+		float below = g.y - edge;
+		float u = along + edge;
+		float face = smoothstep(-2.0, 3.0, below);
+		float drop = 0.0;
+		float face_shade = 1.0;
+		if (face > 0.0) {
+			// Ridges run down the face, ledges across it; its bottom is ragged.
+			float ridges = value_noise(vec2(u * 0.045, below * 0.008)) * 0.6 + value_noise(vec2(u * 0.13, below * 0.02)) * 0.4;
+			float ledges = value_noise(vec2(u * 0.012, below * 0.045));
+			// Deep clefts between the ridges, light on the ledges' tops and along the rim.
+			face_shade = (0.15 + 1.1 * smoothstep(0.2, 0.8, ridges)) * (0.75 + 0.5 * smoothstep(0.55, 0.75, ledges))
+					+ 0.5 * exp(-below / 30.0);
+			float height = CLIFF_HEIGHT * (1.0 - CLIFF_RAGGED + CLIFF_RAGGED * 2.0 * value_noise(vec2(u * 0.02, 3.7)));
+			drop = smoothstep(0.0, height, below);
+		}
 		float lip = smoothstep(edge - TRENCH_LIP, edge - 4.0, g.y) * (1.0 - smoothstep(edge - 4.0, edge + 6.0, g.y));
 		float solid = room_a.z > 0.0
 				? smoothstep(ROOM_MARGIN, ROOM_MARGIN + ROOM_FADE, min(outside_rect(g, room_a), outside_rect(g, room_b)))
@@ -132,6 +167,13 @@ void fragment() {
 		// The beam itself shows a little in the dark water.
 		color += vec3(0.05, 0.08, 0.08) * lit * dark;
 		color += vec3(0.1, 0.13, 0.14) * lip * (0.35 + lit);
+		// The cliff's face: the rock's own grain (the floor texture, stretched down the face) shaded
+		// by its ridges and ledges, the lamp catching its top.
+		if (face > 0.0) {
+			vec3 rock = texture(floor_texture, vec2(u, below * 1.3) / floor_tile).rgb * vec3(0.6, 0.68, 0.72);
+			vec3 face_color = (color * 0.9 + rock * (0.12 + spotlight(g) * 0.5)) * face_shade;
+			color = mix(color, face_color, face);
+		}
 		color = mix(color, vec3(0.0), max(drop, solid));
 		color = mix(color, foam_color.rgb, (1.0 - smoothstep(0.0, 24.0, d)) * 0.85);
 	}

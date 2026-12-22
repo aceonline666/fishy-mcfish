@@ -377,6 +377,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     - Crystal jelly (Aequorea victoria) – a ring of green light round its bell rim
     - Comb jellies (e.g. Mnemiopsis leidyi) – rainbow cilia by day, blue glow at night
   - Night-glowing squids: Firefly squid (Watasenia scintillans) – Japan, glows blue all over
+  - Black Marlin (fastest fish in the world should be fastest in the game)
+  - Sailfish
   - Jura Squids
   - Walrus (North Sea)
   - Narwhal (North Sea)
@@ -386,7 +388,9 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Import the sprites "VRAM compressed" (ETC2/ASTC are already enabled in the project): about a quarter of the memory and faster loading, but crisp outlines may get blocky, so compare screenshots first.
   - Shrink sprites far bigger than they ever show (e.g. catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size.
   - Measure on a 4 GB phone with `adb shell dumpsys meminfo` (RssAnon + swap), in front and in the background, and later in the Play Console's memory vitals.
-- The abyss at the far end needs a rocky cliff face: a painted, seamless strip of rock (seen from the game's angle) hanging down from the edge into the black, drawn along the wobbling edge (`water.gdshader` trench_y, TRENCH_WOBBLE) and slanted along it, fading to black at its bottom.
+- Optional: a painted cliff face for the abyss at the far end. For now `water.gdshader` draws it (ridges and ledges from noise, the floor texture as grain, CLIFF_HEIGHT and CLIFF_RAGGED). A painted strip would match the art better:
+  - Sprite: `art_source/ground/trench_cliff.png`, about 1024 x 384 px, the face of an underwater rock cliff seen straight from the front (not from above): craggy vertical ridges, cracks and a few ledges, a broken rim along the top edge (lit, with a little sand and a starfish or sponge on it), darker downwards and fully black in the bottom third. Same cute-comic style and dark outlines as the edge rocks (`art_source/ground/edge_rocks_*_prompt.md`; attach one of those sheets as the style reference). Seamless left to right (tiles horizontally); transparent or black below, no background above the rim. One variant per water: temperate (grey-blue rock, mussels, kelp scraps) and tropical (pale limestone, small corals).
+  - Code: draw it in `SeabedDecor` as a flat strip under everything standing on the floor, one tile after another along the edge (ground y `trench_y`, with the same wobble as `trench_edge()` in the shader), each tile sheared so its top follows the edge line (screen direction of ground +x) and its sides hang straight down the screen; height on screen about 210 px at zoom 1. Then drop the noise face from the shader and keep only its fade to black below the strip.
 - Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 
 ### Ideas
