@@ -3,6 +3,29 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.12.1 (version code 16)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• The game needs much less memory on phones, so Android closes it less often in the background and it loads faster.
+</en-US>
+<de-DE>
+• Das Spiel braucht auf Handys viel weniger Speicher, damit schließt Android es im Hintergrund seltener und es lädt schneller.
+</de-DE>
+```
+
+### Changes
+
+- **Less memory**: the sprites (`assets/sprites/`) are imported "VRAM compressed" (ETC2/ASTC on
+  phones) instead of lossy WebP, which the GPU held as plain RGBA. Measured on a Fairphone 6 after
+  a new game on the North Sea pier: Godot's texture memory 119 MB → 52 MB, the app's GPU memory
+  (`adb shell dumpsys gpu --gpumem`) 271 MB → 185 MB, with no visible difference. The download
+  grows from about 75 MB to about 131 MB.
+- Creatures that do not beat a tail fin no longer carry an empty tail image (58 files removed);
+  FishArt loads a tail only if its file exists.
+
 ## 0.12.0 (version code 15)
 
 ### What's new (Play Console)
