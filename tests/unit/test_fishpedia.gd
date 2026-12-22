@@ -68,7 +68,7 @@ func test_details_hide_facts_of_undiscovered_species() -> void:
 	GameState.record_catch("conger_eel")
 	_book._show_detail(DataRegistry.species["conger_eel"])
 	assert_eq(_book._detail_name.text, "European conger")
-	assert_string_contains(_book._detail_fun_fact.text, "three metres")
+	assert_string_contains(_book._detail_fun_fact.text, "rock crevices")
 
 
 func test_orders_species_by_first_zone_then_smallest_first() -> void:
