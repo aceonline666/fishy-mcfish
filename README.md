@@ -239,6 +239,16 @@ then hides and pauses each kind of node in turn and lists what each one costs pe
 & "C:\Program Files\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . -s res://tools/profile.gd
 ```
 
+**Memory on a phone:** from Android 17 the system kills apps over a RAM-based limit, background
+apps sooner, without a crash report
+(https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html).
+Since 0.12.1 the sprites are imported "VRAM compressed". On a Fairphone 6, after a new game on the
+North Sea pier, Godot's texture memory dropped from 119 MB to 52 MB and the app's GPU memory from
+271 MB to 185 MB. Measure the GPU memory with `adb shell dumpsys gpu --gpumem` (the line for the
+app's pid). `dumpsys meminfo`'s "Graphics" row is wrong on Adreno chips; its RssAnon and swap
+(`/proc/<pid>/status`) count the rest. Test with a copy of the debug preset under another
+package name, so the installed game and its save are never touched.
+
 Something drawn in `_draw()` and redrawn every frame (`queue_redraw()` in `_process`) is rebuilt
 from scratch each time: draw static shapes once in their own node and only move the node.
 
@@ -387,10 +397,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Narwhal (North Sea)
   - Seals (North Sea)
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
-- Android memory (from Android 17 the system kills apps over a RAM-based limit, background apps sooner, without a crash report; see https://android-developers.googleblog.com/2026/06/prioritizing-memory-efficiency-steps-for-android-17.html). Done in Dec 2026: the sprites (`assets/sprites/`) are imported "VRAM compressed" (ETC2/ASTC on phones); measured on a Fairphone 6 after a new game on the North Sea pier, Godot's texture memory went from 119 MB to 52 MB and the GPU memory of the process (`adb shell dumpsys gpu --gpumem`) from 271 MB to 185 MB, with no visible difference. `dumpsys meminfo`'s "Graphics" row is wrong on Adreno (it even went up), so measure with `dumpsys gpu --gpumem`. Next steps, each to check on a phone first:
-  - Shrink sprites far bigger than they ever show (e.g. gear_shop.png 1200x1198 and store_room.png 1429x895, both loaded on the beach too, catch_bag.png 1043x873, drone_dock.png 1309x671, the nine 1105x355 cashier frames) to about twice their largest on-screen size. With compression each pixel costs a quarter of before, so this now saves less (about 10 MB).
-  - Godot's own memory (`Performance.MEMORY_STATIC`) is about 71 MB, the native heap about 109 MB; find out what holds it (fonts, the Fishpedia's nodes, data).
-  - Measure on a 4 GB phone and later in the Play Console's memory vitals.
+- Android memory: after 0.12.1 is out, check the Play Console's memory vitals (and if possible a 4 GB phone). Only if they show problems: shrink the sprites far bigger than they ever show (gear_shop.png 1200x1198 and store_room.png 1429x895, both loaded on the beach too, catch_bag.png 1043x873, drone_dock.png 1309x671, the nine 1105x355 cashier frames; about 10 MB), then find out what holds Godot's own memory (`Performance.MEMORY_STATIC`, about 71 MB).
 - Optional: a painted cliff face for the abyss at the far end. For now `water.gdshader` draws it (ridges and ledges from noise, the floor texture as grain, CLIFF_HEIGHT and CLIFF_RAGGED). A painted strip would match the art better:
   - Sprite: `art_source/ground/trench_cliff.png`, about 1024 x 384 px, the face of an underwater rock cliff seen straight from the front (not from above): craggy vertical ridges, cracks and a few ledges, a broken rim along the top edge (lit, with a little sand and a starfish or sponge on it), darker downwards and fully black in the bottom third. Same cute-comic style and dark outlines as the edge rocks (`art_source/ground/edge_rocks_*_prompt.md`; attach one of those sheets as the style reference). Seamless left to right (tiles horizontally); transparent or black below, no background above the rim. One variant per water: temperate (grey-blue rock, mussels, kelp scraps) and tropical (pale limestone, small corals).
   - Code: draw it in `SeabedDecor` as a flat strip under everything standing on the floor, one tile after another along the edge (ground y `trench_y`, with the same wobble as `trench_edge()` in the shader), each tile sheared so its top follows the edge line (screen direction of ground +x) and its sides hang straight down the screen; height on screen about 210 px at zoom 1. Then drop the noise face from the shader and keep only its fade to black below the strip.
