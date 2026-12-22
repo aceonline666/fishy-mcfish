@@ -528,8 +528,8 @@ func _ready() -> void:
 		var top := maxf(zone.depth_start + (ZONE_GAP if zone.order > 1 else 0.0), SHORE_Y + FISH_FREE_STRIP)
 		_zone_areas.append(PlayArea.new(Rect2(_spot_rect.position.x, top, _spot_rect.size.x, zone.depth_end - top)))
 		# The zones' weights are shares of fish; groups are picked (CatchRules.group_weights).
-		_zone_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns)))
-		_zone_night_spawns.append(SpawnTable.new(CatchRules.group_weights(zone.spawns_at_night())))
+		_zone_spawns.append(SpawnTable.new(CatchRules.group_weights(ZoneDef.for_time(zone.spawns, false, DataRegistry.species))))
+		_zone_night_spawns.append(SpawnTable.new(CatchRules.group_weights(ZoneDef.for_time(zone.spawns_at_night(), true, DataRegistry.species))))
 	var floor_path := "res://assets/sprites/seafloor/%s.png" % location.id
 	_floor_texture = load(floor_path) if ResourceLoader.exists(floor_path) else null
 	var sand_path := "res://assets/sprites/beach/%s.png" % location.id

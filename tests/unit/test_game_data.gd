@@ -109,3 +109,21 @@ func test_night_spawns_bring_other_species_of_the_location() -> void:
 		for id: String in zone.spawns:
 			assert_eq(night[id], zone.spawns[id])
 	assert_gt(with_night, 0)
+
+
+## Species that sleep at night (clownfish) are rare then; night hunters (conger) are rare by day
+## and rush the zones at night; the rest keep their weights.
+func test_sleepers_are_rare_and_night_hunters_rush_at_night() -> void:
+	var species := DataRegistry.species
+	assert_eq(species["ocellaris_clownfish"].active, SpeciesDef.Active.DAY)
+	assert_eq(species["conger_eel"].active, SpeciesDef.Active.NIGHT)
+	assert_eq(species["atlantic_cod"].active, SpeciesDef.Active.ALWAYS)
+	var weights: Dictionary[String, float] = {"ocellaris_clownfish": 10.0, "conger_eel": 10.0, "atlantic_cod": 10.0}
+	var day := ZoneDef.for_time(weights, false, species)
+	var night := ZoneDef.for_time(weights, true, species)
+	assert_eq(day["ocellaris_clownfish"], 10.0)
+	assert_eq(night["ocellaris_clownfish"], 10.0 * ZoneDef.OFF_HOURS)
+	assert_eq(day["conger_eel"], 10.0 * ZoneDef.OFF_HOURS)
+	assert_eq(night["conger_eel"], 10.0 * ZoneDef.NIGHT_RUSH)
+	assert_eq(day["atlantic_cod"], 10.0)
+	assert_eq(night["atlantic_cod"], 10.0)

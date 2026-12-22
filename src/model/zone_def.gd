@@ -64,6 +64,26 @@ func spawns_at_night() -> Dictionary[String, float]:
 	return weights
 
 
+## The spawn weights for the time of day: species that sleep or hide then (SpeciesDef.active) come
+## OFF_HOURS as often, species active only then NIGHT_RUSH times as often by night (day-active
+## ones keep their weights by day: the zone's numbers are their daytime ones).
+const OFF_HOURS := 0.1
+const NIGHT_RUSH := 4.0
+
+
+static func for_time(weights: Dictionary[String, float], night: bool, species: Dictionary[String, SpeciesDef]) -> Dictionary[String, float]:
+	var out: Dictionary[String, float] = {}
+	for id in weights:
+		var factor := 1.0
+		match species[id].active if species.has(id) else SpeciesDef.Active.ALWAYS:
+			SpeciesDef.Active.DAY:
+				factor = OFF_HOURS if night else 1.0
+			SpeciesDef.Active.NIGHT:
+				factor = NIGHT_RUSH if night else OFF_HOURS
+		out[id] = weights[id] * factor
+	return out
+
+
 ## Spawn weights from "species_id:weight;species_id:weight".
 static func _weights(text: String, species: Dictionary[String, SpeciesDef], errors: PackedStringArray, where: String) -> Dictionary[String, float]:
 	var weights: Dictionary[String, float] = {}

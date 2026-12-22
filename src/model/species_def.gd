@@ -4,6 +4,10 @@ extends RefCounted
 
 enum Rarity { COMMON, UNCOMMON, RARE, EPIC, LEGENDARY }
 enum Env { TEMPERATE, TROPICAL, POLAR, ABYSSAL }
+## When it is about: day and night, or mostly by day (it sleeps or hides at night) or by night
+## (it hides by day). CSV column `active`: empty, "day" or "night". ZoneDef.for_time() makes the
+## sleepers rare and the active ones common.
+enum Active { ALWAYS, DAY, NIGHT }
 
 const NUMBER_COLUMNS: PackedStringArray = [
 	"base_value", "length_cm", "body_aspect", "space_l", "min_tank_l", "bioload",
@@ -33,6 +37,7 @@ var group_max := 1
 ## Share of the usual cruise speed for its size and rarity (CSV column `speed`, empty for 1):
 ## drifters and crawlers below 1, sprinters like the mako above.
 var speed := 1.0
+var active := Active.ALWAYS
 ## Shape colour until real art exists.
 var placeholder_color: Color
 var fun_fact: String
@@ -86,6 +91,17 @@ static func from_row(row: Dictionary, errors: PackedStringArray, where: String) 
 		def.speed = speed_text.to_float()
 	elif not speed_text.is_empty():
 		errors.append("%s: 'speed' must be empty or a positive number, got '%s'" % [where, speed_text])
+
+	var active_text := str(row.get("active", "")).strip_edges()
+	match active_text:
+		"":
+			def.active = Active.ALWAYS
+		"day":
+			def.active = Active.DAY
+		"night":
+			def.active = Active.NIGHT
+		_:
+			errors.append("%s: 'active' must be empty, day or night, got '%s'" % [where, active_text])
 
 	var color_text := str(row.get("placeholder_color", ""))
 	if Color.html_is_valid(color_text):
