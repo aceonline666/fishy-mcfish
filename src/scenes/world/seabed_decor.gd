@@ -61,10 +61,10 @@ const ZONE_PROPS: Dictionary[String, Array] = {
 	"deep_basin": [["brittle_stars", 120.0, 4], ["sea_cucumbers", 100.0, 3]],
 	"pliosaur_deep": [["whale_fall", 260.0, 1], ["brittle_stars", 120.0, 4]],
 }
-## Rocks lined up along the spot's west and east edges, so the water ends at a reef wall rather
-## than an invisible one: per water, the sprites (picked at random, mirrored at random, never the
-## same twice within EDGE_REPEAT along one edge, art_source/ground/edge_rocks_*_prompt.md) and
-## their screen widths. Each keeps its one width, so the outlines match.
+## Rocks along the spot's west and east edges, so the water ends at a reef wall rather than an
+## invisible one (add_edges()): per water, the sprites (picked at random, mirrored at random, never
+## the same twice within EDGE_REPEAT along one edge, art_source/ground/edge_rocks_*_prompt.md) and
+## their screen widths.
 const EDGE_PROPS: Dictionary[String, Array] = {
 	"temperate": [["boulder", 150.0], ["rock", 120.0], ["stones", 95.0], ["edge_rock_ridge", 165.0],
 			["edge_rock_pile", 150.0], ["edge_rock_slab", 155.0], ["edge_rock_kelp", 140.0],
@@ -74,6 +74,21 @@ const EDGE_PROPS: Dictionary[String, Array] = {
 			["edge_coral_staghorn", 140.0], ["edge_coral_plates", 150.0], ["edge_coral_pillar", 135.0]],
 }
 const EDGE_REPEAT := 3
+## The wall along an edge comes in clusters of this many rocks (a range), packed EDGE_SPACING *
+## EDGE_PACK apart, with gaps of EDGE_GAP * EDGE_SPACING (a range) between the clusters; each rock
+## is scaled by EDGE_SIZE (a range).
+const EDGE_CLUSTER := Vector2i(2, 4)
+const EDGE_PACK := 0.55
+const EDGE_GAP := Vector2(0.5, 1.1)
+const EDGE_SIZE := Vector2(0.75, 1.3)
+## A second, looser row further out: how far outside the edge (a range), and the chance of a rock
+## every EDGE_SPACING along it.
+const EDGE_BACK_OFFSET := Vector2(150.0, 300.0)
+const EDGE_BACK_CHANCE := 0.45
+## Beyond the edges the sea floor goes on: the water's own props (PROPS, no junk or giant kelp)
+## scattered up to EDGE_FAR ground units out, one per EDGE_FAR_AREA square units, thinning out.
+const EDGE_FAR := 900.0
+const EDGE_FAR_AREA := 200000.0
 ## Ground distance between edge rocks along the edge, and how far outside the edge they lie
 ## (between the two values).
 ## The limestone lining a cave (add_cave()): sprite and width, in turn along the walls.
@@ -239,23 +254,58 @@ func add_zone(zone_id: String, area: PlayArea, seed_value: int = 3) -> void:
 	queue_redraw()
 
 
-## Lines the area's west and east edges with rocks, from its top down to its bottom.
+## Lines the area's west and east edges with rocks, from its top down to its bottom: a wall of
+## clusters, a looser row behind it and the water's props scattered on the floor beyond.
 func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var props: Array = EDGE_PROPS.get(water, EDGE_PROPS["temperate"])
+	var top := area.rect.position.y
+	var bottom := area.rect.end.y
 	for side: float in [-1.0, 1.0]:
 		var edge_x := area.rect.position.x if side < 0.0 else area.rect.end.x
-		var y := area.rect.position.y + rng.randf_range(0.0, EDGE_SPACING)
+		var open := func(y: float, margin: float) -> bool:
+			return side > 0.0 and east_gaps.any(func(gap: Vector2) -> bool: return y > gap.x - margin and y < gap.y + margin)
 		var recent: Array[String] = []
-		while y < area.rect.end.y:
-			var entry := _pick(props, recent, rng)
-			var ground := Vector2(edge_x + side * rng.randf_range(EDGE_OFFSET.x, EDGE_OFFSET.y), y)
-			if side < 0.0 or not east_gaps.any(func(gap: Vector2) -> bool: return y > gap.x and y < gap.y):
-				_props.append(_make_prop(entry[0], ground, float(entry[1]), 0.0, rng.randf() < 0.5))
+		# The wall: clusters with gaps.
+		var y := top + rng.randf_range(0.0, EDGE_SPACING)
+		while y < bottom:
+			for i in rng.randi_range(EDGE_CLUSTER.x, EDGE_CLUSTER.y):
+				if y >= bottom:
+					break
+				var entry := _pick(props, recent, rng)
+				var ground := Vector2(edge_x + side * rng.randf_range(EDGE_OFFSET.x, EDGE_OFFSET.y), y)
+				if not open.call(y, 0.0):
+					_add_edge_prop(entry, ground, rng)
+				y += EDGE_SPACING * EDGE_PACK * rng.randf_range(0.8, 1.2)
+			y += EDGE_SPACING * rng.randf_range(EDGE_GAP.x, EDGE_GAP.y)
+		# The row behind it.
+		y = top + rng.randf_range(0.0, EDGE_SPACING)
+		while y < bottom:
+			if rng.randf() < EDGE_BACK_CHANCE and not open.call(y, EDGE_SPACING):
+				var ground := Vector2(edge_x + side * rng.randf_range(EDGE_BACK_OFFSET.x, EDGE_BACK_OFFSET.y), y)
+				_add_edge_prop(_pick(props, recent, rng), ground, rng)
 			y += EDGE_SPACING * rng.randf_range(0.8, 1.2)
+		# The floor beyond: more of it near the wall.
+		var scatter: Array = PROPS.get(water, PROPS["temperate"]).filter(
+				func(entry: Array) -> bool: return not JUNK.has(entry[0]) and not LONG.has(entry[0]))
+		var weights := PackedFloat32Array(scatter.map(func(entry: Array) -> float: return float(entry[2])))
+		for i in int((bottom - top) * EDGE_FAR / EDGE_FAR_AREA):
+			var out := EDGE_OFFSET.y + (EDGE_FAR - EDGE_OFFSET.y) * pow(rng.randf(), 1.6)
+			var ground := Vector2(edge_x + side * out, rng.randf_range(top + EDGE_SPACING, bottom))
+			if open.call(ground.y, EDGE_FAR) or _in_keep_clear(ground):
+				continue
+			var entry: Array = scatter[rng.rand_weighted(weights)]
+			_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.85, 1.15), rng.randf() * TAU, rng.randf() < 0.5))
 	_sort_props()
 	queue_redraw()
+
+
+func _add_edge_prop(entry: Array, ground: Vector2, rng: RandomNumberGenerator) -> void:
+	if _in_keep_clear(ground):
+		return
+	var width := float(entry[1]) * rng.randf_range(EDGE_SIZE.x, EDGE_SIZE.y)
+	_props.append(_make_prop(entry[0], ground, width, 0.0, rng.randf() < 0.5))
 
 
 ## A random entry of `props` (sprite, width) whose sprite is not among the last EDGE_REPEAT picked

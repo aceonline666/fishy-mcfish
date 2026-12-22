@@ -100,6 +100,10 @@ const SPOT_WIDTH := COLUMNS * Grid.UNIT
 ## How far past the last zone's far end the sea floor ends at the trench's cliff (the water
 ## shader's trench_y): the wader stands right at the edge of the black.
 const TRENCH_EDGE := 45.0
+## Fish beyond the edges (_outside_fish): the chance of a group per zone and side, and how far
+## out they swim (ground units past the edge, a range). Only common species of the zone.
+const OUTSIDE_FISH_CHANCE := 0.5
+const OUTSIDE_FISH_BAND := Vector2(260.0, 850.0)
 ## The zones' fish populations (data/zones.csv) are for a spot this wide; wider spots get more.
 const POPULATION_WIDTH := 2920.0
 const SHORE_Y := 0.0
@@ -323,6 +327,9 @@ var walk_area: PlayArea
 
 var _spot_rect: Rect2
 var _fish: Array[SwimmingFish] = []
+## Fish beyond the west and east edges, out of reach: there for the view only (not caught, not
+## counted, not scared), so the sea goes on past the rocks.
+var _outside_fish: Array[SwimmingFish] = []
 var _art: Dictionary[String, FishArt] = {}
 ## The location's depth zones, and per zone the water its fish keep to and the spawns.
 var _zones: Array[ZoneDef] = []
@@ -630,6 +637,11 @@ func _process(delta: float) -> void:
 		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
 		fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
 		fish.simulate(delta, wader.ground_position, THREAT_RADIUS, _fish)
+	for fish in _outside_fish:
+		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
+		if fish.visible:
+			fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
+		fish.simulate(delta, Vector2(1.0e9, 1.0e9), 0.0, _outside_fish)
 	for fish: SwimmingFish in _fish.filter(func(f: SwimmingFish) -> bool: return f.swept_away()):
 		_fish.erase(fish)
 		fish.queue_free()
@@ -1262,6 +1274,34 @@ func _populate() -> void:
 	for i in _zones.size():
 		while _zone_fish_count(i) < _zone_population(i):
 			_spawn_group(i, true)
+	_add_outside_fish()
+
+
+## A few groups of the zones' common fish beyond the west and east edges (_outside_fish).
+func _add_outside_fish() -> void:
+	for i in _zones.size():
+		var rect := _zone_areas[i].rect
+		for side: float in [-1.0, 1.0]:
+			if rng.randf() >= OUTSIDE_FISH_CHANCE:
+				continue
+			var id := _zone_spawns[i].pick(rng)
+			var def := DataRegistry.species[id]
+			if def.rarity != SpeciesDef.Rarity.COMMON:
+				continue
+			var edge_x := rect.position.x if side < 0.0 else rect.end.x
+			var near := edge_x + side * OUTSIDE_FISH_BAND.x
+			var far := edge_x + side * OUTSIDE_FISH_BAND.y
+			var area := PlayArea.new(Rect2(minf(near, far), rect.position.y, absf(far - near), rect.size.y))
+			var origin := area.random_point(rng, 60.0)
+			var heading := rng.randf() * TAU
+			for n in CatchRules.school_size(def, rng):
+				var fish := SwimmingFish.new()
+				var at := area.clamp_point(origin + Vector2(rng.randf_range(-1.0, 1.0), rng.randf_range(-1.0, 1.0)) * CatchRules.body_length(def), 20.0)
+				fish.setup(_art_for(id), _zones[i], area, at, heading + rng.randf_range(-0.2, 0.2))
+				fish.shore_y = SHORE_Y
+				fish.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
+				_entities.add_child(fish)
+				_outside_fish.append(fish)
 
 
 ## Tops up one zone that is short of fish, swimming in from the side.
