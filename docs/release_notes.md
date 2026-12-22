@@ -3,6 +3,26 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 0.12.2 (version code 17)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• The game now also runs on older phones and tablets with 32-bit Android (Android 7.0 or newer).
+</en-US>
+<de-DE>
+• Das Spiel läuft jetzt auch auf älteren Handys und Tablets mit 32-Bit-Android (ab Android 7.0).
+</de-DE>
+```
+
+### Changes
+
+- **32-bit devices**: the Android builds contain the 32-bit ARM library (`armeabi-v7a`) next to
+  arm64, so Google Play offers the game on devices that run 32-bit Android on a 64-bit chip, such
+  as the Galaxy Tab A 9.7 (SM-T550, Android 7.1.1), which Play listed as not compatible. Play
+  delivers each device only its own library, so the download does not grow.
+
 ## 0.12.1 (version code 16)
 
 ### What's new (Play Console)
