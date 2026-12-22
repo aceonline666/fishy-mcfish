@@ -544,6 +544,8 @@ func _ready() -> void:
 	if Grotto.at(location.id):
 		_seabed.east_gaps = [Vector2(Grotto.HOLE_Y - Grotto.HOLE_GAP, Grotto.HOLE_Y + Grotto.HOLE_GAP)]
 	_seabed.add_edges(water_area)
+	# The sea ends at a trench beyond the last zone, not at an invisible wall.
+	_seabed.add_trench(_spot_rect.position.x, _spot_rect.end.x, _spot_rect.end.y)
 	_has_grotto = Grotto.at(location.id)
 	for zone in _zones:
 		var top := maxf(zone.depth_start, SHORE_Y + WATER_MARGIN)
@@ -1081,6 +1083,7 @@ func _apply_world_position() -> void:
 	water.set_shader_parameter("depth_range", SeaDepth.DEPTH_RANGE)
 	water.set_shader_parameter("abyss_start", SeaDepth.ABYSS_START)
 	water.set_shader_parameter("abyss_end", SeaDepth.ABYSS_END)
+	water.set_shader_parameter("trench_y", _spot_rect.end.y + SeabedDecor.RIM_OFFSET.y)
 	SeaDepth.apply_cave(water)
 	water.set_shader_parameter("dunes_y", _spot_rect.position.y)
 	water.set_shader_parameter("shallow_color", location.shallow_color)

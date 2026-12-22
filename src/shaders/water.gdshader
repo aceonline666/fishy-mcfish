@@ -23,6 +23,10 @@ uniform vec4 foam_color : source_color = vec4(1.0, 1.0, 1.0, 1.0);
 uniform float abyss_start = 3000.0;
 uniform float abyss_end = 6600.0;
 uniform vec4 abyss_color : source_color = vec4(0.01, 0.03, 0.09, 1.0);
+// The trench at the far end of the sea (SeabedDecor.add_trench()): from ground y trench_y the
+// floor drops away, over TRENCH_DROP, into a bottomless dark that the lamp no longer reaches.
+uniform float trench_y = 1.0e9;
+const float TRENCH_DROP = 320.0;
 // A painted seabed tile of the location (assets/sprites/seafloor), repeated every floor_tile ground
 // units. It shows through clearly in the shallows and fades into the water colour with depth.
 uniform sampler2D floor_texture : source_color, repeat_enable, filter_linear_mipmap;
@@ -76,7 +80,9 @@ void fragment() {
 		color = mix(color, dune_color.rgb, smoothstep(dunes_y + 40.0, dunes_y - 40.0, g.y) * (1.0 - sand_strength * 0.5));
 		color *= 1.0 - grid * 0.06 * (1.0 - sand_strength);
 	} else {
-		float lit = spotlight(g);
+		// Beyond the trench's rim the floor falls away: the lamp lights only the water there.
+		float drop = smoothstep(trench_y - 40.0, trench_y + TRENCH_DROP, g.y);
+		float lit = spotlight(g) * (1.0 - drop * 0.85);
 		float depth = clamp(d / depth_range, 0.0, 1.0) * (1.0 - lit * 0.6);
 		color = mix(shallow_color.rgb, deep_color.rgb, pow(depth, 0.7));
 		// The seabed shows through where the water is shallow.
@@ -103,6 +109,7 @@ void fragment() {
 		color = mix(color, abyss_color.rgb, dark * 0.92 * (1.0 - lit * 0.85));
 		// The beam itself shows a little in the dark water.
 		color += vec3(0.05, 0.08, 0.08) * lit * dark;
+		color = mix(color, abyss_color.rgb * 0.5, drop);
 		color = mix(color, foam_color.rgb, (1.0 - smoothstep(0.0, 24.0, d)) * 0.85);
 	}
 	COLOR = vec4(color, 1.0);

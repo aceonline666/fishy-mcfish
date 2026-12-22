@@ -62,11 +62,26 @@ const ZONE_PROPS: Dictionary[String, Array] = {
 	"pliosaur_deep": [["whale_fall", 260.0, 1], ["brittle_stars", 120.0, 4]],
 }
 ## Rocks lined up along the spot's west and east edges, so the water ends at a reef wall rather
-## than an invisible one: per water, the sprites taken in turn and their screen widths.
+## than an invisible one: per water, the sprites (picked at random, mirrored at random, never the
+## same twice within EDGE_REPEAT along one edge, art_source/ground/edge_rocks_*_prompt.md) and
+## their screen widths. Each keeps its one width, so the outlines match.
 const EDGE_PROPS: Dictionary[String, Array] = {
-	"temperate": [["boulder", 150.0], ["rock", 115.0], ["stones", 95.0], ["boulder", 135.0], ["rock", 125.0]],
-	"tropical": [["coral_rock", 150.0], ["brain_coral", 115.0], ["coral_stones", 105.0], ["coral_rock", 135.0], ["table_coral", 120.0]],
+	"temperate": [["boulder", 150.0], ["rock", 120.0], ["stones", 95.0], ["edge_rock_ridge", 165.0],
+			["edge_rock_pile", 150.0], ["edge_rock_slab", 155.0], ["edge_rock_kelp", 140.0],
+			["edge_rock_mussels", 145.0], ["edge_rock_spire", 135.0]],
+	"tropical": [["coral_rock", 150.0], ["brain_coral", 115.0], ["coral_stones", 105.0], ["table_coral", 120.0],
+			["edge_coral_bommie", 145.0], ["edge_coral_ridge", 165.0], ["edge_coral_boulders", 155.0],
+			["edge_coral_staghorn", 140.0], ["edge_coral_plates", 150.0], ["edge_coral_pillar", 135.0]],
 }
+const EDGE_REPEAT := 3
+## The rim of the trench at the far (south) end of the last zone (add_trench()): huge dark rocks
+## (art_source/ground/trench_rim_prompt.md) in a row along it, picked and mirrored like the edge
+## rocks, their ground distance apart and how far outside the last zone they lie. Beyond them the
+## sea floor drops away into the dark (the water shader's trench_y).
+const RIM_PROPS: Array[Array] = [["rim_crag", 230.0], ["rim_boulders", 230.0], ["rim_ledge", 240.0],
+		["rim_spires", 220.0], ["rim_sponges", 230.0], ["rim_arch", 230.0]]
+const RIM_SPACING := 170.0
+const RIM_OFFSET := Vector2(30.0, 80.0)
 ## Ground distance between edge rocks along the edge, and how far outside the edge they lie
 ## (between the two values).
 ## The limestone lining a cave (add_cave()): sprite and width, in turn along the walls.
@@ -237,19 +252,45 @@ func add_edges(area: PlayArea, seed_value: int = 2) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var props: Array = EDGE_PROPS.get(water, EDGE_PROPS["temperate"])
-	var index := 0
 	for side: float in [-1.0, 1.0]:
 		var edge_x := area.rect.position.x if side < 0.0 else area.rect.end.x
 		var y := area.rect.position.y + rng.randf_range(0.0, EDGE_SPACING)
+		var recent: Array[String] = []
 		while y < area.rect.end.y:
-			var entry: Array = props[index % props.size()]
-			index += 1
+			var entry := _pick(props, recent, rng)
 			var ground := Vector2(edge_x + side * rng.randf_range(EDGE_OFFSET.x, EDGE_OFFSET.y), y)
 			if side < 0.0 or not east_gaps.any(func(gap: Vector2) -> bool: return y > gap.x and y < gap.y):
-				_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.85, 1.15), 0.0))
+				_props.append(_make_prop(entry[0], ground, float(entry[1]), 0.0, rng.randf() < 0.5))
 			y += EDGE_SPACING * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()
+
+
+## Lines the far (south) end of the sea, ground y `rim_y`, between `from_x` and `to_x` with the
+## trench's rim rocks (RIM_PROPS).
+func add_trench(from_x: float, to_x: float, rim_y: float, seed_value: int = 4) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var recent: Array[String] = []
+	var x := from_x - rng.randf_range(0.0, RIM_SPACING * 0.5)
+	while x < to_x + RIM_SPACING * 0.5:
+		var entry := _pick(RIM_PROPS, recent, rng)
+		var ground := Vector2(x, rim_y + rng.randf_range(RIM_OFFSET.x, RIM_OFFSET.y))
+		_props.append(_make_prop(entry[0], ground, float(entry[1]), 0.0, rng.randf() < 0.5))
+		x += RIM_SPACING * rng.randf_range(0.8, 1.2)
+	_sort_props()
+	queue_redraw()
+
+
+## A random entry of `props` (sprite, width) whose sprite is not among the last EDGE_REPEAT picked
+## (`recent`, updated).
+func _pick(props: Array, recent: Array[String], rng: RandomNumberGenerator) -> Array:
+	var choices := props.filter(func(entry: Array) -> bool: return not recent.has(entry[0]))
+	var entry: Array = choices[rng.randi() % choices.size()] if not choices.is_empty() else props[rng.randi() % props.size()]
+	recent.append(entry[0])
+	if recent.size() > mini(EDGE_REPEAT, props.size() - 1):
+		recent.pop_front()
+	return entry
 
 
 ## Lines a cave (Grotto) all round with limestone (CAVE_WALL_PROPS), except where it must keep
@@ -351,9 +392,10 @@ func _crowded(ground: Vector2, taken: PackedVector2Array, spacing: float = PROP_
 	return false
 
 
-func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float) -> Prop:
+func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float, mirror := false) -> Prop:
 	var prop := Prop.new()
 	prop.name = prop_name
+	prop.mirror = mirror
 	prop.texture = load(PROPS_DIR + prop_name + ".png")
 	prop.ground = ground
 	prop.at = Iso.to_screen(ground)
@@ -496,6 +538,10 @@ func _draw_prop(canvas: CanvasItem, prop: Prop, offset: Vector2) -> void:
 		canvas.draw_texture_rect(prop.texture, Rect2(prop.at + offset - prop.size * 0.5, prop.size), false, tint)
 	elif prop.sways:
 		_draw_bent(canvas, prop, tint, offset)
+	elif prop.mirror:
+		canvas.draw_set_transform(prop.at + offset, 0.0, Vector2(-1.0, 1.0))
+		canvas.draw_texture_rect(prop.texture, Rect2(Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
+		canvas.draw_set_transform(Vector2.ZERO)
 	else:
 		canvas.draw_texture_rect(prop.texture, Rect2(prop.at + offset + Vector2(-prop.size.x * 0.5, -prop.size.y * (1.0 - PROP_BASE)), prop.size), false, tint)
 
@@ -536,6 +582,8 @@ class Prop extends RefCounted:
 	var at := Vector2.ZERO
 	var size := Vector2.ZERO
 	var sways := false
+	## Drawn mirrored (edge and rim rocks), for more variety from the same sprites.
+	var mirror := false
 	## A hole in the floor (add_hole()): drawn centred on its ground point, under the others.
 	var flat := false
 	## Cave limestone, sorted among the objects (STANDING).
