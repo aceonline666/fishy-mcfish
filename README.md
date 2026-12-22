@@ -366,7 +366,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- The cave looks not like a cave, but like a normal seafloor surrounded by some rocks. Reason is that you can see the "outside" seafloor and the rocks that surround you are only about the waders height. The outside seafloor should not be visible and the rocks should be much taller than the wader.
+- Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 - Fishpedia detail page should show the money value on first sight - with a money icon. Also some descriptions are contracting the facts written above. E.g. for the European Conger it says that they grow up to 3 meters, but on the size it says 2m. Check for such inconsistencies and clear them out. If possible show the money-value also on the overview together with the money icon.
 - Not enough fish in the cave. We have reduced their amount too much. Now you sometimes walk around for a minute until some fish shows up. Increase the showing-up rate by 200%.
 - Fishpedia counts the found species wrongly. I catched every species on the list, but it still says I catched 138/150 species. I think there is a bug when species re-appear in other locations. Please fix.

@@ -94,6 +94,9 @@ const EDGE_FAR_AREA := 200000.0
 ## The limestone lining a cave (add_cave()): sprite and width, in turn along the walls.
 const CAVE_WALL_PROPS: Array[Array] = [["stalactite_wall", 200.0], ["limestone", 150.0], ["stalagmite", 135.0],
 		["stalactite_wall", 180.0], ["cave_column", 125.0], ["stalagmites", 160.0]]
+## The cave's back walls (north and west, at the top of the screen) tower over the wader: their
+## limestone is this much bigger. The front walls stay low, so they do not hide the chamber.
+const CAVE_BACK_WALL_SCALE := 1.8
 ## The cave's limestone stands among the fish and the wader, depth-sorted like the giant kelp
 ## (sort_long_props_into()), so the wader can swim behind it: sprite and how far round its ground
 ## point the wader cannot walk (share of its width, ground units; 0: not in the way).
@@ -350,7 +353,8 @@ func add_cave(chamber: Rect2, spacing: float, offset: Vector2, passage: Rect2 = 
 			var ground := from.lerp(to, along / maxf(length, 1.0)) + outside * rng.randf_range(offset.x, offset.y)
 			var in_opening := outside == Vector2.LEFT and opening.has_area() and ground.y > opening.position.y and ground.y < opening.end.y
 			if not _in_keep_clear(ground) and not in_opening:
-				_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.9, 1.2), 0.0))
+				var scale := CAVE_BACK_WALL_SCALE if outside == Vector2.UP or outside == Vector2.LEFT else 1.0
+				_props.append(_make_prop(entry[0], ground, float(entry[1]) * scale * rng.randf_range(0.9, 1.2), 0.0))
 			along += spacing * rng.randf_range(0.8, 1.2)
 	_sort_props()
 	queue_redraw()

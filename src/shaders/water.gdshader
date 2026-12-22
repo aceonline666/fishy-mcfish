@@ -30,6 +30,20 @@ uniform float trench_y = 1.0e9;
 const float TRENCH_DROP = 70.0;
 const float TRENCH_WOBBLE = 22.0;
 const float TRENCH_LIP = 26.0;
+// A cave's open space (GrottoScene): two ground rects (x, y, width, height; zero width: none).
+// Past ROOM_MARGIN outside them the rock is solid: black, over ROOM_FADE, and the lamp stops.
+uniform vec4 room_a = vec4(0.0);
+uniform vec4 room_b = vec4(0.0);
+const float ROOM_MARGIN = 70.0;
+const float ROOM_FADE = 90.0;
+
+float outside_rect(vec2 g, vec4 r) {
+	if (r.z <= 0.0) {
+		return 1.0e9;
+	}
+	vec2 half_size = r.zw * 0.5;
+	return length(max(abs(g - r.xy - half_size) - half_size, vec2(0.0)));
+}
 // A painted seabed tile of the location (assets/sprites/seafloor), repeated every floor_tile ground
 // units. It shows through clearly in the shallows and fades into the water colour with depth.
 uniform sampler2D floor_texture : source_color, repeat_enable, filter_linear_mipmap;
@@ -87,7 +101,10 @@ void fragment() {
 		float edge = trench_y + (sin(g.x * 0.011) * 0.7 + sin(g.x * 0.037 + 1.3) * 0.3) * TRENCH_WOBBLE;
 		float drop = smoothstep(edge, edge + TRENCH_DROP, g.y);
 		float lip = smoothstep(edge - TRENCH_LIP, edge - 4.0, g.y) * (1.0 - smoothstep(edge - 4.0, edge + 6.0, g.y));
-		float lit = spotlight(g) * (1.0 - drop);
+		float solid = room_a.z > 0.0
+				? smoothstep(ROOM_MARGIN, ROOM_MARGIN + ROOM_FADE, min(outside_rect(g, room_a), outside_rect(g, room_b)))
+				: 0.0;
+		float lit = spotlight(g) * (1.0 - drop) * (1.0 - solid);
 		float depth = clamp(d / depth_range, 0.0, 1.0) * (1.0 - lit * 0.6);
 		color = mix(shallow_color.rgb, deep_color.rgb, pow(depth, 0.7));
 		// The seabed shows through where the water is shallow.
@@ -115,7 +132,7 @@ void fragment() {
 		// The beam itself shows a little in the dark water.
 		color += vec3(0.05, 0.08, 0.08) * lit * dark;
 		color += vec3(0.1, 0.13, 0.14) * lip * (0.35 + lit);
-		color = mix(color, vec3(0.0), drop);
+		color = mix(color, vec3(0.0), max(drop, solid));
 		color = mix(color, foam_color.rgb, (1.0 - smoothstep(0.0, 24.0, d)) * 0.85);
 	}
 	COLOR = vec4(color, 1.0);

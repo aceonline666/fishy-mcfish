@@ -12,6 +12,9 @@ signal left
 
 const WATER_SHADER := preload("res://src/shaders/water.gdshader")
 ## Like the spot's camera.
+## How far west of the passage the water stays open (the way out, towards the daylight); the
+## rest outside the chamber and the passage is solid rock (the water shader's room_a and room_b).
+const WAY_OUT_OPEN := 600.0
 const CAMERA_SMOOTHING := 6.0
 const CAMERA_OVERSCROLL := 420.0
 const MARGIN_TOP := 140.0
@@ -332,6 +335,10 @@ func _update_camera(delta: float, snap: bool = false) -> void:
 		water.set_shader_parameter("floor_texture", load(floor_path))
 		water.set_shader_parameter("floor_strength", FLOOR_STRENGTH)
 	SeaDepth.apply_cave(water)
+	# Only the chamber and the passage (on out west, towards the daylight) are open; the rest is rock.
+	var passage := Grotto.PASSAGE.grow_side(SIDE_LEFT, WAY_OUT_OPEN)
+	water.set_shader_parameter("room_a", Vector4(Grotto.CHAMBER.position.x, Grotto.CHAMBER.position.y, Grotto.CHAMBER.size.x, Grotto.CHAMBER.size.y))
+	water.set_shader_parameter("room_b", Vector4(passage.position.x, passage.position.y, passage.size.x, passage.size.y))
 
 
 func _clamp_axis(value: float, low: float, high: float) -> float:
