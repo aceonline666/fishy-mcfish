@@ -386,6 +386,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Import the sprites "VRAM compressed" (ETC2/ASTC are already enabled in the project): about a quarter of the memory and faster loading, but crisp outlines may get blocky, so compare screenshots first.
   - Shrink sprites far bigger than they ever show (e.g. catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size.
   - Measure on a 4 GB phone with `adb shell dumpsys meminfo` (RssAnon + swap), in front and in the background, and later in the Play Console's memory vitals.
+- The abyss at the far end needs a rocky cliff face: a painted, seamless strip of rock (seen from the game's angle) hanging down from the edge into the black, drawn along the wobbling edge (`water.gdshader` trench_y, TRENCH_WOBBLE) and slanted along it, fading to black at its bottom.
 - Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 
 ### Ideas
