@@ -185,12 +185,13 @@ const BLINKING: Dictionary[String, Vector2] = {
 }
 const JELLYFISH: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "golden_jellyfish",
+	"mauve_stinger",
 ]
 ## Drifters that hang upright whichever way they move (the jellyfish and the man o' war's float
 ## over its tentacles): never turned, tilted or mirrored, only their bell or tentacles move.
 const UPRIGHT: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "portuguese_man_o_war",
-	"golden_jellyfish",
+	"golden_jellyfish", "mauve_stinger",
 ]
 ## Jellyfish pulse slower and softer than octopuses, all the time: rate, how much the bell narrows
 ## at its rim and grows taller (shares of its size). Their tentacles wave like an octopus's arms:
@@ -208,7 +209,7 @@ const JELLY_TENTACLE_SPREAD := 7.0
 const JELLY_BELLS: Dictionary[String, Vector2] = {
 	"moon_jellyfish": Vector2(0.42, 0.45), "lions_mane_jellyfish": Vector2(0.5, 0.42),
 	"blubber_jellyfish": Vector2(0.38, 0.47), "nomuras_jellyfish": Vector2(0.45, 0.37),
-	"golden_jellyfish": Vector2(0.5, 0.4),
+	"golden_jellyfish": Vector2(0.5, 0.4), "mauve_stinger": Vector2(0.5, 0.3),
 }
 ## Arms that wiggle while the shell, mantle or float keeps still, per species: where the arms start
 ## and the farthest arm tip (shares of the sprite), a point in the shell, mantle or float (only

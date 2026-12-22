@@ -58,12 +58,16 @@ const LEAPERS: Array[String] = [
 ## Flying squid (Ommastrephidae): chased, they jet out of the water and glide low and fast over the
 ## surface with fins and arms spread, then dive back in; the whole school takes off together
 ## (Muramatsu et al. 2013, Marine Biology: some 30 m in 3 s). Now and then they fly unchased too.
-const GLIDERS: Array[String] = ["japanese_flying_squid"]
+## Flying fish (Exocoetidae) do the same on their wing-like fins, only much further: a glide of
+## up to 50 m and over half a minute in the wild, here several times as long as the squid's.
+const GLIDERS: Array[String] = ["japanese_flying_squid", "flying_fish"]
 ## Seconds a flight takes, its height over the water (body lengths) and how much faster than
 ## swimming it goes. A flat jump: it leaves the water at full speed, barely over the waves.
 const GLIDE_SECONDS := 1.1
 const GLIDE_HEIGHT := 0.35
 const GLIDE_SPEED_MULT := 2.0
+## Gliders that fly further than the squid: seconds, height (body lengths), speed multiplier.
+const LONG_GLIDES: Dictionary[String, Vector3] = {"flying_fish": Vector3(3.2, 0.6, 2.6)}
 ## How far the nose points up when it jets out and down when it dives in (radians).
 const GLIDE_PITCH := 0.25
 ## Seconds between two flights when not chased, and at least between two flights when chased.
@@ -375,7 +379,7 @@ func leap_size() -> float:
 ## Peak height of the fish's leap over the water (screen pixels).
 func leap_height() -> float:
 	if glides():
-		return body_length * GLIDE_HEIGHT
+		return body_length * (LONG_GLIDES[species.id].y if LONG_GLIDES.has(species.id) else GLIDE_HEIGHT)
 	return body_length * LEAP_HEIGHT / leap_size()
 
 
@@ -383,7 +387,7 @@ func leap_height() -> float:
 ## is leap_size() times a dolphin's).
 func leap_seconds() -> float:
 	if glides():
-		return GLIDE_SECONDS
+		return LONG_GLIDES[species.id].x if LONG_GLIDES.has(species.id) else GLIDE_SECONDS
 	return LEAP_SECONDS * sqrt(leap_size())
 
 
@@ -458,7 +462,7 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 	puff = move_toward(puff, 1.0, delta / PUFF_IN_S) if _puff_timer > 0.0 else move_toward(puff, 0.0, delta / PUFF_OUT_S)
 	speed *= lerpf(1.0, PUFF_SPEED_MULT, puff)
 	if is_leaping() and glides():
-		speed *= GLIDE_SPEED_MULT
+		speed *= LONG_GLIDES[species.id].z if LONG_GLIDES.has(species.id) else GLIDE_SPEED_MULT
 	if art.is_jellyfish and not is_held():
 		# Jellyfish drift forward in pushes, with each squeeze of the bell.
 		speed *= 0.5 + FishArt.soft_squeeze(_swim_phase * FishArt.JELLY_RATE)

@@ -1641,6 +1641,12 @@ msgstr "Ein Krokodil, das nur im Meer lebte: Statt Beinen hatte es Paddel, und s
 
 #. Species added in December 2026
 
+msgid "Mauve stinger"
+msgstr "Leuchtqualle"
+
+msgid "Its Latin name means \"night light of the sea\": bumped at night, it glows with green-blue light."
+msgstr "Ihr lateinischer Name bedeutet „Nachtlicht des Meeres“: Wird sie nachts angestoßen, leuchtet sie grünblau."
+
 msgid "Stoplight loosejaw"
 msgstr "Rotlicht-Drachenfisch"
 
@@ -1652,6 +1658,12 @@ msgstr "Bogenstirn-Hammerhai"
 
 msgid "Its wide hammer head carries its eyes and senses far apart; by day hundreds gather in schools around sea mounts."
 msgstr "Sein breiter Hammerkopf trägt Augen und Sinne weit auseinander; tagsüber sammeln sich Hunderte in Schulen um Unterwasserberge."
+
+msgid "Tropical two-wing flyingfish"
+msgstr "Fliegender Fisch"
+
+msgid "Chased by a predator, it shoots out of the water and glides on its huge fins for up to 50 metres."
+msgstr "Von einem Räuber gejagt, schießt er aus dem Wasser und gleitet auf seinen riesigen Flossen bis zu 50 Meter weit."
 
 msgid "Yellow-bellied sea snake"
 msgstr "Plättchen-Seeschlange"

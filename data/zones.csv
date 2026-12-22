@@ -6,10 +6,10 @@ lagoon,coral_reef,Lagoon,1,0,960,1,11,ocellaris_clownfish:40;blue_green_chromis:
 reef_crest,coral_reef,Reef crest,2,960,1920,2,9,blue_green_chromis:25;blue_tang:30;red_lionfish:12;mandarinfish:6;ocellaris_clownfish:10,,
 drop_off,coral_reef,Drop-off,3,1920,2880,3,6,red_lionfish:20;blue_tang:20;blacktip_reef_shark:6;humphead_wrasse:2;great_barracuda:8,skinnycheek_lanternfish:25,
 blue_hole,coral_reef,Blue hole,3,1920,2880,3,5,golden_sweeper:40;blotcheye_soldierfish:30;flashlight_fish:20;golden_jellyfish:8;palau_nautilus:3,,1
-open_sea,north_sea,Open sea,4,2880,4320,4,7,atlantic_mackerel:30;lions_mane_jellyfish:30;atlantic_bluefin_tuna:12;ocean_sunfish:4;basking_shark:1;common_bottlenose_dolphin:8,,
+open_sea,north_sea,Open sea,4,2880,4320,4,7,atlantic_mackerel:30;lions_mane_jellyfish:30;atlantic_bluefin_tuna:12;ocean_sunfish:4;basking_shark:1;common_bottlenose_dolphin:8,mauve_stinger:20,
 norwegian_trench,north_sea,Norwegian Trench,5,4320,5760,5,6,roundnose_grenadier:40;rabbit_fish:25;curled_octopus:8;atlantic_wolffish:5;greenland_shark:2,,
 deep_sea,north_sea,Deep sea,6,5760,7680,6,5,humpback_anglerfish:40;atlantic_footballfish:12;giant_squid:2;sperm_whale:1;stoplight_loosejaw:10,,
-open_ocean,coral_reef,Open ocean,4,2880,4320,4,7,moon_jellyfish:35;yellowfin_tuna:30;green_sea_turtle:10;reef_manta_ray:4;blue_whale:1;whale_shark:1;scalloped_hammerhead:3;yellow_bellied_sea_snake:6,chambered_nautilus:8,
+open_ocean,coral_reef,Open ocean,4,2880,4320,4,7,moon_jellyfish:35;yellowfin_tuna:30;green_sea_turtle:10;reef_manta_ray:4;blue_whale:1;whale_shark:1;scalloped_hammerhead:3;yellow_bellied_sea_snake:6;flying_fish:15,chambered_nautilus:8,
 twilight_zone,coral_reef,Twilight zone,5,4320,5760,5,6,skinnycheek_lanternfish:45;chambered_nautilus:25;bluntnose_sixgill_shark:3;barreleye:8,,
 trench,coral_reef,Trench,6,5760,7680,6,5,pacific_blackdragon:40;vampire_squid:20;west_indian_ocean_coelacanth:1,,
 seagrass_bay,australia,Seagrass bay,1,0,960,1,10,australian_salmon:50;australian_pilchard:40;old_wife:30;southern_blue_ringed_octopus:10;weedy_seadragon:3,port_jackson_shark:4,

@@ -363,9 +363,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - More species for the existing locations:
-  - Flying Fish - with flying animation - locations?
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
-    - Mauve stinger (Pelagia noctiluca) – glows when disturbed, warm Atlantic, sometimes the North Sea
     - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
     - Helmet jellyfish (Periphylla periphylla) – deep sea, glows blue
     - Crystal jelly (Aequorea victoria) – a ring of green light round its bell rim
