@@ -3,8 +3,9 @@ extends Node2D
 ## Secrets of the deep: things lurking at the edge of the dark (assets/sprites/props, cut from
 ## art_source/props/dark_things_sheet.png by tools/extract_dark_things.py). They lie just above
 ## the seabed, below the fish, and nothing can catch them.
-## - The deep sea horror: about every five minutes a huge creature glides slowly along the spot's
-##   far (south) edge, out where no one can swim, barely visible in the dark; the submarine's
+## - The deep sea horror: about every five minutes a huge serpent-like creature rushes along the
+##   spot's far (south) edge, out in the trench where no one can swim, its body and tail
+##   lashing in waves like a sea serpent's, barely visible in the dark; the submarine's
 ##   spotlight shows it. It does not wait for the wader: whoever is not there misses it.
 ## - Glowing eyes: in the dark of the last zones pairs of eyes open somewhere off in the water,
 ##   blink, and are gone as soon as the wader comes close or shines its light on them.
@@ -25,9 +26,19 @@ const EYES: Array[Texture2D] = [
 const HORROR_INTERVAL := Vector2(240.0, 360.0)
 ## Screen length of the horror and its speed (ground units per second). It swims along the far
 ## edge of the spot, this far beyond it (ground units, enough that its body stays clear of the
-## walkable water), from beyond one side of the spot to beyond the other.
+## walkable water), from beyond one side of the spot to beyond the other. It swooshes past in
+## surges: its speed swells and ebbs by HORROR_SURGE (share) HORROR_SURGE_RATE times a second.
 const HORROR_LENGTH := 820.0
-const HORROR_SPEED := 85.0
+const HORROR_SPEED := 520.0
+const HORROR_SURGE := 0.35
+const HORROR_SURGE_RATE := 0.45
+## Its body lashes like a sea serpent's: a wave runs from the head to the tail, HORROR_WAVES waves
+## along the body, HORROR_WIGGLE times a second, swinging the tail end by HORROR_SWING of the
+## sprite's height (the head barely moves). Drawn in HORROR_COLUMNS strips.
+const HORROR_WAVES := 1.1
+const HORROR_WIGGLE := 1.3
+const HORROR_SWING := 0.16
+const HORROR_COLUMNS := 28
 const HORROR_BEYOND := Vector2(270.0, 330.0)
 ## How much of it shows in the dark, and in the spotlight.
 const HORROR_DARK_ALPHA := 0.5
@@ -115,7 +126,8 @@ func _update_horror(delta: float) -> void:
 		send_horror()
 	if _horror_dir == 0.0:
 		return
-	_horror_at.x += _horror_dir * HORROR_SPEED * delta
+	var surge := 1.0 + HORROR_SURGE * sin(_time * TAU * HORROR_SURGE_RATE)
+	_horror_at.x += _horror_dir * HORROR_SPEED * surge * delta
 	if not _horror_reported and _on_screen(Iso.to_screen(_horror_at)):
 		_horror_reported = true
 		horror_seen.emit()
@@ -180,12 +192,30 @@ func _draw_horror(canvas: CanvasItem, shine: bool) -> void:
 	var size := HORROR.get_size() * (HORROR_LENGTH / HORROR.get_width())
 	var at := Iso.to_screen(_horror_at) + Vector2(0.0, sin(_time * 0.6) * 10.0)
 	# The sprite faces east; mirrored when it swims west, and tilted to run along the edge
-	# (diagonal on screen). A slow sway of the body.
+	# (diagonal on screen).
 	var heading := Iso.to_screen(Vector2(_horror_dir, 0.0))
 	var flip := 1.0 if heading.x >= 0.0 else -1.0
 	var angle := atan2(heading.y * flip, heading.x * flip)
-	canvas.draw_set_transform(at, angle + sin(_time * 0.8) * 0.03, Vector2(flip, 1.0))
-	canvas.draw_texture_rect(HORROR, Rect2(-size * 0.5, size), false, Color(1.0, 1.0, 1.0, alpha))
+	canvas.draw_set_transform(at, angle, Vector2(flip, 1.0))
+	# Strips from the tail (u = 0, the sprite's left) to the head (u = 1), each shifted up or down
+	# by the wave running back along the body.
+	var color := Color(1.0, 1.0, 1.0, alpha)
+	var colors := PackedColorArray([color, color, color, color])
+	var below_top := Vector2.ZERO
+	var below_bottom := Vector2.ZERO
+	for column in HORROR_COLUMNS + 1:
+		var u := float(column) / HORROR_COLUMNS
+		var x := -size.x * 0.5 + u * size.x
+		var swing := HORROR_SWING * size.y * pow(1.0 - u, 1.6)
+		var shift := sin(_time * TAU * HORROR_WIGGLE + u * TAU * HORROR_WAVES) * swing
+		var top := Vector2(x, -size.y * 0.5 + shift)
+		var bottom := Vector2(x, size.y * 0.5 + shift)
+		if column > 0:
+			var u_before := float(column - 1) / HORROR_COLUMNS
+			canvas.draw_primitive(PackedVector2Array([below_top, top, bottom, below_bottom]), colors,
+					PackedVector2Array([Vector2(u_before, 0.0), Vector2(u, 0.0), Vector2(u, 1.0), Vector2(u_before, 1.0)]), HORROR)
+		below_top = top
+		below_bottom = bottom
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 

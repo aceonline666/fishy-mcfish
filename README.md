@@ -362,7 +362,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- The huge uncatchable sea monster is moving very slowly which takes away the horror a bit. Instead it should swoosh along. Also it is completely unanimated. The tail should wiggle like it is a sea serpent.
 - More species for the existing locations:
   - Check for more, interesting species for the last two zones. These zones are very expensive but contain sometimes only a few, disappointing species that repeat each other across the levels. These should be the final reward for buying these expensive zones.
   - Hammerhead Shark - which locations?
