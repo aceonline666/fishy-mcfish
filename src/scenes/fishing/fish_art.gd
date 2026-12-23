@@ -61,6 +61,8 @@ const MOTIONS: Dictionary[String, Motion] = {
 	"jurassic_horseshoe_crab": Motion.CRAWL, "pliosaurus_funkei": Motion.PADDLE,
 	"mauve_stinger": Motion.PULSE, "crown_jellyfish": Motion.PULSE, "helmet_jellyfish": Motion.PULSE,
 	"crystal_jelly": Motion.PULSE, "sea_walnut": Motion.PULSE,
+	"antarctic_minke_whale": Motion.WAVE, "sea_angel": Motion.FLAP, "giant_antarctic_isopod": Motion.CRAWL,
+	"antarctic_glass_squid": Motion.TENTACLES, "antarctic_jellyfish": Motion.PULSE,
 }
 const WAVES: Dictionary[String, Vector2] = {
 	"conger_eel": Vector2(0.07, 1.2), "frilled_shark": Vector2(0.06, 1.0), "giant_oarfish": Vector2(0.05, 1.6),
@@ -72,6 +74,7 @@ const WAVES: Dictionary[String, Vector2] = {
 	"leopard_seal": Vector2(0.06, 0.8), "southern_elephant_seal": Vector2(0.05, 0.7),
 	"stoplight_loosejaw": Vector2(0.06, 1.2), "yellow_bellied_sea_snake": Vector2(0.08, 1.5),
 	"harbour_seal": Vector2(0.06, 0.8), "walrus": Vector2(0.05, 0.7), "narwhal": Vector2(0.05, 0.6),
+	"antarctic_minke_whale": Vector2(0.05, 0.6),
 }
 const GENTLE_WAVE := Vector2(0.025, 0.6)
 ## Flapping: the share of the sprite's height around the body axis that stays put (shell or body),

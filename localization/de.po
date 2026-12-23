@@ -1644,11 +1644,35 @@ msgstr "Ein Krokodil, das nur im Meer lebte: Statt Beinen hatte es Paddel, und s
 
 #. Species added in December 2026
 
+msgid "Harbour seal"
+msgstr "Seehund"
+
+msgid "Harbour seals rest on sandbanks at low tide and can sleep under water, rising to breathe without waking up."
+msgstr "Seehunde ruhen bei Ebbe auf Sandbänken und können unter Wasser schlafen: Sie tauchen zum Atmen auf, ohne aufzuwachen."
+
+msgid "Walrus"
+msgstr "Walross"
+
+msgid "Walruses use their tusks to haul themselves out onto the ice, and now and then one wanders as far as the North Sea."
+msgstr "Walrosse ziehen sich mit ihren Stoßzähnen aufs Eis, und ab und zu verirrt sich eines bis in die Nordsee."
+
+msgid "Narwhal"
+msgstr "Narwal"
+
+msgid "The narwhal's tusk is a tooth that grows straight through its upper lip, up to three metres long."
+msgstr "Der Stoßzahn des Narwals ist ein Zahn, der gerade durch seine Oberlippe wächst, bis zu drei Meter lang."
+
 msgid "Mauve stinger"
 msgstr "Leuchtqualle"
 
 msgid "Its Latin name means \"night light of the sea\": bumped at night, it glows with green-blue light."
 msgstr "Ihr lateinischer Name bedeutet „Nachtlicht des Meeres“: Wird sie nachts angestoßen, leuchtet sie grünblau."
+
+msgid "Helmet jellyfish"
+msgstr "Helmqualle"
+
+msgid "It hides from light in the deep, and when touched it lights up in blue waves running round its red bell."
+msgstr "Sie meidet das Licht in der Tiefe, und berührt man sie, laufen blaue Lichtwellen um ihren roten Schirm."
 
 msgid "Stoplight loosejaw"
 msgstr "Rotlicht-Drachenfisch"
@@ -1674,6 +1698,12 @@ msgstr "Plättchen-Seeschlange"
 msgid "It spends its whole life at sea, swims with a flat, paddle-shaped tail and can breathe through its skin."
 msgstr "Sie verbringt ihr ganzes Leben auf dem Meer, schwimmt mit einem flachen Ruderschwanz und kann durch ihre Haut atmen."
 
+msgid "Crown jellyfish"
+msgstr "Kronenqualle"
+
+msgid "Attacked, it flashes a spinning ring of blue lights like a burglar alarm, calling bigger hunters to eat its attacker."
+msgstr "Wird sie angegriffen, lässt sie einen kreisenden Ring blauer Lichter blitzen wie eine Alarmanlage und ruft so größere Jäger herbei, die den Angreifer fressen."
+
 msgid "Barreleye"
 msgstr "Gespensterfisch"
 
@@ -1698,6 +1728,18 @@ msgstr "Australischer Schweinshai"
 msgid "A rough-skinned little deep-sea shark with two sail-like dorsal fins, each with a spine hidden inside."
 msgstr "Ein kleiner Tiefseehai mit rauer Haut und zwei segelartigen Rückenflossen, in denen je ein Stachel steckt."
 
+msgid "Firefly squid"
+msgstr "Glühwürmchenkalmar"
+
+msgid "Every spring millions of firefly squid rise into Toyama Bay and light up the water with blue sparks."
+msgstr "Jedes Frühjahr steigen Millionen Glühwürmchenkalmare in die Bucht von Toyama auf und lassen das Wasser blau funkeln."
+
+msgid "Crystal jelly"
+msgstr "Kristallqualle"
+
+msgid "The green glow round its rim comes from a protein that scientists now use to light up cells in the lab."
+msgstr "Das grüne Leuchten an ihrem Rand stammt von einem Eiweiß, mit dem Forscher heute Zellen im Labor zum Leuchten bringen."
+
 msgid "Megamouth shark"
 msgstr "Riesenmaulhai"
 
@@ -1709,6 +1751,66 @@ msgstr "Yeti-Krabbe"
 
 msgid "Thousands crowd round warm vents and grow bacteria on their hairy chests, which they comb off and eat."
 msgstr "Tausende drängen sich um warme Quellen und züchten Bakterien auf ihrer haarigen Brust, die sie abkämmen und fressen."
+
+msgid "Jurassic horseshoe crab"
+msgstr "Jura-Pfeilschwanzkrebs"
+
+msgid "Horseshoe crabs looked almost the same 150 million years ago as they do today; some fossils end in their last tracks."
+msgstr "Pfeilschwanzkrebse sahen vor 150 Millionen Jahren fast genauso aus wie heute; manche Fossilien enden in ihren letzten Spuren."
+
+msgid "Plesioteuthis"
+msgstr "Plesioteuthis"
+
+msgid "A Jurassic squid relative with a slender feather-shaped shell inside; some fossils still show its ink sac."
+msgstr "Ein Verwandter der Kalmare aus dem Jura mit einer schlanken, federförmigen Schale im Inneren; manche Fossilien zeigen noch den Tintenbeutel."
+
+msgid "Temnodontosaurus"
+msgstr "Temnodontosaurus"
+
+msgid "An ichthyosaur as long as a bus with eyes as big as footballs, among the biggest eyes of any animal ever."
+msgstr "Ein Ichthyosaurier so lang wie ein Bus, mit Augen so groß wie Fußbälle, den größten Augen fast aller Tiere, die je lebten."
+
+msgid "Pliosaurus funkei"
+msgstr "Pliosaurus funkei"
+
+msgid "Once nicknamed \"Predator X\": a giant pliosaur whose bite was among the strongest of any animal ever."
+msgstr "Einst „Predator X“ genannt: ein riesiger Pliosaurier, dessen Biss zu den stärksten aller Tiere gehörte, die je lebten."
+
+msgid "Antarctic minke whale"
+msgstr "Südlicher Zwergwal"
+
+msgid "Its croaking \"bio-duck\" call puzzled submarine crews for decades, until in 2014 it was traced to this whale."
+msgstr "Sein quakender „Bio-Enten“-Ruf gab U-Boot-Besatzungen jahrzehntelang Rätsel auf, bis er 2014 diesem Wal zugeordnet wurde."
+
+msgid "Sea angel"
+msgstr "Seeengel"
+
+msgid "A see-through swimming snail that flies with two wing-like flaps. Small crustaceans carry it on their backs, because fish find it foul-tasting."
+msgstr "Eine durchsichtige Schwimmschnecke, die mit zwei flügelartigen Lappen fliegt. Kleine Krebse tragen sie auf dem Rücken, weil sie Fischen nicht schmeckt."
+
+msgid "Giant Antarctic isopod"
+msgstr "Antarktische Riesenassel"
+
+msgid "In icy water animals grow slowly and live long, so this woodlouse grows as big as a hand: polar gigantism."
+msgstr "In eiskaltem Wasser wachsen Tiere langsam und leben lange, darum wird diese Assel so groß wie eine Hand: Polargigantismus."
+
+msgid "Antarctic glass squid"
+msgstr "Antarktischer Glaskalmar"
+
+msgid "Its body is almost see-through, and it fills it with ammonia so it floats in the deep without having to swim."
+msgstr "Sein Körper ist fast durchsichtig, und er füllt ihn mit Ammoniak, damit er in der Tiefe schwebt, ohne schwimmen zu müssen."
+
+msgid "Antarctic dragonfish"
+msgstr "Antarktischer Drachenfisch"
+
+msgid "Antifreeze proteins in its blood keep it from freezing in water colder than zero degrees."
+msgstr "Frostschutz-Eiweiße im Blut bewahren ihn davor, in Wasser unter null Grad zu erfrieren."
+
+msgid "Antarctic jellyfish"
+msgstr "Antarktische Qualle"
+
+msgid "Small amphipods often ride on its golden bell and help themselves to the food it catches."
+msgstr "Kleine Flohkrebse reiten oft auf ihrem goldenen Schirm und bedienen sich an der Beute, die sie fängt."
 
 msgid "Seller 5"
 msgstr "Verkäufer 5"

@@ -398,22 +398,10 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## TODOs
 - More species for the existing locations:
-  - Horseshoe Crabs (Jura)
-  - Temnodontosaurus (Jura)
-  - Pliosaurus funkei (Jura)
-  - More species for antarctica - besides the Jura sea it has by far the least amount of species.
   - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
-    - Crown jellyfish (Atolla wyvillei) – deep sea, flashes a blue "burglar alarm" ring
-    - Helmet jellyfish (Periphylla periphylla) – deep sea, glows blue
-    - Crystal jelly (Aequorea victoria) – a ring of green light round its bell rim
     - Comb jellies (e.g. Mnemiopsis leidyi) – rainbow cilia by day, blue glow at night
-  - Night-glowing squids: Firefly squid (Watasenia scintillans) – Japan, glows blue all over
   - Black Marlin (fastest fish in the world should be fastest in the game)
   - Sailfish
-  - Jura Squids
-  - Walrus (North Sea)
-  - Narwhal (North Sea)
-  - Seals (North Sea)
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
 - Older and low-RAM devices (next release). 0.12.2 and 1.0.0 freeze on start and then crash on a Galaxy Tab A 9.7 (SM-T550: 1.5 GB RAM, Android 7.1.1, 32-bit, Adreno 306). Measured on a Fairphone 3 (4 GB): about 238 MB in front, of which about 107 MB graphics, about 100 MB native heap (Godot's own `MEMORY_STATIC` about 66 MB) and about 60 MB engine code (`.so`). In order:
   - Cause (found 2026-12-23 with logcat): not memory but the GPU driver. Godot compiled its 3D scene shader at start, and the Adreno 306 shader compiler (`libsc-a3xx.so`) crashed on it in `glLinkProgram` after about 40 s of black screen. Fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`): the patch skips that compile, and the 2D-only build without unused modules shrinks the engine by about 30 MB. A test build (package `.memtest`) starts on the tablet in about 10 s and shows the beach, at about 207 MB PSS. Still to do:
