@@ -3,6 +3,36 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 1.0.0 (version code 18)
+
+The first release on the production track. Its "What's new" introduces the game to new players
+instead of listing the changes since 0.12.2 (the code is the same as 0.12.2's).
+
+### What's new (Play Console)
+
+```
+<en-US>
+Fishy McFish 1.0 is here!
+• Wade into the sea with your net and catch 138 real species, from sprats to sharks.
+• Sell your catch, upgrade your gear, hire staff and send drones out fishing.
+• Travel from the North Sea to coral reefs, Japan, South Africa, Antarctica and the Jurassic Sea.
+• Day and night, weather, a secret cave and a Fishpedia full of facts.
+• Free, no ads, no in-app purchases.
+</en-US>
+<de-DE>
+Fishy McFish 1.0 ist da!
+• Wate mit deinem Kescher ins Meer und fange 138 echte Arten, von Sprotten bis zu Haien.
+• Verkaufe deinen Fang, rüste auf, stelle Personal ein und schicke Drohnen zum Fischen.
+• Reise von der Nordsee zu Korallenriffen, nach Japan, Südafrika, in die Antarktis und ins Jurameer.
+• Tag und Nacht, Wetter, eine geheime Höhle und eine Fischpedia voller Wissen.
+• Kostenlos, ohne Werbung und ohne In-App-Käufe.
+</de-DE>
+```
+
+### Changes
+
+- **Version 1.0.0**: the first production release. No code changes since 0.12.2.
+
 ## 0.12.2 (version code 17)
 
 ### What's new (Play Console)
