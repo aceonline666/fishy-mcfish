@@ -1,14 +1,14 @@
 """Cuts the things the wader can walk behind out of the gear shop's painting (art_source/store).
 
 The room is one painting (StoreRoom). One thing painted on its floor stands out on the open east
-side of the walkable floor: the travel desk (sixth painting; the basket stack now stands against
+side of the walkable floor: the travel desk (sixth and seventh painting; the basket stack now stands against
 the north wall, out of the wader's reach). It is cut out along an outline drawn by hand here and
 saved as its own sprite, which UpgradeStore puts exactly over the painting and sorts in among the
 wader (UpgradeStore.PROPS). Prints the sprite's top-left corner in the room sprite (the painting
 cropped by tools/import_store_art.py by CROP).
 
 Needs Pillow and NumPy. Usage:
-  python tools/cut_store_props.py art_source/store/shop_room_v6.png
+  python tools/cut_store_props.py art_source/store/shop_room_v7.png
 """
 import sys
 
@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 # Where the room sprite starts in the painting (import_store_art.py's crop).
-CROP = (55, 61)
+CROP = (56, 59)
 # Outlines in the painting, around each thing and its shadow on the floor.
 PROPS = {
     "store_travel_desk.png": [

@@ -333,3 +333,24 @@ stand in a barrel by the door, the aquariums and drones sit along the north wall
 moved in front of their displays (`UpgradeStore`, `PADS` in the guide tool). The baskets stand
 in the north-east corner, out of the wader's reach, so only the travel desk is cut out as a prop
 (`tools/cut_store_props.py`); the pile and the basket stack sprites are gone.
+
+## Seventh version: brighter and cleaner (2026-12-23)
+
+The sixth painting's layout and outlines were right, but its colours were darker and duller than
+the rest of the game and its floor photo-like (fine grain, grime, stains, sand specks), unlike the
+flat cel shading of the tanks and the pier. Asked in the same chat:
+
+```
+Very good layout. Now redraw exactly this room again: the same canvas, the same floor corners and walls, every object in exactly the same place, size and shape, the same thin outlines, a real transparent background. Change only the colouring and the surfaces, so it matches the rest of the game (the shop from outside in Image 2, the game's tanks and its wooden pier):
+
+- Brighter, cleaner and more saturated colours, like the shop from outside: clear sea-blue walls, warm honey-brown wood, bright gear.
+- Flat colours with simple soft cel shading, like a clean cartoon. No photo-like textures: no fine wood grain, no grime, no dirt specks, no stains, no scratches, no noise.
+- The floor: simple clean planks in a warm medium brown, like a wooden pier in a cartoon: clear plank seams, a few nail heads, a few small knots, slightly different shades from plank to plank, nothing else on them.
+- The run-down look only through the things in the room, drawn cleanly: a few patched boards and peeling paint on the walls as simple flat shapes, small sand drifts in the corners and by the door as smooth flat sand-coloured shapes, the battered crates and junk along the walls.
+
+Nothing else changes.
+```
+
+Result: `shop_room_v7.png`, over the sixth exactly (floor corners within a pixel, the same
+travel desk outline); only the crop moved, to (56, 59). The peeling paint came out as small beige
+patches dotted over the walls.
