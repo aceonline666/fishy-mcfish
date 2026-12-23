@@ -36,8 +36,14 @@ Chart a zone and send a drone out to fish it for you. Drones only catch species 
 TRAVEL THE WORLD
 Seven locations, each with six zones and its own beach business: North Sea, Coral Reef, Australia, Japan, South Africa, Antarctica and the Jurassic Sea.
 
+DAY, NIGHT AND WEATHER
+Sun, rain and storms come and go (snow and blizzards in Antarctica). At night the lanterns come on, the tanks glow and night hunters like congers and octopuses come out, while day fish hide.
+
+SECRETS TO FIND
+Messages in bottles tell what became of your father, curiosities lie on the seabed, and somewhere under the reef a hidden cave waits to be found. Beyond the deepest water lies a dark abyss, and something lives in it.
+
 COLLECT THEM ALL
-127 real species, hand-painted, each with facts in the Fishpedia. Goals with coin rewards keep you busy along the way.
+138 real species, hand-painted, each with facts in the Fishpedia: when it is active, what it is worth and whether it is too heavy for your drones. Goals with coin rewards keep you busy along the way.
 
 - Free: no ads, no in-app purchases
 - Plays offline, no account needed
@@ -77,8 +83,14 @@ Kartiere eine Zone und schick eine Drohne los, die dort für dich fischt. Drohne
 REISE UM DIE WELT
 Sieben Orte mit je sechs Zonen und einem eigenen Strandgeschäft: Nordsee, Korallenriff, Australien, Japan, Südafrika, Antarktis und Jurameer.
 
+TAG, NACHT UND WETTER
+Sonne, Regen und Sturm wechseln sich ab (in der Antarktis Schnee und Schneesturm). Nachts gehen die Laternen an, die Becken leuchten und Nachtjäger wie Meeraale und Kraken kommen heraus, während sich die Tagfische verstecken.
+
+GEHEIMNISSE
+Flaschenpost erzählt, was aus deinem Vater geworden ist, auf dem Meeresgrund liegen Kuriositäten, und irgendwo unter dem Riff wartet eine versteckte Höhle. Hinter dem tiefsten Wasser liegt ein dunkler Abgrund, und darin lebt etwas.
+
 SAMMEL SIE ALLE
-127 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia. Ziele mit Münzbelohnungen begleiten dich unterwegs.
+138 echte Arten, von Hand gemalt, jede mit Wissenswertem in der Fischpedia: wann sie aktiv ist, was sie wert ist und ob sie für deine Drohnen zu schwer ist. Ziele mit Münzbelohnungen begleiten dich unterwegs.
 
 - Kostenlos: keine Werbung, keine In-App-Käufe
 - Offline spielbar, kein Konto nötig
@@ -123,7 +135,11 @@ SAMMEL SIE ALLE
 ## Release
 
 - Upload `build/fishy-mcfish.aab` (see README "Building the Google Play release"), Play App
-  Signing on.
+  Signing on. The bundle holds arm64 and 32-bit ARM, so older 32-bit devices such as the Galaxy
+  Tab A 9.7 (SM-T550) are supported; the minimum is Android 7.0.
+- Launch: 1.0.0 (version code 18) is the first production release; its "What's new" is in
+  `docs/release_notes.md`. Before publishing, check the Device catalog, that the listing texts
+  above are pasted in both languages and that the screenshots show the current game.
 - Check the current minimum **target API level** in the Console; the preset and the SDK packages
   in the README are set to API 35, and Google raises the minimum every August.
 - A **personal** developer account made after November 2023 first needs a **closed test with at
