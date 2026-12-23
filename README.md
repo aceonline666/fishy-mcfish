@@ -260,13 +260,28 @@ armeabi-v7a) into `build/fishy-mcfish.aab`. The 32-bit library is for older devi
 Android on a 64-bit chip (e.g. the Galaxy Tab A 9.7, SM-T550, Android 7.1.1); Play gives each device only
 its own library, so the download does not grow. The minimum is Android 7.0 (Godot's `minSdk` 24). The **Android** preset stays the quick debug APK for the phone.
 `tools/build_android_release.sh` only builds and verifies the bundle; uploading it in Play
-Console is done by hand.
+Console is done by hand. The Play warning about a missing deobfuscation (R8/ProGuard) file can be
+ignored: the build does not shrink or obfuscate the Java code, so there is no mapping.
 
-It also writes `build/native-debug-symbols.zip`: Godot's published debug symbols for the release
-template (downloaded once, 780 MB, into `build/cache/`), cut down to the ABIs in the bundle. Upload
-it with each bundle (App bundle explorer > the version > Downloads > Native debug symbols) so crash
-reports show Godot's function names. The Play warning about a missing deobfuscation (R8/ProGuard)
-file can be ignored: the build does not shrink or obfuscate the Java code, so there is no mapping.
+**Custom Godot build.** Both presets use our own Godot 4.7.2 Android templates instead of the
+official ones, from the git-ignored `build/godot_templates/` (the Android preset via
+`custom_template/*`, the Play Store preset via `gradle_build/android_source_template`; the release
+script reinstalls `android/build` from it with `--install-android-build-template` on every export
+and refuses a bundle with the official engine). Build them once, and again after changing the patch
+or the flags (about 20 minutes):
+
+    tools/godot_template/build.sh            # release templates (debug / both possible)
+
+The script clones Godot 4.7.2 next to the repo (`../godot-4.7.2-src`), applies
+`tools/godot_template/*.patch` and builds 2D only, without unused modules (3D, physics,
+navigation, XR, networking, video, MP3, ...), `optimize=size`, `lto=full`, with Swappy frame
+pacing. `libgodot_android.so` shrinks from 71 to 40 MB (arm64) and from 75 to 43 MB (arm32). The
+patch stops Godot from compiling its 3D scene shader at start: on Adreno 3xx GPUs (e.g. the Galaxy
+Tab A 9.7) the driver crashed on it after a 40 s black screen. One-time setup: Python with SCons
+(`python -m pip install --user scons`), NDK 29.0.14206865 (`sdkmanager "ndk;29.0.14206865"`) and
+JDK 17. If the game needs an engine feature that is switched off (e.g. a physics node, MP3 audio),
+enable its module in `build.sh` and rebuild. The Android (APK) preset uses the release template for
+debug exports too, so remote debugging is off there unless the debug templates are built.
 
 Run it with **Ctrl+Shift+B** in VS Code (`.vscode/tasks.json`), or:
 
@@ -401,9 +416,11 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Seals (North Sea)
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
 - Older and low-RAM devices (next release). 0.12.2 and 1.0.0 freeze on start and then crash on a Galaxy Tab A 9.7 (SM-T550: 1.5 GB RAM, Android 7.1.1, 32-bit, Adreno 306). Measured on a Fairphone 3 (4 GB): about 238 MB in front, of which about 107 MB graphics, about 100 MB native heap (Godot's own `MEMORY_STATIC` about 66 MB) and about 60 MB engine code (`.so`). In order:
-  - Cause found (2026-12-23, logcat on the tablet): not memory (the game used under 90 MB when it died) but the GPU driver. While the renderer starts, Godot compiles its 3D scene shader (`SceneShaderGLES3`, in `RasterizerSceneGLES3`'s constructor: `scene_shader.version_bind_shader(..., MODE_COLOR)`), even though the game draws no 3D. The Adreno 306 shader compiler (`libsc-a3xx.so`, from 2017) needs about 40 s on it (the black screen) and then crashes with `SIGSEGV` in `glLinkProgram` / `__link_shaders`. Forcing vertex shading and fewer lights (`rendering/shading/overrides/force_vertex_shading`, `rendering/limits/opengl/max_renderable_lights` 2, `max_lights_per_object` 2) only makes it crash sooner. Godot's Adreno 3xx fixes (PR #87352, 4.3) do not cover it. It hits every device with an Adreno 3xx GPU (Snapdragon 200/400/410/615 era). Until the fix below: exclude those devices in the Play Console (Device catalog, exclude by GPU / system on chip, or at least the SM-T550).
-  - Fix: a custom export template with a patched GLES3 driver. `disable_3d=yes` alone does not help, because `drivers/gles3` has no `_3D_DISABLED` guards and still builds the scene and sky shaders at start. Patch `drivers/gles3/rasterizer_scene_gles3.cpp` so that the scene shader is not compiled up front (drop the eager `version_bind_shader`, or skip the scene/sky shader setup with 3D disabled), then test on the tablet with the debug template and `--verbose` (shows which shaders get set up). Other Adreno 3xx risks to check afterwards: `CanvasShaderGLES3` variants and particles (Godot issue #88815; the game uses `CPUParticles2D`, which is not affected).
-  - Build that template without 3D (and without unused modules): Godot 4.7.2's Android templates with SCons (`platform=android target=template_release arch=arm32` and `arm64`, `disable_3d=yes`, `optimize=size`, `lto=full`, plus a build profile from the editor's "Engine Compilation Configuration" that strips unused classes and modules such as 3D physics, navigation, XR, WebRTC, multiplayer and the unused text server). The game only uses 2D. Expect a clearly smaller `libgodot_android.so` (today 76 MB arm64, 82 MB arm32) and so less code in RAM and a smaller download; measure it. Needs the Android NDK and SCons (neither is installed yet) and a documented build script (`tools/`), and the preset then points to the custom templates (`custom_template/release`). Test the build on the tablet: a separate test package (`com.aceonline666.fishymcfish.memtest`) is installed there.
+  - Cause (found 2026-12-23 with logcat): not memory but the GPU driver. Godot compiled its 3D scene shader at start, and the Adreno 306 shader compiler (`libsc-a3xx.so`) crashed on it in `glLinkProgram` after about 40 s of black screen. Fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`): the patch skips that compile, and the 2D-only build without unused modules shrinks the engine by about 30 MB. A test build (package `.memtest`) starts on the tablet in about 10 s and shows the beach, at about 207 MB PSS. Still to do:
+    - Play-test the custom build on the tablet (fishing, the water and night shaders, rain, all locations) and on a 64-bit phone (the arm64 library is untested so far).
+    - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console again; for now crash reports only show addresses.
+    - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.
+    - Then remove any Play Console device exclusions for Adreno 3xx.
   - Load big textures only where they are needed: `gear_shop.png`, `store_room.png`, `drone_dock.png`, the nine cashier frames, `catch_bag.png` and others are `preload`ed constants, so they stay in memory from the first scene on; load them with `load()` when the node that shows them is created. `FishingScene._art` keeps every species' FishArt ever shown; drop the ones no longer in use when the location or zone changes.
   - Shrink sprites far bigger than they ever show (gear_shop.png 1200x1198, store_room.png 1429x895, catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size, and turn mipmaps off on sprites that are never shown much smaller than their size (mipmaps add a third).
   - Find out what fills Godot's own ~66 MB (`Performance.MEMORY_STATIC`): print it after each loading step (data, autoloads, the fishing scene, the Fishpedia, the seabed decor), and count nodes and objects per scene. Candidates: the Fishpedia building every card up front, the seabed props as nodes, fonts and their glyph caches.

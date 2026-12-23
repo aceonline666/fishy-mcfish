@@ -1,0 +1,16 @@
+diff --git a/drivers/gles3/rasterizer_scene_gles3.cpp b/drivers/gles3/rasterizer_scene_gles3.cpp
+index bf41012..d855f34 100644
+--- a/drivers/gles3/rasterizer_scene_gles3.cpp
++++ b/drivers/gles3/rasterizer_scene_gles3.cpp
+@@ -4615,7 +4615,10 @@ RasterizerSceneGLES3::RasterizerSceneGLES3() {
+ 		}
+ 		material_storage->shaders.scene_shader.initialize(global_defines);
+ 		scene_globals.shader_default_version = material_storage->shaders.scene_shader.version_create();
+-		material_storage->shaders.scene_shader.version_bind_shader(scene_globals.shader_default_version, SceneShaderGLES3::MODE_COLOR);
++		// Fishy McFish patch: do not compile every variant of the 3D scene shader up front.
++		// The game is 2D only, and linking this shader crashes the Adreno 3xx driver
++		// (libsc-a3xx.so, SIGSEGV in glLinkProgram) after about 40 s. Variants still compile
++		// on first use, as all other shaders do.
+ 	}
+ 
+ 	{

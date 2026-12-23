@@ -57,42 +57,32 @@ export GODOT_ANDROID_KEYSTORE_RELEASE_USER="$(field "Key alias")"
 : "${GODOT_ANDROID_KEYSTORE_RELEASE_USER:=fishy}"
 ITEM_JSON=""
 
+# Our own Godot build (tools/godot_template/build.sh): 2D only, smaller, and patched so it starts
+# on Adreno 3xx GPUs. The preset's gradle_build/android_source_template points to it, and
+# --install-android-build-template reinstalls android/build from it on every export, so the
+# bundle never gets the official engine (which crashes on those devices).
+SOURCE_ZIP="build/godot_templates/android_source.zip"
+[ -s "$SOURCE_ZIP" ] || die "$SOURCE_ZIP missing: build it with tools/godot_template/build.sh"
+
 rm -f "$OUT"
 echo "Exporting \"$PRESET\"..."
-"$GODOT" --headless --path . --export-release "$PRESET" 2>&1 | grep -viE "pass:|password" | tail -n "${LOG_LINES:-8}" || true
+"$GODOT" --headless --path . --install-android-build-template --export-release "$PRESET" 2>&1 | grep -viE "pass:|password" | tail -n "${LOG_LINES:-8}" || true
+unzip -l "$OUT" | grep -q "base/lib/armeabi-v7a/libgodot_android.so" || die "$OUT has no 32-bit engine library"
+[ "$(unzip -l "$OUT" | awk '/base\/lib\/arm64-v8a\/libgodot_android.so/{print $1}')" -lt 60000000 ] \
+    || die "$OUT contains the official (large) engine library, not our own build"
 
 [ -s "$OUT" ] || die "export produced no $OUT"
 verify="$("$JAVA_HOME/bin/jarsigner.exe" -verify "$OUT" 2>&1 || true)"
 grep -q "jar verified" <<<"$verify" || die "$OUT is not validly signed"
 unzip -p "$OUT" base/manifest/AndroidManifest.xml | grep -aq "com.aceonline666.fishymcfish" || die "unexpected package name in $OUT"
 
-# Native debug symbols for Play Console (readable crash reports): the libraries in the bundle come
-# from Godot's official release template, so Godot's published symbols for this version match
-# them. Downloaded once (780 MB, all ABIs) into build/cache; only the bundle's ABIs are kept.
-SYMBOLS="build/native-debug-symbols.zip"
-GODOT_VERSION="$(basename "$GODOT" | sed -E 's/^Godot_v([0-9.]+)-stable.*/\1/')"
-SYMBOLS_CACHE="build/cache/godot_native_debug_symbols_$GODOT_VERSION.zip"
-if [ ! -s "$SYMBOLS_CACHE" ]; then
-    echo "Downloading Godot $GODOT_VERSION native debug symbols (once)..."
-    mkdir -p build/cache
-    curl -fL -o "$SYMBOLS_CACHE.part" "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_native_debug_symbols.$GODOT_VERSION.stable.template_release.android.zip" \
-        || die "could not download the native debug symbols"
-    mv "$SYMBOLS_CACHE.part" "$SYMBOLS_CACHE"
-fi
-python - "$OUT" "$SYMBOLS_CACHE" "$SYMBOLS" <<'PY' || die "could not make $SYMBOLS"
-import sys, zipfile
-bundle, cache, out = sys.argv[1:]
-abis = {n.split("/")[2] for n in zipfile.ZipFile(bundle).namelist() if n.startswith("base/lib/") and n.endswith(".so")}
-with zipfile.ZipFile(cache) as src, zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as dst:
-    for name in src.namelist():
-        if name.split("/")[0] in abis:
-            dst.writestr(name, src.read(name))
-print("native debug symbols for", ", ".join(sorted(abis)))
-PY
+# Native debug symbols for Play Console: Godot's published symbols only match the official
+# templates. Our own build (tools/godot_template/build.sh) has none yet, so crash reports show
+# addresses only (README TODO: build the templates with debug symbols).
 
 code="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/code=/{sub(/.*=/,"");print;exit}' export_presets.cfg | tr -d '\r')"
 name="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/name=/{sub(/.*=/,"");print;exit}' export_presets.cfg | tr -d '\r')"
 echo
 echo "Signed bundle ready: $OUT ($(du -h "$OUT" | cut -f1)), version code $code, name $name"
-echo "Native debug symbols: $SYMBOLS ($(du -h "$SYMBOLS" | cut -f1)), upload it with the bundle."
+echo "No native debug symbols to upload (custom Godot build without symbols)."
 echo "Not uploaded. To release: Play Console > Release > Testing > Internal testing > Create new release."
