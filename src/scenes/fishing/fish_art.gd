@@ -241,6 +241,16 @@ const JELLY_BELLS: Dictionary[String, Vector2] = {
 	# A comb jelly is all body, without tentacles.
 	"sea_walnut": Vector2(0.5, 0.95),
 }
+## Comb jellies have no bell and no tentacles: the whole body squeezes (narrowing by COMB_NARROW,
+## more at its lobes below, and growing COMB_STRETCH taller) and ripples run down its sides as its
+## comb rows beat: COMB_RIPPLES waves along its height at once, COMB_RIPPLE wide (share of its
+## width), COMB_RIPPLE_SPEED times as fast as the squeeze.
+const COMB_JELLIES: Array[String] = ["sea_walnut"]
+const COMB_NARROW := 0.14
+const COMB_STRETCH := 0.06
+const COMB_RIPPLES := 2.0
+const COMB_RIPPLE := 0.035
+const COMB_RIPPLE_SPEED := 8.0
 ## Arms that wiggle while the shell, mantle or float keeps still, per species: where the arms start
 ## and the farthest arm tip (shares of the sprite), a point in the shell, mantle or float (only
 ## what lies away from it moves), the share of the arms' reach near their root that keeps still,
@@ -408,6 +418,8 @@ func _warp(body_rect: Rect2, length: float, cycle: float, swim: float) -> Callab
 		Motion.WAVE:
 			return _wave.bind(length, cycle, swim)
 		Motion.PULSE:
+			if species.id in COMB_JELLIES:
+				return _comb_pulse.bind(body_rect, cycle, swim)
 			return (_jelly_pulse if is_jellyfish else _pulse).bind(body_rect, cycle, swim)
 		Motion.JET:
 			return _jet.bind(body_rect, cycle, swim)
@@ -552,6 +564,20 @@ func _jelly_pulse(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vec
 	x += (sin(wave) + 0.5 * sin(phase + across * 0.5 - hang * 2.0)) * reach
 	# A tentacle swung out is lifted a little, as if it bent rather than stretched.
 	y -= absf(sin(wave)) * reach * 0.25
+	return Vector2(x, y)
+
+
+## A comb jelly (COMB_JELLIES) squeezes its whole body softly, its lobes below most, and ripples
+## run down its sides from top to bottom; its middle line keeps still.
+func _comb_pulse(point: Vector2, rect: Rect2, phase: float, swim: float) -> Vector2:
+	var squeeze := soft_squeeze(phase) * swim
+	var middle := rect.get_center().x
+	# 0 at the top, 1 at the bottom of the sprite; -1 to 1 from its left to its right edge.
+	var down := clampf((point.y - rect.position.y) / rect.size.y, 0.0, 1.0)
+	var side := (point.x - middle) / (rect.size.x * 0.5)
+	var x := middle + (point.x - middle) * (1.0 - COMB_NARROW * squeeze * lerpf(0.5, 1.0, down))
+	x += sin(down * TAU * COMB_RIPPLES - phase * COMB_RIPPLE_SPEED) * rect.size.x * COMB_RIPPLE * side * swim
+	var y := point.y + down * rect.size.y * COMB_STRETCH * squeeze
 	return Vector2(x, y)
 
 

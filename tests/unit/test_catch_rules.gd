@@ -98,3 +98,12 @@ func test_dolphins_come_in_pods_of_at_least_three() -> void:
 	rng.seed = 3
 	for i in 20:
 		assert_between(CatchRules.school_size(DataRegistry.species["common_bottlenose_dolphin"], rng), 3, 5)
+
+
+## The sea walnut, a round blob a few centimetres long, stays well under half the wader's height
+## (about 190), in the sea and in tanks.
+func test_the_sea_walnut_is_drawn_small() -> void:
+	var walnut: SpeciesDef = DataRegistry.species["sea_walnut"]
+	var art := FishArt.for_species(walnut)
+	assert_lt(art.drawn_height(CatchRules.body_length(walnut)), 60.0)
+	assert_lt(CatchRules.compact_length(walnut), CatchRules.compact_length(DataRegistry.species["european_sprat"]))

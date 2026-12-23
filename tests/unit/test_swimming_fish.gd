@@ -399,3 +399,13 @@ func test_a_puffer_blows_itself_up_when_the_net_comes_close_and_goes_down_later(
 	for i in int((SwimmingFish.PUFF_SECONDS + SwimmingFish.PUFF_OUT_S + 0.2) * 30.0):
 		puffer.simulate(1.0 / 30.0, far, 1.0, school)
 	assert_eq(puffer.puff, 0.0, "it goes down again a few seconds later")
+
+
+## A pufferfish blows itself up as the wader comes near, before the net is close enough to catch it.
+func test_a_puffer_blows_itself_up_when_the_wader_comes_near() -> void:
+	var school: Array[SwimmingFish] = []
+	var puffer: SwimmingFish = autofree(SwimmingFish.new())
+	puffer.setup(FishArt.for_species(DataRegistry.species["tiger_puffer"]), DataRegistry.zones[0], PlayArea.new(AREA), Vector2(0.0, 1000.0), 0.0)
+	for i in 10:
+		puffer.simulate(1.0 / 30.0, puffer.ground_position + Vector2(150.0, 0.0), 100.0, school)
+	assert_eq(puffer.puff, 1.0, "round at one and a half threat radii")

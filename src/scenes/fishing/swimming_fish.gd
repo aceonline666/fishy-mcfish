@@ -28,8 +28,9 @@ const EDGE_MARGIN := 90.0
 const SCHOOL_RADIUS := 200.0
 const FLEE_SECONDS := 0.45
 const FLEE_SPEED_MULT := 1.5
-## Pufferfish (FishArt.puffed) see the net coming like the inkers do (within INK_WARNING of its
-## catch reach, puff_up) and blow themselves up: in PUFF_IN_S, staying round for PUFF_SECONDS,
+## Pufferfish (FishArt.puffed) blow themselves up (puff_up) when the wader comes near (within
+## NOTICE_RADIUS_MULT of the threat radius) or the net is about to reach them (within INK_WARNING
+## of its catch reach, like the inkers): in PUFF_IN_S, staying round for PUFF_SECONDS,
 ## then going down in PUFF_OUT_S; round, they swim at PUFF_SPEED_MULT of their speed.
 const PUFF_IN_S := 0.3
 const PUFF_SECONDS := 4.0
@@ -114,6 +115,9 @@ const PHOTOPHORE_MIN_RADIUS := 2.0
 ## after the net lets go or the wader moves off, and how bright it is by day (1 at night or deep).
 const TOUCH_GLOW_S := 3.0
 const TOUCH_GLOW_DAY := 0.45
+## Touch-glowing jellyfish and pufferfish notice the wader from further away than other fish
+## flee from it: within NOTICE_RADIUS_MULT times the threat radius they light up or puff up.
+const NOTICE_RADIUS_MULT := 1.8
 
 ## Squids, octopuses and belemnites (which had ink sacs too) squirt ink just before the net
 ## reaches them (within INK_WARNING of its catch reach) and jet away (dodge_net), at most once
@@ -476,9 +480,12 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 			steer += _flee_direction * 2.5
 			speed *= FLEE_SPEED_MULT
 
+	var noticed := ground_position.distance_to(threat) < threat_radius * NOTICE_RADIUS_MULT
 	if art.has_touch_lights():
-		var touched := is_held() or ground_position.distance_to(threat) < threat_radius
+		var touched := is_held() or noticed
 		touch_glow = 1.0 if touched else maxf(touch_glow - delta / TOUCH_GLOW_S, 0.0)
+	if noticed and puffs():
+		puff_up()
 	_puff_timer = maxf(_puff_timer - delta, 0.0)
 	puff = move_toward(puff, 1.0, delta / PUFF_IN_S) if _puff_timer > 0.0 else move_toward(puff, 0.0, delta / PUFF_OUT_S)
 	speed *= lerpf(1.0, PUFF_SPEED_MULT, puff)

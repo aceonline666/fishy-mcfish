@@ -55,3 +55,13 @@ func test_a_touched_jellyfish_lights_up_and_fades() -> void:
 	for i in 20:
 		fish.simulate(0.1, Vector2(-9000.0, -9000.0), 200.0, school)
 	assert_almost_eq(fish.touch_glow, 1.0 - 2.0 / SwimmingFish.TOUCH_GLOW_S, 0.01, "fading")
+
+
+## A touch-glowing jellyfish lights up before the wader is close enough to scare other fish.
+func test_a_jellyfish_lights_up_from_further_away_than_fish_flee() -> void:
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species["mauve_stinger"]), DataRegistry.zones[0],
+			PlayArea.new(Rect2(0.0, 0.0, 2000.0, 2000.0)), Vector2(1000.0, 1000.0), 0.0)
+	var school: Array[SwimmingFish] = []
+	fish.simulate(0.1, fish.ground_position + Vector2(150.0, 0.0), 100.0, school)
+	assert_eq(fish.touch_glow, 1.0, "lit at one and a half threat radii")

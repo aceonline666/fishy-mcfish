@@ -19,6 +19,12 @@ const GIANT_FROM_CM := 200.0
 const MAX_COMPACT_LENGTH := 760.0
 ## Giants cruise rather than dart.
 const MAX_CRUISE_SPEED := 280.0
+## Small drifters whose body is as tall as it is long: the length curve gives every animal at
+## least 35 ground units, which suits a slim sprat but makes a round blob a few centimetres long
+## look half as tall as the wader. These are drawn at this share of compact_length().
+const ROUND_AND_SMALL: Dictionary[String, float] = {
+	"sea_walnut": 0.5,
+}
 
 
 ## Seconds the net must stay on the fish to catch it. 0 means instant. A better net
@@ -45,7 +51,7 @@ static func body_length(def: SpeciesDef) -> float:
 ## clearly bigger than a sprat but still fits next to the wader. For tanks and the wader's back,
 ## where a whale must not outgrow the glass.
 static func compact_length(def: SpeciesDef) -> float:
-	return minf(35.0 + 14.0 * sqrt(def.length_cm), MAX_COMPACT_LENGTH)
+	return minf(35.0 + 14.0 * sqrt(def.length_cm), MAX_COMPACT_LENGTH) * ROUND_AND_SMALL.get(def.id, 1.0)
 
 
 ## Ground units per second. The species' `speed` scales it after the cap for giants, so drifters
