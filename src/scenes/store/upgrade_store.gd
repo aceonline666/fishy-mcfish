@@ -43,11 +43,12 @@ const WALK_SPEED := 1.5
 ## stepping on one. Their spots are their middles, in cells. The doormat at the front
 ## (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
-##   spot y   x 1.5    1.6    1.95   3.2    4.4    5.3    6.0    6.5
-##    -5.4                          drone         backpack     (drones and baskets to the north)
+##   spot y   x 1.5    1.6    1.95   3.2    4.4    4.8    6.5
+##    -5.4                          drone                      (drones to the north)
+##    -5.2                                               backpack (baskets to the north, desk to the south)
 ##    -5.1                   tank                              (aquariums to the north)
 ##    -3.5            gear                                     (diving gear to the west)
-##    -3.0                                        travel       (travel desk to the east)
+##    -3.1                                 travel              (travel desk further east)
 ##    -1.6     net                                             (landing nets to the west)
 ##    -1.4                                 entry
 ##    -0.75                                              back  (south of the travel desk)
@@ -58,12 +59,12 @@ const ROOM_SIZE := Vector2i(7, 7)
 const PAD_SCALE := 0.8
 const GEAR_SPOT := Vector2(1.6, -3.5)
 const NET_SPOT := Vector2(1.5, -1.6)
-const BACKPACK_SPOT := Vector2(6.0, -5.4)
+const BACKPACK_SPOT := Vector2(6.5, -5.2)
 const DRONE_SPOT := Vector2(4.4, -5.4)
 const TANK_SPOT := Vector2(1.95, -5.1)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.3, -3.0)
+const TRAVEL_SPOT := Vector2(4.8, -3.1)
 ## Travel back to the previous beach, free (it is open already).
 const TRAVEL_BACK_SPOT := Vector2(6.5, -0.75)
 ## The wader comes in here, just north of the doormat.
@@ -75,7 +76,7 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
-	["store_travel_desk.png", Vector2(821.0, 557.0), Vector2(6.6, -3.0)],
+	["store_travel_desk.png", Vector2(821.0, 561.0), Vector2(6.6, -3.0)],
 ]
 ## The ground the wader cannot walk into, in cells (x, y, width, depth): under the travel desk, and
 ## the front of the aquarium stand.
