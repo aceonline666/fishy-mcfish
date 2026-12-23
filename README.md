@@ -151,8 +151,12 @@ a tenth as often by day but four times as often at night (column `active` in
 of Stars" on Vaadhoo in the Maldives (`GlowingShore`). Glowing species carry their lights on the sprite: a lure or light
 organ (`FishArt.LURES`) or rows of small light organs (`FishArt.PHOTOPHORES`: the skinnycheek
 lanternfish, Antarctic krill, vampire squid, Sloane's viperfish and the colossal squid's eyes),
-faint by day and bright at night and in the deep, drawn over the night's tint; krill bait balls
-glimmer as a swarm. Squids, octopuses and belemnites see the net coming: just before it
+faint by day and bright at night and in the deep, drawn over the night's tint (the crystal jelly's green rim, the firefly
+squid's blue sparks; the sea walnut's comb rows glow blue only in the dark); krill bait balls
+glimmer as a swarm. Some jellyfish light up
+when the net or the wader touches them and fade out over a few seconds (`FishArt.TOUCH_LIGHTS`): the mauve stinger's bell
+flickers green-blue, blue waves run round the helmet jellyfish, and the crown jellyfish's ring of lights spins like a
+burglar alarm. Squids, octopuses and belemnites see the net coming: just before it
 reaches them they squirt a cloud of ink towards it and jet a few metres away, at most every few
 seconds (`SwimmingFish.INKERS`, `dodge_net`, `InkCloud`; the ink takes on the water's tint). The vampire squid has no ink sac: it squirts a cloud of
 glowing blue mucus instead (`SwimmingFish.GLOWING_MUCUS`). The nautilus has no ink. The weather comes in random spells of sun,

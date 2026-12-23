@@ -131,7 +131,8 @@ const PULSE_RATE := 0.35
 ## share of its size. SwimmingFish draws its light (Glow).
 const LURES: Dictionary[String, Vector2] = {
 	"humpback_anglerfish": Vector2(0.821, 0.165),
-	"atlantic_footballfish": Vector2(0.877, 0.106),
+	# The middle of the glowing tuft of filaments on its rod.
+	"atlantic_footballfish": Vector2(0.82, 0.12),
 	# The glowing tip of its chin barbel, curled up over the head.
 	"pacific_blackdragon": Vector2(0.888, 0.254),
 	# The light organ at the tip of its whip-like tail.
@@ -181,6 +182,26 @@ const PHOTOPHORES: Dictionary[String, Array] = {
 	"stoplight_loosejaw": [[Vector3(0.81, 0.32, 0.03)], Color(1.0, 0.22, 0.18)],
 	# The big bean-shaped organ under its eye, full of glowing bacteria.
 	"flashlight_fish": [[Vector3(0.79, 0.585, 0.09)], Color(0.6, 0.95, 1.0)],
+	# The green dots round its bell rim (the light of GFP).
+	"crystal_jelly": [[Vector3(0.286, 0.387, 0.02), Vector3(0.24, 0.39, 0.02), Vector3(0.379, 0.395, 0.02), Vector3(0.511, 0.395, 0.02), Vector3(0.171, 0.397, 0.02), Vector3(0.757, 0.399, 0.02), Vector3(0.707, 0.401, 0.02), Vector3(0.584, 0.403, 0.02), Vector3(0.662, 0.403, 0.02), Vector3(0.832, 0.41, 0.02), Vector3(0.897, 0.441, 0.02), Vector3(0.102, 0.468, 0.02), Vector3(0.152, 0.518, 0.02), Vector3(0.45, 0.521, 0.02), Vector3(0.569, 0.521, 0.02), Vector3(0.394, 0.522, 0.02), Vector3(0.869, 0.522, 0.02), Vector3(0.341, 0.523, 0.02), Vector3(0.24, 0.524, 0.02), Vector3(0.513, 0.524, 0.02), Vector3(0.616, 0.525, 0.02), Vector3(0.702, 0.526, 0.02), Vector3(0.815, 0.532, 0.02)], Color(0.5, 1.0, 0.55)],
+	# Blue sparks all over, and the three bright lights at the tips of two arms.
+	"firefly_squid": [[Vector3(0.26, 0.037, 0.012), Vector3(0.344, 0.111, 0.012), Vector3(0.196, 0.19, 0.012), Vector3(0.292, 0.228, 0.012), Vector3(0.417, 0.257, 0.012), Vector3(0.598, 0.267, 0.012), Vector3(0.688, 0.311, 0.012), Vector3(0.509, 0.318, 0.012), Vector3(0.767, 0.358, 0.012), Vector3(0.851, 0.387, 0.012), Vector3(0.248, 0.421, 0.012), Vector3(0.152, 0.427, 0.012), Vector3(0.46, 0.455, 0.012), Vector3(0.311, 0.459, 0.012), Vector3(0.098, 0.571, 0.012), Vector3(0.649, 0.579, 0.012), Vector3(0.358, 0.59, 0.012), Vector3(0.773, 0.591, 0.012), Vector3(0.209, 0.603, 0.012), Vector3(0.42, 0.613, 0.012), Vector3(0.272, 0.637, 0.012), Vector3(0.483, 0.673, 0.012), Vector3(0.578, 0.688, 0.012), Vector3(0.718, 0.697, 0.012), Vector3(0.363, 0.819, 0.012), Vector3(0.15, 0.842, 0.012), Vector3(0.29, 0.904, 0.012), Vector3(0.213, 0.966, 0.012), Vector3(0.113, 0.134, 0.03), Vector3(0.11, 0.856, 0.03)], Color(0.35, 0.7, 1.0)],
+	# Its eight comb rows, which shimmer in rainbow colours by day and glow blue at night.
+	"sea_walnut": [[Vector3(0.382, 0.068, 0.03), Vector3(0.614, 0.068, 0.03), Vector3(0.333, 0.146, 0.03), Vector3(0.565, 0.166, 0.03), Vector3(0.429, 0.179, 0.03), Vector3(0.68, 0.203, 0.03), Vector3(0.304, 0.244, 0.03), Vector3(0.569, 0.294, 0.03), Vector3(0.425, 0.314, 0.03), Vector3(0.704, 0.348, 0.03), Vector3(0.282, 0.39, 0.03), Vector3(0.563, 0.409, 0.03), Vector3(0.433, 0.451, 0.03), Vector3(0.72, 0.476, 0.03), Vector3(0.271, 0.477, 0.03), Vector3(0.559, 0.533, 0.03), Vector3(0.251, 0.569, 0.03), Vector3(0.429, 0.608, 0.03), Vector3(0.752, 0.609, 0.03), Vector3(0.224, 0.66, 0.03), Vector3(0.576, 0.689, 0.03), Vector3(0.41, 0.691, 0.03), Vector3(0.782, 0.732, 0.03), Vector3(0.209, 0.759, 0.03), Vector3(0.407, 0.785, 0.03), Vector3(0.588, 0.83, 0.03), Vector3(0.774, 0.832, 0.03), Vector3(0.231, 0.86, 0.03), Vector3(0.73, 0.91, 0.03), Vector3(0.424, 0.915, 0.03), Vector3(0.297, 0.935, 0.03), Vector3(0.546, 0.959, 0.03)], Color(0.4, 0.7, 1.0)],
+}
+## Light organs that glow only in the dark (none by day): the sea walnut's rainbow shimmer is the
+## comb rows' own colour, painted on the sprite.
+const NIGHT_ONLY_LIGHTS: Array[String] = ["sea_walnut"]
+## Jellyfish that light up when touched (by the net, or bumped by the wader), as SwimmingFish draws:
+## the points on the body sprite (as PHOTOPHORES), the colour, and how the light runs.
+enum TouchGlow { FLICKER, WAVE, RING }
+const TOUCH_LIGHTS: Dictionary[String, Array] = {
+	# "Night light of the sea": the whole bell glows green-blue, flickering.
+	"mauve_stinger": [[Vector3(0.35, 0.05, 0.045), Vector3(0.49, 0.05, 0.045), Vector3(0.63, 0.05, 0.045), Vector3(0.35, 0.105, 0.045), Vector3(0.49, 0.105, 0.045), Vector3(0.63, 0.105, 0.045), Vector3(0.21, 0.16, 0.045), Vector3(0.35, 0.16, 0.045), Vector3(0.49, 0.16, 0.045), Vector3(0.63, 0.16, 0.045), Vector3(0.77, 0.16, 0.045), Vector3(0.21, 0.215, 0.045), Vector3(0.35, 0.215, 0.045), Vector3(0.49, 0.215, 0.045), Vector3(0.63, 0.215, 0.045), Vector3(0.77, 0.215, 0.045), Vector3(0.21, 0.27, 0.045), Vector3(0.35, 0.27, 0.045), Vector3(0.49, 0.27, 0.045), Vector3(0.63, 0.27, 0.045), Vector3(0.77, 0.27, 0.045)], Color(0.4, 1.0, 0.85), TouchGlow.FLICKER],
+	# Blue waves running round its red bell.
+	"helmet_jellyfish": [[Vector3(0.49, 0.08, 0.05), Vector3(0.49, 0.15, 0.05), Vector3(0.35, 0.22, 0.05), Vector3(0.49, 0.22, 0.05), Vector3(0.63, 0.22, 0.05), Vector3(0.35, 0.29, 0.05), Vector3(0.49, 0.29, 0.05), Vector3(0.63, 0.29, 0.05), Vector3(0.21, 0.36, 0.05), Vector3(0.35, 0.36, 0.05), Vector3(0.49, 0.36, 0.05), Vector3(0.63, 0.36, 0.05), Vector3(0.77, 0.36, 0.05), Vector3(0.21, 0.43, 0.05), Vector3(0.35, 0.43, 0.05), Vector3(0.49, 0.43, 0.05), Vector3(0.63, 0.43, 0.05), Vector3(0.77, 0.43, 0.05), Vector3(0.21, 0.5, 0.05), Vector3(0.35, 0.5, 0.05), Vector3(0.49, 0.5, 0.05), Vector3(0.63, 0.5, 0.05), Vector3(0.77, 0.5, 0.05)], Color(0.3, 0.55, 1.0), TouchGlow.WAVE],
+	# The "burglar alarm": its ring of blue lights flashing round and round.
+	"crown_jellyfish": [[Vector3(0.304, 0.051, 0.05), Vector3(0.69, 0.051, 0.05), Vector3(0.271, 0.072, 0.05), Vector3(0.723, 0.072, 0.05), Vector3(0.248, 0.092, 0.05), Vector3(0.749, 0.093, 0.05), Vector3(0.259, 0.118, 0.05), Vector3(0.737, 0.119, 0.05), Vector3(0.298, 0.143, 0.05), Vector3(0.698, 0.144, 0.05), Vector3(0.647, 0.156, 0.05), Vector3(0.347, 0.157, 0.05), Vector3(0.415, 0.164, 0.05), Vector3(0.581, 0.164, 0.05), Vector3(0.498, 0.167, 0.05)], Color(0.35, 0.7, 1.0), TouchGlow.RING],
 }
 ## Light organs that blink off now and then (the flashlight fish flips its organs down into a
 ## pocket): seconds lit, then seconds dark (SwimmingFish).
@@ -189,13 +210,14 @@ const BLINKING: Dictionary[String, Vector2] = {
 }
 const JELLYFISH: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "golden_jellyfish",
-	"mauve_stinger",
+	"mauve_stinger", "crown_jellyfish", "helmet_jellyfish", "crystal_jelly", "sea_walnut", "antarctic_jellyfish",
 ]
 ## Drifters that hang upright whichever way they move (the jellyfish and the man o' war's float
 ## over its tentacles): never turned, tilted or mirrored, only their bell or tentacles move.
 const UPRIGHT: Array[String] = [
 	"moon_jellyfish", "lions_mane_jellyfish", "blubber_jellyfish", "nomuras_jellyfish", "portuguese_man_o_war",
-	"golden_jellyfish", "mauve_stinger",
+	"golden_jellyfish", "mauve_stinger", "crown_jellyfish", "helmet_jellyfish", "crystal_jelly", "sea_walnut",
+	"antarctic_jellyfish",
 ]
 ## Jellyfish pulse slower and softer than octopuses, all the time: rate, how much the bell narrows
 ## at its rim and grows taller (shares of its size). Their tentacles wave like an octopus's arms:
@@ -214,6 +236,10 @@ const JELLY_BELLS: Dictionary[String, Vector2] = {
 	"moon_jellyfish": Vector2(0.42, 0.45), "lions_mane_jellyfish": Vector2(0.5, 0.42),
 	"blubber_jellyfish": Vector2(0.38, 0.47), "nomuras_jellyfish": Vector2(0.45, 0.37),
 	"golden_jellyfish": Vector2(0.5, 0.4), "mauve_stinger": Vector2(0.5, 0.3),
+	"crown_jellyfish": Vector2(0.5, 0.24), "helmet_jellyfish": Vector2(0.5, 0.55),
+	"crystal_jelly": Vector2(0.5, 0.52), "antarctic_jellyfish": Vector2(0.5, 0.33),
+	# A comb jelly is all body, without tentacles.
+	"sea_walnut": Vector2(0.5, 0.95),
 }
 ## Arms that wiggle while the shell, mantle or float keeps still, per species: where the arms start
 ## and the farthest arm tip (shares of the sprite), a point in the shell, mantle or float (only
@@ -321,11 +347,38 @@ func photophore_color() -> Color:
 	return PHOTOPHORES[species.id][1]
 
 
+## True if the light organs glow only in the dark (NIGHT_ONLY_LIGHTS).
+func photophores_night_only() -> bool:
+	return species.id in NIGHT_ONLY_LIGHTS
+
+
+## True if the species lights up when touched (TOUCH_LIGHTS).
+func has_touch_lights() -> bool:
+	return body != null and TOUCH_LIGHTS.has(species.id)
+
+
+func touch_color() -> Color:
+	return TOUCH_LIGHTS[species.id][1]
+
+
+func touch_glow() -> TouchGlow:
+	return TOUCH_LIGHTS[species.id][2]
+
+
+## The lights that come on when touched, as photophores().
+func touch_lights(length: float, phase: float = 0.0, swim: float = 0.0) -> Array[Vector3]:
+	return _organs(TOUCH_LIGHTS[species.id][0], length, phase, swim)
+
+
 ## The light organs in fish space for a fish `length` long, following the body's motion like
 ## the sprite drawn with the same arguments: x and y the organ's place, z its light's radius.
 func photophores(length: float, phase: float = 0.0, swim: float = 0.0) -> Array[Vector3]:
+	return _organs(PHOTOPHORES[species.id][0], length, phase, swim)
+
+
+func _organs(organs: Array, length: float, phase: float, swim: float) -> Array[Vector3]:
 	var lights: Array[Vector3] = []
-	for organ: Vector3 in PHOTOPHORES[species.id][0]:
+	for organ: Vector3 in organs:
 		var at := sprite_point(Vector2(organ.x, organ.y), length, phase, swim)
 		lights.append(Vector3(at.x, at.y, organ.z * length))
 	return lights

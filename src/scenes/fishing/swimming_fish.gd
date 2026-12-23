@@ -110,6 +110,10 @@ const FLASH_CYCLE := 3.2
 ## and the smallest radius of a light in ground units, so a small fish's organs still show.
 const PHOTOPHORE_DAY := 0.2
 const PHOTOPHORE_MIN_RADIUS := 2.0
+## Jellyfish that light up when touched (FishArt.TOUCH_LIGHTS): seconds the light takes to fade
+## after the net lets go or the wader moves off, and how bright it is by day (1 at night or deep).
+const TOUCH_GLOW_S := 3.0
+const TOUCH_GLOW_DAY := 0.45
 
 ## Squids, octopuses and belemnites (which had ink sacs too) squirt ink just before the net
 ## reaches them (within INK_WARNING of its catch reach) and jet away (dodge_net), at most once
@@ -201,6 +205,8 @@ var _lock: LockPopup
 var _glow: Node2D
 ## Seconds into the flashing light's cycle at the start, so neighbours flash out of step.
 var _flash_offset := 0.0
+## How lit a touched jellyfish's lights are (TOUCH_LIGHTS), 0 to 1.
+var touch_glow := 0.0
 
 
 func setup(fish_art: FishArt, home_zone: ZoneDef, home_area: PlayArea, start: Vector2, start_heading: float) -> void:
@@ -221,7 +227,7 @@ func setup(fish_art: FishArt, home_zone: ZoneDef, home_area: PlayArea, start: Ve
 	_leap_pause = _next_leap_pause()
 	_rest = GLIDE_REST
 	_blow_pause = randf_range(0.2, 1.0) * BLOW_PAUSE_MAX
-	if art.has_lure() or art.has_photophores():
+	if art.has_lure() or art.has_photophores() or art.has_touch_lights():
 		_glow = Node2D.new()
 		_glow.material = Glow.material()
 		# Over the time of day's tint, so it shines at night.
@@ -470,6 +476,9 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 			steer += _flee_direction * 2.5
 			speed *= FLEE_SPEED_MULT
 
+	if art.has_touch_lights():
+		var touched := is_held() or ground_position.distance_to(threat) < threat_radius
+		touch_glow = 1.0 if touched else maxf(touch_glow - delta / TOUCH_GLOW_S, 0.0)
 	_puff_timer = maxf(_puff_timer - delta, 0.0)
 	puff = move_toward(puff, 1.0, delta / PUFF_IN_S) if _puff_timer > 0.0 else move_toward(puff, 0.0, delta / PUFF_OUT_S)
 	speed *= lerpf(1.0, PUFF_SPEED_MULT, puff)
@@ -639,13 +648,17 @@ func _draw_lights() -> void:
 		_draw_lure()
 	if art.has_photophores():
 		_draw_photophores()
+	if art.has_touch_lights() and touch_glow > 0.0:
+		_draw_touch_lights()
 
 
 ## Light organs glow faintly by day and brightly at night and in the deep sea's dark, each
 ## twinkling a little out of step with its neighbours.
 func _draw_photophores() -> void:
 	var dark := maxf(DayCycle.darkness(), SeaDepth.dark(ground_position))
-	var strength := lerpf(PHOTOPHORE_DAY, 1.0, dark)
+	var strength := dark if art.photophores_night_only() else lerpf(PHOTOPHORE_DAY, 1.0, dark)
+	if strength <= 0.0:
+		return
 	var blink := art.photophore_blink()
 	if blink != Vector2.ZERO:
 		# Dark for a moment every few seconds (fading out and in quickly), each fish in its own rhythm.
@@ -662,6 +675,40 @@ func _draw_photophores() -> void:
 		var radius := maxf(organ.z, PHOTOPHORE_MIN_RADIUS)
 		Glow.draw(_glow, at, radius * 2.0, Color(color, 0.18 * strength * twinkle))
 		Glow.draw(_glow, at, radius, Color(color.lightened(0.25), 0.75 * strength * twinkle))
+		index += 1
+
+
+## A touched jellyfish lights up (FishArt.TOUCH_LIGHTS), fading out over TOUCH_GLOW_S: its whole
+## bell flickering, waves running across it, or its ring of lights flashing round and round.
+func _draw_touch_lights() -> void:
+	var dark := maxf(DayCycle.darkness(), SeaDepth.dark(ground_position))
+	var strength := touch_glow * lerpf(TOUCH_GLOW_DAY, 1.0, dark)
+	var color := art.touch_color()
+	var to_screen := _view_transform()
+	var lights := art.touch_lights(body_length, _swim_phase, 1.0)
+	var middle := Vector2.ZERO
+	var left := INF
+	var right := -INF
+	for light in lights:
+		middle += Vector2(light.x, light.y) / lights.size()
+		left = minf(left, light.x)
+		right = maxf(right, light.x)
+	var index := 0
+	for light in lights:
+		var at := to_screen * Vector2(light.x, light.y)
+		var lit := 1.0
+		match art.touch_glow():
+			FishArt.TouchGlow.FLICKER:
+				lit = 0.6 + 0.4 * sin(_age * 9.0 + index * 2.1)
+			FishArt.TouchGlow.WAVE:
+				var across := (light.x - left) / maxf(right - left, 1.0)
+				lit = 0.2 + 0.8 * pow(maxf(sin(across * TAU * 1.5 - _age * 5.0), 0.0), 2.0)
+			FishArt.TouchGlow.RING:
+				var angle := (Vector2(light.x, light.y) - middle).angle()
+				lit = 0.15 + 0.85 * pow(maxf(cos(angle - _age * 7.0), 0.0), 4.0)
+		var radius := maxf(light.z, PHOTOPHORE_MIN_RADIUS)
+		Glow.draw(_glow, at, radius * 2.0, Color(color, 0.25 * strength * lit))
+		Glow.draw(_glow, at, radius, Color(color.lightened(0.3), 0.8 * strength * lit))
 		index += 1
 
 
