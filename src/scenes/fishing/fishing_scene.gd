@@ -1744,7 +1744,7 @@ func _place_decor() -> void:
 	_gear_shop = GearShopNode.new()
 	_gear_shop.setup(Grid.rect(GEAR_SHOP_CELL, GEAR_SHOP_SIZE))
 	_entities.add_child(_gear_shop)
-	_decor_covers.append(Layers.cover(_gear_shop, _gear_shop.sprite_bounds()))
+	_decor_covers.append_array(_gear_shop.covers())
 
 
 ## Titles and prices are set by _refresh_squares().

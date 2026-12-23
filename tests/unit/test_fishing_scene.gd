@@ -709,6 +709,23 @@ func test_the_wader_goes_behind_a_booth_and_stays_above_the_pads_elsewhere() -> 
 	assert_gt(_wader.z_index, Layers.PAD_TEXT)
 
 
+## The biggest tank moves the "Put in tank" pad up beside the gear shop, whose cover reaches
+## over it: on the pad the wader still stands above it.
+func test_the_wader_stays_above_the_store_pad_beside_the_biggest_tank() -> void:
+	GameState.here().tank.level = DataRegistry.tank_levels.size()
+	_scene._rebuild_from_state()
+	var pad: ActionSquare = _scene.square_by_id("store")
+	_wader.ground_position = pad.ground_center
+	_wader.stop()
+	await wait_process_frames(2)
+	assert_false(_wader.covered)
+	assert_gt(_wader.z_index, Layers.PAD_TEXT)
+	var shop := Grid.rect(Scene.GEAR_SHOP_CELL, Scene.GEAR_SHOP_SIZE)
+	_wader.ground_position = Vector2(shop.get_center().x, shop.position.y - 20.0)
+	await wait_process_frames(2)
+	assert_true(_wader.covered, "just behind the gear shop")
+
+
 ## The "Put in tank" pad stays beside the middle of the tank as it grows north, not at its
 ## south-east corner.
 func test_the_put_in_tank_pad_is_level_with_the_middle_of_the_tank() -> void:

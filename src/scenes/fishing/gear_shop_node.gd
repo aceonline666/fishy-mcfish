@@ -14,6 +14,13 @@ const TEXTURE: Texture2D = preload("res://assets/sprites/props/gear_shop.png")
 const LEFT := Vector2(12.0, 816.0)
 const BOTTOM := Vector2(778.0, 1196.0)
 const RIGHT := Vector2(1179.0, 993.0)
+## The painted building's outline for the wader's covers: the sprite cut into vertical strips of
+## equal width, each from its first opaque row to its last (pixels). One box round the whole
+## sprite would also take in the empty sky over its west end, where the boardwalk runs past it.
+const COVER_STRIPS: Array[Vector2] = [
+	Vector2(255.0, 909.0), Vector2(50.0, 959.0), Vector2(1.0, 1033.0), Vector2(71.0, 1106.0),
+	Vector2(94.0, 1172.0), Vector2(83.0, 1196.0), Vector2(277.0, 1137.0), Vector2(486.0, 1058.0),
+]
 ## The middle of the sign board in the sprite, the slant of the board and the room for the text
 ## between the fish painted at its ends (pixels).
 const SIGN := Vector2(558.0, 177.0)
@@ -45,9 +52,15 @@ func painted(pixel: Vector2) -> Vector2:
 	return position + _origin + pixel * _scale
 
 
-## Where the sprite is drawn, relative to the node.
-func sprite_bounds() -> Rect2:
-	return Rect2(_origin, TEXTURE.get_size() * _scale)
+## What the wader can walk behind: the building's outline (COVER_STRIPS).
+func covers() -> Array[Layers.Cover]:
+	var result: Array[Layers.Cover] = []
+	var strip_width := TEXTURE.get_width() / float(COVER_STRIPS.size())
+	for i in COVER_STRIPS.size():
+		var rows := COVER_STRIPS[i]
+		var top_left := _origin + Vector2(i * strip_width, rows.x) * _scale
+		result.append(Layers.cover(self, Rect2(top_left, Vector2(strip_width, rows.y - rows.x) * _scale)))
+	return result
 
 
 func _notification(what: int) -> void:
