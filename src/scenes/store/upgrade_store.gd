@@ -44,8 +44,7 @@ const WALK_SPEED := 1.5
 ## (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
 ##   spot y   x 1.5    1.6    1.95   3.2    4.4    4.8    6.5
-##    -5.4                          drone                      (drones to the north)
-##    -5.2                                               backpack (baskets to the north, desk to the south)
+##    -5.4                          drone                backpack (drones and baskets to the north, desk to the south)
 ##    -5.1                   tank                              (aquariums to the north)
 ##    -3.5            gear                                     (diving gear to the west)
 ##    -3.1                                 travel              (travel desk further east)
@@ -59,7 +58,7 @@ const ROOM_SIZE := Vector2i(7, 7)
 const PAD_SCALE := 0.8
 const GEAR_SPOT := Vector2(1.6, -3.5)
 const NET_SPOT := Vector2(1.5, -1.6)
-const BACKPACK_SPOT := Vector2(6.5, -5.2)
+const BACKPACK_SPOT := Vector2(6.45, -5.4)
 const DRONE_SPOT := Vector2(4.4, -5.4)
 const TANK_SPOT := Vector2(1.95, -5.1)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
