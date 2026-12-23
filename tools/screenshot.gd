@@ -11,7 +11,7 @@ extends SceneTree
 ## that location and starts there; --at puts the wader on that ground point before the first capture;
 ## --finds=bottle_jurassic_sea,... records those rare finds (Curiosities) first, e.g. to show Dad's
 ## camp (Finale); --gear=3 gives the location's business that diving gear level (to reach deeper
-## zones and the Grotto); --tank=7 gives it that tank level; --grotto opens the Coral Reef's grotto (GrottoScene) before the
+## zones and the Grotto); --tank=7 gives it that tank level; --sellers=3 hires that many sellers (and skips the tutorial, so the "Hire seller" pad shows); --grotto opens the Coral Reef's grotto (GrottoScene) before the
 ## first capture (with --at, the wader's start inside it); --store opens the gear shop (UpgradeStore)
 ## the same way.
 
@@ -28,6 +28,7 @@ var _at := Vector2.INF
 var _finds: PackedStringArray = []
 var _gear := 0
 var _tank := 0
+var _sellers := -1
 var _grotto := false
 var _store := false
 
@@ -53,6 +54,8 @@ func _initialize() -> void:
 			_store = true
 		elif arg.begins_with("--gear="):
 			_gear = arg.trim_prefix("--gear=").to_int()
+		elif arg.begins_with("--sellers="):
+			_sellers = arg.trim_prefix("--sellers=").to_int()
 		elif arg.begins_with("--tank="):
 			_tank = arg.trim_prefix("--tank=").to_int()
 		elif arg.begins_with("--finds="):
@@ -78,6 +81,9 @@ func _run() -> void:
 		root.get_node("GameState").here().gear_level = _gear
 	if _tank > 0:
 		root.get_node("GameState").here().tank.level = _tank
+	if _sellers >= 0:
+		root.get_node("GameState").here().seller_count = _sellers
+		root.get_node("GameState").state.tutorial_step = load("res://src/sim/tutorial.gd").Step.DONE
 	for find_id in _finds:
 		root.get_node("GameState").state.curiosities.append(find_id)
 	var weather := root.get_node("WeatherCycle")

@@ -454,13 +454,14 @@ func _off_obstacles(point: Vector2) -> Vector2:
 func _update_cover() -> void:
 	var figure := Rect2(position + Vector2(-FIGURE_HALF_WIDTH, -FIGURE_HEIGHT), Vector2(FIGURE_HALF_WIDTH * 2.0, FIGURE_HEIGHT))
 	covered = false
+	var layer := Layers.WADER
 	for cover in covers:
 		if cover.sort_y > position.y and cover.bounds.intersects(figure):
 			covered = true
-			break
+			layer = mini(layer, cover.layer)
 	if covered and on_pad.is_valid() and on_pad.call(ground_position):
 		covered = false
-	z_index = Layers.OBJECTS if covered else Layers.WADER
+	z_index = layer if covered else Layers.WADER
 	var under_surface: bool = not covered and swimming and surface_hides.is_valid() and surface_hides.call(figure)
 	_see_through.z_index = Layers.SURFACE if under_surface else Layers.WADER
 	_see_through.visible = covered or under_surface

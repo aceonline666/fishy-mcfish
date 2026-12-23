@@ -171,9 +171,8 @@ func _has_unknown_species(zone: ZoneDef) -> bool:
 		return not _state.species_caught.has(id) and Aquarium.can_ever_hold(site, DataRegistry.species[id]))
 
 
-## Walks up the beach: store what fits (the rest stays in the backpack), sell the tank's fish (by
-## hand until a seller is hired),
-## buy upgrades, and travel on once this location is done.
+## Walks up the beach: store what fits (the rest stays in the backpack), sell the tank's fish by
+## hand, buy upgrades, and travel on once this location is done.
 func _trip() -> void:
 	var site := _state.here()
 	_pass_time(TRIP_OVERHEAD_S)
@@ -181,8 +180,7 @@ func _trip() -> void:
 	# The backpack stays at its beach (Site.backpack), as in the game.
 	site.backpack.assign(site.backpack.filter(func(id: String) -> bool:
 		return Aquarium.store(site, id) == null))
-	# Selling by hand ends once the first seller takes over the player's booth.
-	while site.seller_count == 0 and not Selling.sell_next(_state, site).is_empty():
+	while not Selling.sell_next(_state, site).is_empty():
 		sold += 1
 	_pass_time(sold * SELL_SECONDS)
 	while _buy_cheapest():

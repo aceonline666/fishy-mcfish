@@ -399,25 +399,32 @@ func test_selling_by_hand_takes_one_buyer_at_a_time() -> void:
 	assert_eq(tank.fish.size(), 7, "then the next buyer, after a while")
 
 
-func test_the_first_seller_takes_over_the_players_booth() -> void:
+func test_the_player_still_sells_by_hand_next_to_a_seller() -> void:
 	GameState.here().seller_count = 1
 	GameState.replace_state(GameState.state)
 	await wait_process_frames(1)
-	assert_eq(_scene._booths.size(), 1, "the seller sells at the player's booth")
-	assert_null(_scene.square("sell"), "no more selling by hand")
+	assert_eq(_scene._booths.size(), 2, "the player's booth and the seller's")
+	assert_not_null(_scene.square("sell"), "selling by hand stays")
+	var tank := GameState.here().tank
+	for i in 9:
+		tank.fish.append(TankFish.new("european_sprat"))
 	await _buyers_waiting(4)
+	await wait_until(func() -> bool: return _scene._booths[1] != null, 3.0)
+	assert_not_null(_scene._booths[1], "buyers go to the seller without the player")
+	assert_null(_scene._booths[0], "the player's booth waits for the player")
+	_stand_on("sell")
 	await wait_until(func() -> bool: return _scene._booths[0] != null, 3.0)
-	assert_not_null(_scene._booths[0], "buyers go to the seller there without the player")
+	assert_not_null(_scene._booths[0], "and takes buyers while the player sells there")
 
 
 func test_each_further_seller_has_a_booth_and_the_line_feeds_the_next_free_one() -> void:
 	GameState.here().seller_count = 2
 	GameState.replace_state(GameState.state)
 	await wait_process_frames(1)
-	assert_eq(_scene._booths.size(), 2, "one booth per seller")
+	assert_eq(_scene._booths.size(), 3, "the player's booth and one per seller")
 	await _buyers_waiting(4)
-	await wait_until(func() -> bool: return _scene._booths[0] != null and _scene._booths[1] != null, 3.0)
-	assert_not_null(_scene._booths[1], "the next buyer goes to the second seller")
+	await wait_until(func() -> bool: return _scene._booths[1] != null and _scene._booths[2] != null, 3.0)
+	assert_not_null(_scene._booths[2], "the next buyer goes to the second seller")
 
 
 func test_selling_waits_for_a_buyer_at_the_counter() -> void:
@@ -536,12 +543,12 @@ func test_wader_walks_no_further_up_the_beach_than_the_next_hire_pad() -> void:
 	_scene._sync_shops()
 	_wader.ground_position = Vector2(pad.ground_center.x, Scene.BEACH_TOP)
 	await wait_process_frames(2)
-	assert_almost_eq(_wader.ground_position.y, Grid.rect(Vector2i(0, -8)).position.y, 25.0, "the first seller takes the player's booth")
+	assert_almost_eq(_wader.ground_position.y, Grid.rect(Vector2i(0, -9)).position.y, 25.0, "one row further with a seller")
 	GameState.here().seller_count = 2
 	_scene._sync_shops()
 	_wader.ground_position = Vector2(pad.ground_center.x, Scene.BEACH_TOP)
 	await wait_process_frames(2)
-	assert_almost_eq(_wader.ground_position.y, Grid.rect(Vector2i(0, -9)).position.y, 25.0, "one row further with a second seller")
+	assert_almost_eq(_wader.ground_position.y, Grid.rect(Vector2i(0, -10)).position.y, 25.0, "and another with a second seller")
 
 
 func test_the_booth_line_keeps_the_wader_from_the_buyers() -> void:
@@ -579,10 +586,10 @@ func test_the_pier_reaches_the_next_hire_pad() -> void:
 	assert_true(_scene._boardwalk.area.has_point(pad.ground_center))
 	GameState.here().seller_count = 1
 	_scene._sync_shops()
-	assert_almost_eq(_scene._boardwalk.area.position.y, Grid.rect(Vector2i(0, -8)).position.y, 1.0, "the first seller takes the player's booth")
+	assert_almost_eq(_scene._boardwalk.area.position.y, Grid.rect(Vector2i(0, -9)).position.y, 1.0, "one row further with a seller")
 	GameState.here().seller_count = 2
 	_scene._sync_shops()
-	assert_almost_eq(_scene._boardwalk.area.position.y, Grid.rect(Vector2i(0, -9)).position.y, 1.0, "one row further with a second seller")
+	assert_almost_eq(_scene._boardwalk.area.position.y, Grid.rect(Vector2i(0, -10)).position.y, 1.0, "and another with a second seller")
 
 
 func test_catches_count_towards_charting_their_zone() -> void:
@@ -719,7 +726,8 @@ func test_the_wader_stops_when_the_finger_lifts() -> void:
 
 
 func test_the_wader_goes_behind_a_booth_and_stays_above_the_pads_elsewhere() -> void:
-	_wader.ground_position = Grid.rect(Scene.PLAYER_BOOTH_CELL).position + Vector2(-60.0, -20.0)
+	# Between the "Sell fish" and the "Hire seller" pad: on a pad the wader stays on top.
+	_wader.ground_position = Grid.rect(Scene.PLAYER_BOOTH_CELL).position + Vector2(-60.0, 0.0)
 	_wader.stop()
 	await wait_process_frames(2)
 	assert_true(_wader.covered, "on the pier, just behind the player's booth")
@@ -728,6 +736,38 @@ func test_the_wader_goes_behind_a_booth_and_stays_above_the_pads_elsewhere() -> 
 	await wait_process_frames(2)
 	assert_false(_wader.covered, "on the store pad, in front of the tank")
 	assert_gt(_wader.z_index, Layers.PAD_TEXT)
+
+
+## The booth below the "Hire seller" pad reaches over it on screen: on the pad the wader still
+## stands on top of it, and the cashier next to it stands above it too.
+func test_the_hire_pad_hides_neither_the_wader_nor_the_cashier_next_to_it() -> void:
+	GameState.here().tank.level = 3
+	GameState.here().seller_count = 2
+	GameState.replace_state(GameState.state)
+	await wait_process_frames(1)
+	var pad: ActionSquare = _scene.square("hire_seller")
+	assert_not_null(pad)
+	_wader.ground_position = pad.ground_center + Vector2(60.0, -60.0)
+	_wader.stop()
+	await wait_process_frames(2)
+	assert_gt(_wader.z_index, Layers.PAD_TEXT, "on the pad, by its north-east edge")
+	var cashier: Node2D = _scene._booth_nodes[2]._figure
+	assert_gt(cashier.z_index, Layers.PAD_TEXT, "the last cashier, beside the pad")
+	assert_lt(cashier.z_index, Layers.WADER)
+
+
+## Behind a cashier (and no booth) the wader is sorted in among the cashiers, above the pads.
+func test_the_wader_goes_behind_a_cashier() -> void:
+	GameState.here().seller_count = 1
+	GameState.replace_state(GameState.state)
+	await wait_process_frames(1)
+	var booth: Booth = _scene._booth_nodes[1]
+	# Further east the booth south of the cashier covers the wader's legs too.
+	_wader.ground_position = booth.ground_position + Booth.SELLER_OFFSET + Vector2(-120.0, -60.0)
+	_wader.stop()
+	await wait_process_frames(2)
+	assert_true(_wader.covered, "just behind the cashier")
+	assert_eq(_wader.z_index, Layers.STAFF)
 
 
 ## Fish move on now and then, a school together out of the nearer side; outside their active

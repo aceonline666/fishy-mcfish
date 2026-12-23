@@ -4,25 +4,30 @@ extends RefCounted
 ## things are depth-sorted: what stands further south or east is drawn in front. The wader is on
 ## its own layer above the pads and their texts, except while an object stands in front of it
 ## (Cover): then it is sorted in among the objects, behind that one, and a see-through copy of it
-## shows on its own layer. All layers are below 0, so the HUD, popups and panels (z_index 0)
+## shows on its own layer. The cashiers stand above the pads too, just under the wader. All layers are below 0, so the HUD, popups and panels (z_index 0)
 ## stay in front of the world.
 
 ## The scene's background behind the world: the water colour, the store's wall colour.
-const BACKGROUND := -13
+const BACKGROUND := -14
 ## Sand, sea, seabed, the first buoy line and the drones' dock.
-const FLOOR := -12
+const FLOOR := -13
 ## What stands west of the pier, which runs in front of it: the tank and the sales belt. Nothing
 ## can walk behind them.
-const BEHIND_PIER := -11
+const BEHIND_PIER := -12
 ## The pier, from the water up the beach.
-const PIER := -10
-## The sprites standing on the ground: buildings, the market's backdrop, booths, props, buyers
-## and sellers, and the fish in the sea.
-const OBJECTS := -9
+const PIER := -11
+## The sprites standing on the ground: buildings, the market's backdrop, booths, props, buyers,
+## and the fish in the sea.
+const OBJECTS := -10
 ## The pads' slabs.
-const PADS := -8
+const PADS := -9
 ## The pads' pictures and texts.
-const PAD_TEXT := -7
+const PAD_TEXT := -8
+## The cashiers behind the booths, so the "Hire seller" pad next to them does not hide them. A
+## wader behind a cashier (and nothing else) is sorted in among them here; a cashier drops in among
+## the objects while the wader, sorted in there behind a booth, stands in front of them
+## (Booth.sort_cashier()).
+const STAFF := -7
 ## The wader, its see-through copy and its catch ring.
 const WADER := -6
 ## The water's surface over the deeper zones, where the wader swims below it: the open sea's
@@ -39,14 +44,17 @@ const NIGHT_LIGHTS := -1
 
 
 ## Something on the ground the wader can walk behind: the screen rectangle its sprite covers and
-## the screen y it is depth-sorted by (its node's), both in the coordinates of the node's parent.
+## the screen y it is depth-sorted by (its node's), both in the coordinates of the node's parent,
+## and the layer it is drawn on, where the wader goes while behind it.
 class Cover:
 	var bounds: Rect2
 	var sort_y: float
+	var layer: int
 
-	func _init(cover_bounds: Rect2, cover_sort_y: float) -> void:
+	func _init(cover_bounds: Rect2, cover_sort_y: float, cover_layer: int = OBJECTS) -> void:
 		bounds = cover_bounds
 		sort_y = cover_sort_y
+		layer = cover_layer
 
 
 ## Draws `item` on `layer`, whatever its parent's layer.

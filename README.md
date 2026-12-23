@@ -47,10 +47,10 @@ The shop is not a building: its level gives every booth its look:
   one overfills it (e.g. 127 / 120 L) and the water runs over; then nothing more goes in.
 - **Sell fish** in front of the shop is greyed out ("Empty") while the tank is empty, then sells
   the tank's fish, first in first out, to the buyers lining up there from the start. The shop buys
-  every fish. Each **tank** level adds a booth for one more seller (up to 6, `data/staff.csv`). The
-  first hired seller takes over your booth and the "Sell fish" pad.
-  While you stand on the pad you sell one fish every 2 s at your own booth; one line of buyers
-  feeds the next free booth.
+  every fish. Each **tank** level adds a booth for one more seller (up to 6, `data/staff.csv`),
+  next to your own, which stays yours: while you stand on the pad you sell one fish every 2 s
+  there, three times as fast as a seller, so you can speed up selling when you need coins. One
+  line of buyers feeds the next free booth.
 - **Hire seller**: one seller per free booth, each selling 10 fish a minute,
   also while the game is closed. The tank's water level shows the balance: if it fills up, hire a
   seller; if it runs empty, buy a drone. The drones refill the tank, so this is a
@@ -401,7 +401,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Headlamp fix for the coral reef blue hole didn't seem to work. The wader still has no headlamp sprite. Not reproduced on 2026-12-23: in the PC build the lamp and its beam show in the blue hole with gear 3 and gear 6, in the side and front views. Note where it is missing (phone or PC, which outfit, swimming which way).
+- Bug: When you enter the blue hole (cave at the coral beach level) the wader should always show the "night version" of the sprite which features a headlamp. The light from the lamp is actually showing, but the "day sprite" is used. Not reproduced on 2026-12-23 (PC build, scuba at noon): facing the camera or sideways the lamp sprite shows. Swimming away from the camera (away and back views) the lamp is behind the head and only a thin strap shows, so those views look almost like the day sprite. Note which way the wader swims when it happens, and on which device.
 - Bug when the joystick gets partially frozen still exists on the phone. Minimizing and maximizing the app helps. Could still be a problem with a stuck joystick state. Fixed on 2026-12-23: a touch that reused a lost finger's index let the stick take over its drags (the knob followed a finger elsewhere); the stick now lets go on such a press. If it still happens, note what it looks like (knob stuck off-centre, the wader walking only one way or not at all, HUD buttons dead too).
 - Older and low-RAM devices (next release). 0.12.2 and 1.0.0 freeze on start and then crash on a Galaxy Tab A 9.7 (SM-T550: 1.5 GB RAM, Android 7.1.1, 32-bit, Adreno 306). Measured on a Fairphone 3 (4 GB): about 238 MB in front, of which about 107 MB graphics, about 100 MB native heap (Godot's own `MEMORY_STATIC` about 66 MB) and about 60 MB engine code (`.so`). In order:
   - Cause (found 2026-12-23 with logcat): not memory but the GPU driver. Godot compiled its 3D scene shader at start, and the Adreno 306 shader compiler (`libsc-a3xx.so`) crashed on it in `glLinkProgram` after about 40 s of black screen. Fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`): the patch skips that compile, and the 2D-only build without unused modules shrinks the engine by about 30 MB. A test build (package `.memtest`) starts on the tablet in about 10 s and shows the beach, at about 207 MB PSS. Still to do:

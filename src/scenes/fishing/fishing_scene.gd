@@ -8,7 +8,7 @@ extends Control
 ## its own beach business (GameState.here()): left of the pier the tank and the sales belt, with
 ## the booths in a line up the beach continuing the pier; right of it the gear shop, whose door
 ## leads into the upgrade store (UpgradeStore), and the drones' dock.
-## Hired sellers sell on their own.
+## Hired sellers sell on their own at booths of their own; the player can always sell by hand too.
 ## The World map travels between locations.
 
 ## The spot must be rebuilt: after travelling, loading or starting a new game.
@@ -62,10 +62,9 @@ const SIGHTING_DELAY := 5.0
 ## through the gear shop. A boardwalk (the pier) leads from the water up the beach to the next
 ## "Hire seller" pad; the tank's "Put in tank" pad stands on it, east of the tank, then it is free
 ## of pads up to the booths. The sales booths stand in a line up the beach a column east of the
-## pier, one cell each: the player's first, which the first seller takes over, then one per
-## further seller. Their counters face east, where the buyers come down the beach in one queue; the
-## pads are on their west side, on the pier, where the seller stands: "Sell fish" at the player's
-## booth (gone once a seller has it), "Hire seller" at the next free one. West
+## pier, one cell each: the player's first, then one per seller. Their counters face east, where
+## the buyers come down the beach in one queue; the pads are on their west side, on the pier, where
+## the seller stands: "Sell fish" at the player's booth, "Hire seller" at the next free one. West
 ## of the pier is the tank, a row off the waterline, growing west, then up the beach with its
 ## level (up to 3 x 5 cells), and the sales belt from the tank's back up the beach to the last
 ## booth: a bigger tank leaves less belt, every seller adds a cell. East of the pier, two cells
@@ -73,12 +72,11 @@ const SIGHTING_DELAY := 5.0
 ## tank, half a cell off it and off the water, once the beach has a drone.
 ##
 ##   row   cols 0..1    2               3                  4               5..8
-##   -13                                                                   buyer, queue
-##   -12                belt            pier               seller 6        buyer, queue
+##   -14                                                                   buyer, queue
+##   -13                belt            pier               seller 6        buyer, queue
 ##    ..                belt            pier               ..              buyer, queue
-##    -8                belt            pier, "Hire..."    seller 2        buyer, queue
-##    -7   (tank 7)     belt            pier, "Sell fish"  player booth,   buyer, queue
-##                                                         then seller 1
+##    -8                belt            pier, "Hire..."    seller 1        buyer, queue
+##    -7   (tank 7)     belt            pier, "Sell fish"  player booth    buyer, queue
 ##    -6   (tank 6..7)  belt            pier
 ##    -5   (tank 5..7)  belt            pier
 ##    -4   (tank 3..7)  belt            pier                               . gear shop (6..8)
@@ -86,15 +84,15 @@ const SIGHTING_DELAY := 5.0
 ##    -2                dock (upper     pier                               .
 ##    -1                half: lower)    pier
 ##
-## Not walkable: cols 0..2 rows -13..-3, cols 4..8 rows -13..-5 and col 4 rows -4..-1 (a wall
+## Not walkable: cols 0..2 rows -14..-3, cols 4..8 rows -14..-5 and col 4 rows -4..-1 (a wall
 ## along the pier).
 ##
 ## The sea's zones (data/zones.csv) lie on the grid too, each 4 rows deep: zone 1 rows 0..3,
 ## zone 2 rows 4..7, zone 3 rows 8..11; the open sea's zones 4 and 5 are 6 rows deep and the last
 ## one 8, with no more fish than the others, so the open and the deep sea feel vast and empty.
 const COLUMNS := 9
-## The beach's rows: up to one row of sand above the last booth (six sellers: row -12).
-const BEACH_ROWS := 13
+## The beach's rows: up to one row of sand above the last booth (six sellers: row -13).
+const BEACH_ROWS := 14
 const BEACH_TOP := -BEACH_ROWS * Grid.UNIT
 const SPOT_WIDTH := COLUMNS * Grid.UNIT
 ## How far past the last zone's far end the sea floor ends at the trench's cliff (the water
@@ -171,10 +169,9 @@ const WRECKS: Dictionary[String, Array] = {
 	"coral_reef": ["galleon", Vector2(1080.0, 2400.0)],
 }
 ## The sales booths stand in a line up the beach, a column east of the pier, one cell each: the
-## player's in PLAYER_BOOTH_CELL, which the first seller takes over (selling by hand ends there),
-## then one per further seller north of it. Their pads, a column west of them, stand on the pier.
-## Buyers come in from the east and line up in one queue east of the booths, running up the beach
-## from the first booth; the first in line goes to the next free booth (the player's only while
+## player's in PLAYER_BOOTH_CELL, then one per seller north of it. Their pads, a column west of
+## them, stand on the pier. Buyers come in from the east and line up in one queue east of the
+## booths, running up the beach from the player's booth; the first in line goes to the next free booth (the player's only while
 ## the player stands on the "Sell fish" pad), and each sale sends them off east with a fish.
 const BOOTH_COLUMN := PIER_COLUMN + 1
 const PLAYER_BOOTH_CELL := Vector2i(BOOTH_COLUMN, -PIER_ROWS - 1)
@@ -613,6 +610,7 @@ func _process(delta: float) -> void:
 	_update_covers()
 	move_stick.steer(wader, ground_to_scene, scene_to_ground)
 	wader.simulate(delta, walk_area)
+	_sort_cashiers()
 	_update_gear_shop()
 	_push_out(_tank_area().grow(TANK_MARGIN))
 	_push_out(Grid.rect(BOOTH_LINE_CELL, BOOTH_LINE_SIZE).grow(BOOTH_MARGIN))
@@ -905,21 +903,35 @@ func _rebuild_from_state() -> void:
 	_update_hud()
 
 
-## What the wader can walk behind: the props, the gear shop and the booths. The tank is behind the
-## pier, where nothing can walk behind it.
+## What the wader can walk behind: the props, the gear shop, the booths and their cashiers. The
+## tank is behind the pier, where nothing can walk behind it. On a pad the wader stays on top of
+## it (Wader.on_pad), also where a booth reaches over the pad.
 func _update_covers() -> void:
 	wader.covers = _decor_covers.duplicate()
 	for booth in _booth_nodes:
-		wader.covers.append(Layers.cover(booth, booth.sprite_bounds()))
+		wader.covers.append_array(booth.covers())
 	if _camp != null:
 		wader.covers.append_array(_camp.covers())
+	wader.on_pad = _on_pad
+
+
+## True if a ground point is on a visible pad (Wader.on_pad).
+func _on_pad(ground: Vector2) -> bool:
+	return _squares.any(func(pad: ActionSquare) -> bool: return pad.visible and pad.contains(ground))
+
+
+## The cashiers stand above the pads, but below the wader when it is sorted in among the objects
+## in front of them (Booth.sort_cashier()).
+func _sort_cashiers() -> void:
+	var figure := Rect2(wader.position + Vector2(-Wader.FIGURE_HALF_WIDTH, -Wader.FIGURE_HEIGHT), Vector2(Wader.FIGURE_HALF_WIDTH * 2.0, Wader.FIGURE_HEIGHT))
+	for booth in _booth_nodes:
+		booth.sort_cashier(figure, wader.z_index)
 
 
 ## Ground y of the walkable beach's north edge: the row of the next "Hire seller" pad, or of the
 ## last booth once every seller is hired.
 func _walk_top() -> float:
-	var last := DataRegistry.staff_levels.size()
-	return Grid.rect(_booth_cell(mini(_hire_index(), last - 1))).position.y
+	return Grid.rect(_booth_cell(mini(_hire_index(), DataRegistry.staff_levels.size()))).position.y
 
 
 ## The ground the pier covers: from the water up to the walkable beach's north edge.
@@ -1787,10 +1799,8 @@ func _add_square(square_id: String, kind: ActionSquare.Kind, center: Vector2) ->
 func _refresh_squares() -> void:
 	var site := GameState.here()
 	square_by_id("store").title = tr("Put in tank")
-	# The player sells by hand only until the first cashier takes over their booth.
-	var sell := square_by_id("sell")
-	sell.title = tr("Sell fish")
-	sell.visible = site.seller_count == 0
+	# The player can always sell by hand at their own booth, quicker than a seller.
+	square_by_id("sell").title = tr("Sell fish")
 	var hire := square_by_id("hire_seller")
 	hire.ground_center = _booth_pad_center(_hire_index())
 	hire.position = Iso.to_screen(hire.ground_center)
@@ -1996,8 +2006,8 @@ func _complete_purchase(target: ActionSquare) -> void:
 
 #region Shops
 
-## Shows the booths at the shop's level and the belt up to the last one: the player's booth until
-## the first seller is hired, who takes it over, then a booth per seller.
+## Shows the booths at the shop's level and the belt up to the last one: the player's booth, then
+## a booth per seller.
 func _sync_shops() -> void:
 	var site := GameState.here()
 	if _belt != null:
@@ -2019,15 +2029,14 @@ func _sync_shops() -> void:
 		_booths.append(null)
 	# The booths form one row: the last one closes it at the north end.
 	for booth in _booth_nodes:
-		booth.is_player = booth == _booth_nodes[0] and site.seller_count == 0
 		booth.is_last = booth == _booth_nodes[-1]
 	_move_queue()
 
 
 ## A seller sold a fish: coins pop up at the shop and the buyer at a seller's booth leaves with it.
 func _on_fish_sold_by_seller(_species_id: String, price: float) -> void:
-	var at_booth := 0
-	for booth in _booths.size():
+	var at_booth := 1
+	for booth in range(1, _booths.size()):
 		if _booths[booth] != null and _booths[booth].is_waiting():
 			at_booth = booth
 			break
@@ -2066,9 +2075,8 @@ func _update_customers(delta: float) -> void:
 	for booth in _booths.size():
 		if _queue.is_empty() or not _queue[0].is_waiting():
 			return
-		# The player's booth only takes buyers while the player is there to sell (until a seller
-		# takes it over).
-		if _booths[booth] != null or (booth == 0 and GameState.here().seller_count == 0 and _current_square != _sell_square):
+		# The player's booth only takes buyers while the player is there to sell.
+		if _booths[booth] != null or (booth == 0 and _current_square != _sell_square):
 			continue
 		var buyer: Customer = _queue.pop_front()
 		buyer.move_to(_booth_spot(booth))
@@ -2106,15 +2114,14 @@ func _queue_x() -> float:
 	return Grid.rect(PLAYER_BOOTH_CELL).end.x + QUEUE_OFFSET
 
 
-## How many booths stand: the player's, which the first seller takes over, then one per seller.
+## How many booths stand: the player's, then one per seller.
 func _booth_count() -> int:
-	return maxi(1, GameState.here().seller_count)
+	return 1 + GameState.here().seller_count
 
 
-## Booth index of the "Hire seller" pad: the next booth to be built (the first seller takes over
-## the player's booth, so it starts at 1).
+## Booth index of the "Hire seller" pad: the next booth to be built.
 func _hire_index() -> int:
-	return maxi(1, GameState.here().seller_count)
+	return _booth_count()
 
 
 ## Centre of the pad on the seller's side of booth `index` (which need not be built yet).
