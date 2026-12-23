@@ -93,6 +93,7 @@ const PADDLE_SHAPES: Dictionary[String, Array] = {
 	"plesiosaurus": [Vector2(0.47, 0.42), Vector2(0.26, 0.42), 0.37, Vector2(0.0, 0.6), 0.6],
 	"liopleurodon": [Vector2(0.52, 0.56), Vector2(0.28, 0.5), 0.4, Vector2(0.0, 0.7), 0.7],
 	"metriorhynchus": [Vector2(0.6, 0.72), Vector2(0.3, 0.68), 0.45, Vector2(0.15, 0.72), 0.8],
+	"pliosaurus_funkei": [Vector2(0.58, 0.5), Vector2(0.33, 0.47), 0.45, Vector2(0.0, 0.7), 0.7],
 }
 const PADDLE_DEFAULT_SHAPE: Array = [Vector2(0.62, 0.55), Vector2(0.2, 0.55), 0.38]
 ## Turtles: each flipper on its own, as a band from its shoulder (where it joins the body) to its
