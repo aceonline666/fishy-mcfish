@@ -2,7 +2,7 @@ class_name StoreRoom
 extends Node2D
 ## The gear shop's room: a plank floor and the two back walls (north and west), crammed with the
 ## displays and the shop's clutter, the front walls left open so the room can be seen into. One
-## painting (art_source/store/room_sprite_prompt.md, fifth version: shop_room_v5.png, brought in by
+## painting (art_source/store/room_sprite_prompt.md, sixth version: shop_room_v6.png, brought in by
 ## tools/import_store_art.py), scaled
 ## so its floor covers the room's cells. What stands on the open floor is cut out of it as well
 ## (tools/cut_store_props.py) and put back over it by UpgradeStore, so the wader can walk behind
@@ -10,11 +10,11 @@ extends Node2D
 
 const TEXTURE: Texture2D = preload("res://assets/sprites/props/store_room.png")
 ## The floor's left, front (bottom) and right corner in the painting.
-const FLOOR_LEFT := Vector2(3.0, 514.0)
-const FLOOR_FRONT := Vector2(737.0, 871.0)
-const FLOOR_RIGHT := Vector2(1425.0, 517.0)
+const FLOOR_LEFT := Vector2(2.0, 553.0)
+const FLOOR_FRONT := Vector2(712.0, 912.0)
+const FLOOR_RIGHT := Vector2(1424.0, 552.0)
 ## The painted doormat, in cells from the room's north-west corner (measured on the painting).
-const MAT := Rect2(2.42, 6.4, 1.05, 0.6)
+const MAT := Rect2(2.45, 6.22, 1.57, 0.78)
 
 ## The floor, in ground units.
 var room := Rect2()

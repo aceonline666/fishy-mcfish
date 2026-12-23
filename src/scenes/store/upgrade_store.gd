@@ -36,38 +36,38 @@ const WALK_SPEED := 1.5
 
 #region Layout (on the layout grid, Grid; the front wall with the door is at row 0)
 ## The room covers whole cells of the layout grid (Grid), given by the cell at its north-west
-## corner. The wader keeps one cell off the back walls (north and west); the displays painted
-## along them stand further out in places (the last SOLIDS). The pads are smaller than on the beach
-## (PAD_SCALE) and off the cell grid, with about 0.6 cells of open floor between them and around
-## the props (PROPS), so the wader can walk between them without stepping on one. Their spots are
-## their middles, in cells. The doormat at the front (StoreRoom.MAT) leads out; the two travel
-## pads stand by the travel desk.
+## corner. The wader keeps one cell off the back walls (north and west), where the displays are
+## painted; the aquarium stand reaches a little further out (SOLIDS). The pads are smaller than on
+## the beach (PAD_SCALE) and off the cell grid, each in front of its display, with open floor
+## between them and around the travel desk (PROPS), so the wader can walk between them without
+## stepping on one. Their spots are their middles, in cells. The doormat at the front
+## (StoreRoom.MAT) leads out; the two travel pads stand by the travel desk.
 ##
-##   spot y   x 1.6    2.0    2.6    3.0    3.85     5.35   5.5    6.5    6.55
-##    -5.2                                         drone                      (drones to the north)
-##    -4.6                   tank                                         backpack (baskets to the north)
-##    -3.0            gear                (pile)
-##    -2.7                                                travel              (travel desk to the east)
-##    -1.5     net
-##    -1.3                         entry
-##    -0.6                                                       back         (south-east corner)
-##    -0.3                         mat (EXIT)
+##   spot y   x 1.5    1.6    1.95   3.2    4.4    5.3    6.0    6.5
+##    -5.4                          drone         backpack     (drones and baskets to the north)
+##    -5.1                   tank                              (aquariums to the north)
+##    -3.5            gear                                     (diving gear to the west)
+##    -3.0                                        travel       (travel desk to the east)
+##    -1.6     net                                             (landing nets to the west)
+##    -1.4                                 entry
+##    -0.75                                              back  (south of the travel desk)
+##    -0.4                                 mat (EXIT)
 const ROOM_CELL := Vector2i(0, -7)
 const ROOM_SIZE := Vector2i(7, 7)
 ## The pads' size, as a share of the beach's (ActionSquare.SIZE).
 const PAD_SCALE := 0.8
-const GEAR_SPOT := Vector2(2.0, -3.0)
-const NET_SPOT := Vector2(1.6, -1.5)
-const BACKPACK_SPOT := Vector2(6.55, -4.55)
-const DRONE_SPOT := Vector2(5.35, -5.2)
-const TANK_SPOT := Vector2(2.6, -4.6)
+const GEAR_SPOT := Vector2(1.6, -3.5)
+const NET_SPOT := Vector2(1.5, -1.6)
+const BACKPACK_SPOT := Vector2(6.0, -5.4)
+const DRONE_SPOT := Vector2(4.4, -5.4)
+const TANK_SPOT := Vector2(1.95, -5.1)
 ## Travel to the next beach: unlocks it (paying its fee, once its goal is reached) and goes there.
 ## The other way is the World map on the beach.
-const TRAVEL_SPOT := Vector2(5.5, -2.7)
+const TRAVEL_SPOT := Vector2(5.3, -3.0)
 ## Travel back to the previous beach, free (it is open already).
-const TRAVEL_BACK_SPOT := Vector2(6.5, -0.6)
+const TRAVEL_BACK_SPOT := Vector2(6.5, -0.75)
 ## The wader comes in here, just north of the doormat.
-const ENTRY := Vector2(3.0, -1.3) * Grid.UNIT
+const ENTRY := Vector2(3.2, -1.4) * Grid.UNIT
 ## Show the layout grid over the room, to lay things out.
 const SHOW_GRID := false
 ## What stands on the open floor, cut out of the room's painting (tools/cut_store_props.py) and
@@ -75,20 +75,13 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
-	["store_pile.png", Vector2(585.0, 427.0), Vector2(3.85, -3.0)],
-	["store_travel_desk.png", Vector2(796.0, 582.0), Vector2(6.6, -2.8)],
-	["store_baskets.png", Vector2(1185.0, 480.0), Vector2(6.65, -5.55)],
+	["store_travel_desk.png", Vector2(822.0, 555.0), Vector2(6.6, -3.0)],
 ]
-## The ground the wader cannot walk into, in cells (x, y, width, depth): under the props, and
-## where the displays painted along the back walls stand out into the room (the last three:
-## the diving suit, the stack of tanks, and the rope and shelves on the north wall).
+## The ground the wader cannot walk into, in cells (x, y, width, depth): under the travel desk, and
+## the front of the aquarium stand.
 const SOLIDS: Array[Rect2] = [
-	Rect2(3.225, -3.65, 1.25, 1.3),
-	Rect2(6.2, -4.0, 0.8, 2.4),
-	Rect2(6.3, -6.0, 0.7, 0.85),
-	Rect2(1.0, -3.7, 0.45, 1.2),
-	Rect2(1.0, -6.0, 1.0, 2.1),
-	Rect2(2.0, -6.0, 2.0, 0.4),
+	Rect2(6.15, -4.0, 0.85, 2.0),
+	Rect2(1.3, -6.0, 1.3, 0.15),
 ]
 #endregion
 

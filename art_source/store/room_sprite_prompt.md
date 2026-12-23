@@ -280,3 +280,56 @@ to the walls than in the fourth version. The pile of crates in the middle is the
 `shop_full_room.png` (second version), with its floor keyed out.
 The signpost on the travel desk was painted out afterwards (floor cloned from further up the same
 planks), because the basket pad's label in front of it hid it half.
+
+## Sixth version: a new start, thin outlines and a trashy shack (2026-12-23)
+
+The versions three to five were each asked in the chat that held the one before, so the outlines
+grew thicker every round and AI mistakes stayed (a muddled drone stack, the painted-out
+signpost, floorboards that did not run on, a blur where the sign was). This one starts from
+nothing of the old room: a fresh chat, and two images built for it:
+
+1. `room_layout_guide.png` (`python tools/make_room_guide.py art_source/store`): a new layout
+   plan, each display in front of its pad (`DISPLAYS`), the middle pile dropped.
+2. A style and contents sheet (not kept; build it again from the sprites): the gear shop from
+   outside (`art_source/buildings/gear_shop.png`, the style and outline weight) on the left, on
+   the right the game's own drones (`drone_1..6`), gear (`gear_1..6`), landing nets (`net_1..4`),
+   baskets (`basket_1..3`), glass tanks (`tank_1..2`) and the wader (one frame of
+   `wader_front.png`). Both shrunk to 1152 x 768.
+
+```
+Game sprite for a cozy mobile idle game about catching and selling fish at a beach: the INSIDE of the small fishing gear shop on the beach, as a cut-away room.
+
+Image 1 is the LAYOUT PLAN. Follow it exactly: a square wooden floor of 7 x 7 cells seen in strict 2:1 isometric projection (edges rise 1 px for every 2 px across, verticals vertical, no perspective), only the two back walls (green = left wall, blue = right wall), the two front sides open with no wall, a floor slab about 16 px thick along the open front edges. Canvas 1536 x 1024 px; floor corners back (768, 250), right (1468, 600), front (768, 950), left (68, 600); wall tops (68, 420), (768, 70), (1468, 420). The coloured boxes only mark where things stand and how big they are; do not draw the boxes, the grid or any of the guide's colours.
+
+Image 2 is the STYLE and the CONTENTS. Left: the same shop from outside: copy its painted cartoon style, palette, blue plank walls, warm wood and light direction, and its OUTLINE WEIGHT: thin to medium dark outlines, never thick or bold. Right: the game's own drones, diving gear, landing nets, baskets, glass tanks and the player character; the things in the shop are these, drawn the same way.
+
+SCALE: the CYAN post in Image 1 is exactly the height of the player character (bottom right of Image 2). A diving suit is as tall as the post, a barrel reaches its hip, a crate its knee, the travel desk its waist.
+
+What stands where (the ORANGE boxes, each no bigger than its box):
+- Left wall, back box: a wooden rack with the diving gear from Image 2 hanging and standing on it: yellow chest waders, a snorkel mask, yellow scuba tanks, a black rebreather, the orange diving suit with its round brass helmet.
+- Left wall, front box: a rack (or a barrel) of landing nets like those in Image 2, handles up.
+- Right wall, left box: two or three empty glass aquarium tanks on low wooden stands, like the tanks in Image 2.
+- Right wall, middle box: a low wooden dock shelf with four or five of the drones from Image 2 sitting side by side in a neat row, each drone whole and clearly separate, their nets hanging below.
+- Right back corner: a stack of three woven baskets like those in Image 2.
+- The PURPLE box: a low wooden travel desk with a globe, a few brochures and an old suitcase with travel stickers leaning against it.
+- The BROWN rectangle: a woven doormat lying flat at the front-left edge, with the word EXIT woven into it in darker brown, following its perspective.
+
+The shop is a cheap, TRASHY, much-used beach shack, not a clean showroom:
+- The floor is weathered, uneven planks of slightly different widths and shades, with knots, cracks, nail heads, worn paths, water stains, scuffs, sand trodden in and drifted into the corners; it must still read as one floor, with no squares, tiles, rugs or markings on it.
+- The walls are blue planks like the outside, with peeling paint, patched boards and a few stains. Hanging on them, small and sparse: a coil of rope, a few floats on a string, a life ring, a lantern, a faded chart, a fishing rod or two.
+- At the foot of the walls between the displays: a few battered crates, a bucket, a sack, a mop, some junk.
+- All the middle of the room is open floor, nothing standing or lying there. Along the open front edges nothing tall.
+
+Do not draw: front walls, a ceiling or roof, people, any text other than EXIT on the mat, the guide's boxes, the cyan post, grid lines, a border. One room only, nothing cropped.
+
+OUTPUT: a PNG with a real transparent background: every pixel outside the room alpha 0, no checkerboard, no backdrop, no glow.
+```
+
+Result: `shop_room_v6.png`, with real transparency, thin outlines, a worn and sandy plank floor,
+the drones whole in a row on a shelf. Its floor is a true 2:1 diamond; the rim's outer top
+corners left (57, 614), front (767, 973), right (1479, 613) are the room's cells. It did not
+follow the plan exactly (the diving gear rack fills the back half of the west wall, the nets
+stand in a barrel by the door, the aquariums and drones sit along the north wall), so the pads
+moved in front of their displays (`UpgradeStore`, `PADS` in the guide tool). The baskets stand
+in the north-east corner, out of the wader's reach, so only the travel desk is cut out as a prop
+(`tools/cut_store_props.py`); the pile and the basket stack sprites are gone.

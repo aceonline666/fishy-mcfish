@@ -12,7 +12,8 @@ extends SceneTree
 ## --finds=bottle_jurassic_sea,... records those rare finds (Curiosities) first, e.g. to show Dad's
 ## camp (Finale); --gear=3 gives the location's business that diving gear level (to reach deeper
 ## zones and the Grotto); --tank=7 gives it that tank level; --grotto opens the Coral Reef's grotto (GrottoScene) before the
-## first capture (with --at, the wader's start inside it).
+## first capture (with --at, the wader's start inside it); --store opens the gear shop (UpgradeStore)
+## the same way.
 
 const SETTLE_SECONDS := 1.5
 const DRAG_FRAMES := 150
@@ -28,6 +29,7 @@ var _finds: PackedStringArray = []
 var _gear := 0
 var _tank := 0
 var _grotto := false
+var _store := false
 
 
 func _initialize() -> void:
@@ -47,6 +49,8 @@ func _initialize() -> void:
 			_location = arg.trim_prefix("--location=")
 		elif arg == "--grotto":
 			_grotto = true
+		elif arg == "--store":
+			_store = true
 		elif arg.begins_with("--gear="):
 			_gear = arg.trim_prefix("--gear=").to_int()
 		elif arg.begins_with("--tank="):
@@ -84,9 +88,15 @@ func _run() -> void:
 	if _grotto:
 		root.find_children("FishingScene", "", true, false)[0].emit_signal("grotto_requested")
 		await create_timer(SETTLE_SECONDS).timeout
+	if _store:
+		root.find_children("FishingScene", "", true, false)[0].emit_signal("store_requested")
+		await create_timer(SETTLE_SECONDS).timeout
 	if _at != Vector2.INF:
-		var wader: Node2D = root.find_children("Wader", "", true, false)[0] if not _grotto \
-				else root.find_children("*", "GrottoScene", true, false)[0].get("wader")
+		var wader: Node2D = root.find_children("Wader", "", true, false)[0]
+		if _grotto:
+			wader = root.find_children("*", "GrottoScene", true, false)[0].get("wader")
+		elif _store:
+			wader = root.find_children("*", "UpgradeStore", true, false)[0].get("wader")
 		wader.set("ground_position", _at)
 		wader.position = Iso.to_screen(_at)
 		await create_timer(SETTLE_SECONDS).timeout

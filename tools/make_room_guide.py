@@ -64,19 +64,21 @@ def shapes() -> list:
 
 
 # Pads' middles (UpgradeStore *_SPOT), in cells east and south of the back corner (ground cell x,
-# y + 7): tank, market, drone at the back; gear and net on the west side; backpack in the middle;
-# travel on and travel back by the travel desk. Pads are 0.72 cells wide, at least 0.6 cells
-# apart and off the displays. Not drawn: the painting keeps this floor plain.
-PADS = [(1.75, 2.0), (3.5, 1.75), (5.0, 1.75), (1.75, 3.5), (1.75, 5.25), (3.5, 3.5), (5.0, 4.4), (5.0, 6.0)]
+# y + 7): tank and drone at the back, the backpack on the open east side, gear and net on the west
+# side, travel on and travel back by the travel desk; moved to the sixth painting, in front of its
+# displays. Not drawn: the painting keeps this floor plain.
+PADS = [(1.95, 1.9), (4.4, 1.6), (6.0, 1.6), (1.6, 3.5), (1.5, 5.4), (5.3, 4.0), (6.5, 6.25)]
 MAT = (3.1, 6.6)
-# Displays: footprint middle, footprint size (cells) and height (px): the gear rack and the net
-# barrel on the west wall, the aquarium tanks in the back corner, the drone pile in the right
-# back corner, the basket stack on the open east side, the market stall on the north wall.
-DISPLAYS = [((0.5, 3.4), (0.8, 1.0), 150), ((0.5, 5.3), (0.8, 0.9), 110), ((0.6, 0.5), (1.0, 0.8), 120),
-            ((6.5, 0.6), (0.8, 0.9), 70), ((6.55, 2.2), (0.8, 0.9), 70), ((3.5, 0.45), (1.6, 0.7), 110)]
-# The travel agency (purple): a low desk with a globe and a little signpost on the open east side,
-# beside the two travel pads.
-AGENCY_DESK = ((6.55, 5.2), (0.8, 1.6), 70)
+# Displays (sixth version), each beside its pad: footprint middle, footprint size (cells) and
+# height (px). The aquarium tanks on the north wall behind the tank pad, the drones on their dock
+# shelf on the north wall behind the drone pad, the basket stack in the right back corner beside
+# the backpack pad, the rack of diving gear and the rack of landing nets on the west wall beside
+# the gear and net pads.
+DISPLAYS = [((2.6, 0.5), (1.6, 0.8), 100), ((4.9, 0.5), (1.4, 0.8), 90), ((6.55, 0.9), (0.8, 1.0), 60),
+            ((0.5, 4.0), (0.8, 1.4), 130), ((0.5, 5.6), (0.8, 0.9), 100)]
+# The travel agency (purple): a low desk with a globe on the open east side, between the two
+# travel pads.
+AGENCY_DESK = ((6.55, 4.6), (0.8, 1.4), 60)
 # The wader's height at the door (cyan), for scale: 216 screen px in the game, where a cell edge is
 # 190 px; here a cell edge is 112 px.
 PERSON = ((3.1, 5.6), (0.3, 0.3), 127)
