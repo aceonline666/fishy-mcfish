@@ -180,6 +180,10 @@ func _show_curio_detail(find_id: String) -> void:
 	_detail_unknown.hide()
 	_detail_size.hide()
 	_detail_size_caption.hide()
+	# The species' lines stay hidden: a find has no value, activity or drone limit.
+	_detail_value.hide()
+	_detail_activity.hide()
+	_detail_no_drones.hide()
 	_detail_texture.texture = Curiosities.texture(find_id)
 	_detail_texture.modulate = Color.WHITE if known else Color(0.0, 0.0, 0.0, 0.55)
 	_detail_texture.show()

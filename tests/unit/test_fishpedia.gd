@@ -71,6 +71,17 @@ func test_details_hide_facts_of_undiscovered_species() -> void:
 	assert_string_contains(_book._detail_fun_fact.text, "rock crevices")
 
 
+func test_curiosity_page_drops_the_species_lines() -> void:
+	_book.open()
+	GameState.record_catch("blue_whale")
+	_book._show_detail(DataRegistry.species["blue_whale"])
+	assert_true(_book._detail_no_drones.visible)
+	_book._show_curio_detail(Curiosities.all_ids()[0])
+	assert_false(_book._detail_no_drones.visible)
+	assert_false(_book._detail_activity.visible)
+	assert_false(_book._detail_value.visible)
+
+
 func test_orders_species_by_first_zone_then_smallest_first() -> void:
 	for id: String in ["european_plaice", "atlantic_mackerel", "lumpsucker", "european_sprat"]:
 		GameState.record_catch(id)
