@@ -209,6 +209,8 @@ CREATURES = [
     ("antarctic_glass_squid", "ceph", "a deep-sea glass squid: a long, almost transparent, barrel-shaped mantle with a few reddish-brown spots, a pair of small rounded fins at its tip, big eyes, short arms and two long thin tentacles"),
     ("antarctic_dragonfish", "fish", "a slim, scaleless Antarctic dragonfish, olive-grey with darker bands, a long flat duck-bill snout, big eyes on top of the head, a long low dorsal and anal fin, a small rounded tail fin"),
     ("antarctic_jellyfish", "jelly", "a golden-yellow bell with darker radial lines, frilly cream oral arms and long fine tentacles hanging from the rim"),
+    ("sailfish", "fish", "an Indo-Pacific sailfish: a slender, dark blue fish with a silvery belly, rows of pale blue spots and stripes on the flank, a long thin round spear-like bill, a big eye, a huge sail-like dorsal fin raised along almost the whole back, dark blue with black spots and taller than the body is deep, long thin pelvic fins hanging below the chest, a big deep-forked crescent tail"),
+    ("black_marlin", "fish", "a black marlin: a big, heavy, powerful fish, dark slate-blue above and silvery-white below, a long round spear-like bill, a big eye, a low short dorsal fin (lower than the body is deep) with a pointed front, stiff sickle-shaped pectoral fins held straight out sideways and down (they cannot fold), a big deep-forked crescent tail with keels on the tail root"),
 ]
 
 

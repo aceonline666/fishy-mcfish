@@ -50,11 +50,11 @@ const CURRENT_PULL := 1.0
 ## How far past the downstream end of its water a fish is out of view, plus half its length: the
 ## same distance new fish start off-stage (FishingScene._spawn_group).
 const SWEPT_AWAY_MARGIN := 150.0
-## Species that leap out of the water now and then, in an arc over the surface: the dolphin, and
-## the orca and great whales breaching.
+## Species that leap out of the water now and then, in an arc over the surface: the dolphin, the
+## sailfish and the black marlin, and the orca and great whales breaching.
 const LEAPERS: Array[String] = [
 	"common_bottlenose_dolphin", "orca", "humpback_whale", "southern_right_whale", "sperm_whale",
-	"blue_whale",
+	"blue_whale", "sailfish", "black_marlin",
 ]
 ## Flying squid (Ommastrephidae): chased, they jet out of the water and glide low and fast over the
 ## surface with fins and arms spread, then dive back in; the whole school takes off together

@@ -1818,6 +1818,18 @@ msgstr "Antarktische Qualle"
 msgid "Small amphipods often ride on its golden bell and help themselves to the food it catches."
 msgstr "Kleine Flohkrebse reiten oft auf ihrem goldenen Schirm und bedienen sich an der Beute, die sie fängt."
 
+msgid "Indo-Pacific sailfish"
+msgstr "Indopazifischer Fächerfisch"
+
+msgid "It raises its huge sail-like fin to herd sardines into a tight ball, then slashes through them with its bill."
+msgstr "Er stellt seine riesige, segelartige Rückenflosse auf, treibt damit Sardinen zu einem dichten Schwarm zusammen und schlägt dann mit seinem Schwert hindurch."
+
+msgid "Black marlin"
+msgstr "Schwarzer Marlin"
+
+msgid "Often called the fastest fish in the sea: one hooked marlin pulled the line off the reel at well over 100 km/h."
+msgstr "Gilt oft als schnellster Fisch des Meeres: Ein Marlin am Haken zog die Schnur mit weit über 100 km/h von der Rolle."
+
 msgid "Seller 5"
 msgstr "Verkäufer 5"
 
