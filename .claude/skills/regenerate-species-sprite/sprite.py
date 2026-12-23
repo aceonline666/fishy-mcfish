@@ -192,7 +192,9 @@ def take(species_id: str) -> None:
     subprocess.run([sys.executable, "tools/extract_species_views.py", species_id], check=True)
     CHECK.mkdir(parents=True, exist_ok=True)
     Image.open(dest).convert("RGB").resize((768, 512)).save(CHECK / "preview.jpg")
-    parts = [Image.open(SPRITES / f"{species_id}_{n}.png").convert("RGBA") for n in ("body", "tail")]
+    # Creatures without a cut tail (wave swimmers, jellyfish, ...) have no tail image.
+    parts = [Image.open(SPRITES / f"{species_id}_{n}.png").convert("RGBA") for n in ("body", "tail")
+             if (SPRITES / f"{species_id}_{n}.png").exists()]
     sheet = Image.new("RGBA", (sum(p.width for p in parts) + 30, max(p.height for p in parts)), (200, 40, 40, 255))
     x = 0
     for part in parts:
