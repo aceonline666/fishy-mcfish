@@ -242,6 +242,11 @@ const CREDITS_DELAY := 1.0
 #endregion
 
 const SPAWN_INTERVAL_S := 0.8
+## Fish move on now and then, so a zone does not fill up with fish the player cannot catch (too
+## big for the tank) and day fish do not linger into the night: on average after this many
+## seconds, and after LEAVE_OFF_HOURS_S outside their active time (SpeciesDef.active).
+const LEAVE_AFTER_S := 240.0
+const LEAVE_OFF_HOURS_S := 40.0
 ## How fast the headlamp's spotlight turns after the wader (share per second) and fades in or out.
 const LIGHT_TURN := 4.0
 const LIGHT_FADE := 1.5
@@ -663,6 +668,7 @@ func _process(delta: float) -> void:
 		_spawn_timer -= delta
 		if _spawn_timer <= 0.0:
 			_spawn_timer = SPAWN_INTERVAL_S
+			_send_fish_away(SPAWN_INTERVAL_S)
 			_refill_zones()
 
 
@@ -1302,6 +1308,26 @@ func _add_outside_fish() -> void:
 				fish.set_water_colors(location.shallow_color, location.deep_color, FLOOR_STRENGTH)
 				_entities.add_child(fish)
 				_outside_fish.append(fish)
+
+
+## Lets fish move on (LEAVE_AFTER_S, LEAVE_OFF_HOURS_S): each one staying has its chance over the
+## last `seconds`; its school goes with it, out of the nearer side of their water. In a current
+## (CURRENTS) the fish drift out anyway.
+func _send_fish_away(seconds: float) -> void:
+	var off_hours := SpeciesDef.Active.DAY if DayCycle.darkness() > 0.5 else SpeciesDef.Active.NIGHT
+	for fish in _fish:
+		if fish.leaving != 0.0 or fish.current != Vector2.ZERO or fish.is_held():
+			continue
+		var stay := LEAVE_OFF_HOURS_S if fish.species.active == off_hours else LEAVE_AFTER_S
+		if rng.randf() >= seconds / stay:
+			continue
+		var side := signf(fish.ground_position.x - fish.area.center().x)
+		if side == 0.0:
+			side = 1.0
+		for other in _fish:
+			var near := other.ground_position.distance_to(fish.ground_position) < SwimmingFish.SCHOOL_RADIUS
+			if other == fish or (near and other.species == fish.species and other.leaving == 0.0 and not other.is_held()):
+				other.leaving = side
 
 
 ## Tops up one zone that is short of fish, swimming in from the side.

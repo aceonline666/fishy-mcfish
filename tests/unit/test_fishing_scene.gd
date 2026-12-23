@@ -709,6 +709,27 @@ func test_the_wader_goes_behind_a_booth_and_stays_above_the_pads_elsewhere() -> 
 	assert_gt(_wader.z_index, Layers.PAD_TEXT)
 
 
+## Fish move on now and then, a school together out of the nearer side; outside their active
+## time they go much sooner.
+func test_fish_move_on_and_a_school_leaves_together() -> void:
+	DayCycle.override_hour = 12.0
+	var middle: Vector2 = _scene._zone_areas[1].center()
+	var left: SwimmingFish = _scene._spawn_fish_in(1, "atlantic_herring", middle + Vector2(-60.0, 0.0), 0.0)
+	var right: SwimmingFish = _scene._spawn_fish_in(1, "atlantic_herring", middle + Vector2(40.0, 0.0), 0.0)
+	_scene._send_fish_away(Scene.LEAVE_AFTER_S)
+	assert_ne(left.leaving, 0.0)
+	assert_eq(right.leaving, left.leaving, "the school goes one way")
+
+	DayCycle.override_hour = 23.0
+	var night_fish: SwimmingFish = _scene._spawn_fish_in(0, "conger_eel", _scene._zone_areas[0].center(), 0.0)
+	var day_fish: SwimmingFish = _scene._spawn_fish_in(0, "lesser_sand_eel", _scene._zone_areas[0].center() + Vector2(900.0, 0.0), 0.0)
+	# Over LEAVE_OFF_HOURS_S the day fish surely goes; the night fish only with a chance of 1 in 6.
+	_scene.rng.seed = 1
+	_scene._send_fish_away(Scene.LEAVE_OFF_HOURS_S)
+	assert_ne(day_fish.leaving, 0.0, "a day fish at night leaves soon")
+	assert_eq(night_fish.leaving, 0.0, "a night fish stays")
+
+
 ## The biggest tank moves the "Put in tank" pad up beside the gear shop, whose cover reaches
 ## over it: on the pad the wader still stands above it.
 func test_the_wader_stays_above_the_store_pad_beside_the_biggest_tank() -> void:

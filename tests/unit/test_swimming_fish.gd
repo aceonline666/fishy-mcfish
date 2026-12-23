@@ -68,6 +68,24 @@ func test_a_current_sweeps_fish_out_downstream() -> void:
 	assert_true(area.contains(kept.ground_position, -300.0), "turned back")
 
 
+## A fish moving on swims out of the side it leaves by, even heading the other way, and is let go
+## once out of view.
+func test_a_leaving_fish_swims_out_of_its_side() -> void:
+	seed(1)
+	var area := PlayArea.new(Rect2(0.0, 0.0, 1000.0, 1000.0))
+	var fish: SwimmingFish = autofree(SwimmingFish.new())
+	fish.setup(FishArt.for_species(DataRegistry.species["atlantic_mackerel"]), DataRegistry.zones[0], area, Vector2(300.0, 500.0), 0.0)
+	fish.leaving = -1.0
+	var school: Array[SwimmingFish] = []
+	for i in 900:
+		fish.simulate(1.0 / 30.0, Vector2(0.0, -9000.0), 1.0, school)
+		if fish.swept_away():
+			break
+	assert_true(fish.swept_away())
+	assert_lt(fish.ground_position.x, area.rect.position.x)
+	assert_true(fish.ground_position.y > 0.0 and fish.ground_position.y < 1000.0, "kept to its depth")
+
+
 ## Simulates `seconds` with the wader far away; returns the highest leap seen and the splashes.
 func _leaps(fish: SwimmingFish, seconds: float) -> Dictionary:
 	var result := {"peak": 0.0, "splashes": 0, "air_layer": false}

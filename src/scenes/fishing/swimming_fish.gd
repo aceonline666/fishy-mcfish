@@ -159,6 +159,10 @@ var body_height := 0.0
 var light := 0.0
 ## The current of its zone (ground units per second): it swims faster with it, slower against it.
 var current := Vector2.ZERO
+## Set by the scene when the fish moves on: the side it swims out of its water by (-1 west, 1
+## east, 0 staying). It no longer turns back at that end and is let go once out of view
+## (swept_away()).
+var leaving := 0.0
 ## Ground y of the waterline, set by the scene: the fish never swims past it onto the beach, not
 ## even fleeing, jetting or gliding (stays SHORE_GAP plus a quarter body length out).
 var shore_y := -INF
@@ -410,18 +414,25 @@ func catch_radius() -> float:
 	return body_length * 0.2
 
 
-## True once the current has carried the fish out of the downstream end of its water, out of
-## view: the scene lets it go, and new fish come in upstream.
+## True once the current has carried the fish out of the downstream end of its water, or it has
+## swum out of the side it is leaving by, out of view: the scene lets it go, and new fish come in.
 func swept_away() -> bool:
-	if current == Vector2.ZERO or is_held():
+	if is_held():
 		return false
 	var beyond := area.rect.grow(SWEPT_AWAY_MARGIN + body_length * 0.5)
+	if leaving != 0.0:
+		return not beyond.has_point(ground_position) and leaving * (ground_position.x - area.center().x) > 0.0
+	if current == Vector2.ZERO:
+		return false
 	return not beyond.has_point(ground_position) and current.dot(ground_position - area.center()) > 0.0
 
 
-## Towards the middle of its water; in a current only across it, so the fish swims on downstream.
+## Towards the middle of its water; in a current only across it, so the fish swims on downstream,
+## and leaving only back into its depth, so it swims on out of the side.
 func _way_back() -> Vector2:
 	var back := ground_position.direction_to(area.center())
+	if leaving != 0.0:
+		return Vector2(0.0, back.y)
 	if current != Vector2.ZERO:
 		back -= back.project(current)
 	return back
@@ -439,6 +450,7 @@ func simulate(delta: float, threat: Vector2, threat_radius: float, school: Array
 		steer += _way_back() * 2.0
 	if current != Vector2.ZERO:
 		steer += current.normalized() * CURRENT_PULL
+	steer += Vector2(leaving, 0.0)
 	# Off screen (hidden by the scene) fish skip schooling and drawing.
 	if visible and CatchRules.swims_in_groups(species):
 		steer += _schooling(school)
