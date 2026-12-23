@@ -1674,6 +1674,12 @@ msgstr "Helmqualle"
 msgid "It hides from light in the deep, and when touched it lights up in blue waves running round its red bell."
 msgstr "Sie meidet das Licht in der Tiefe, und berührt man sie, laufen blaue Lichtwellen um ihren roten Schirm."
 
+msgid "Sea walnut"
+msgstr "Meerwalnuss"
+
+msgid "A comb jelly, not a jellyfish: by day its rows of tiny paddles flash rainbow colours, at night it glows blue."
+msgstr "Eine Rippenqualle, keine Qualle: Tagsüber schillern ihre Reihen winziger Ruderplättchen in Regenbogenfarben, nachts leuchtet sie blau."
+
 msgid "Stoplight loosejaw"
 msgstr "Rotlicht-Drachenfisch"
 
