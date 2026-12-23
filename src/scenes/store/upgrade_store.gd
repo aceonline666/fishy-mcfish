@@ -75,7 +75,7 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
-	["store_travel_desk.png", Vector2(821.0, 561.0), Vector2(6.6, -3.0)],
+	["store_travel_desk.png", Vector2(823.0, 561.0), Vector2(6.6, -3.0)],
 ]
 ## The ground the wader cannot walk into, in cells (x, y, width, depth): under the travel desk, and
 ## the front of the aquarium stand.
