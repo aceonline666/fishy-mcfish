@@ -47,6 +47,7 @@ const WALK_SPEED := 1.5
 ##    -5.4                          drone                backpack (drones and baskets to the north, desk to the south)
 ##    -5.1                   tank                              (aquariums to the north)
 ##    -3.5            gear                                     (diving gear to the west)
+##    -3.4                          (pile)                     (crates, the second painting's, at 80 %)
 ##    -3.1                                 travel              (travel desk further east)
 ##    -1.6     net                                             (landing nets to the west)
 ##    -1.4                                 entry
@@ -75,11 +76,13 @@ const SHOW_GRID := false
 ## top-left corner in the room sprite, and the spot it is depth-sorted by (in cells, about the
 ## middle of its footprint).
 const PROPS: Array[Array] = [
+	["store_pile.png", Vector2(580.0, 426.0), Vector2(3.2, -3.4)],
 	["store_travel_desk.png", Vector2(823.0, 561.0), Vector2(6.6, -3.0)],
 ]
-## The ground the wader cannot walk into, in cells (x, y, width, depth): under the travel desk, and
-## the front of the aquarium stand.
+## The ground the wader cannot walk into, in cells (x, y, width, depth): under the pile of crates in
+## the middle and the travel desk, and the front of the aquarium stand.
 const SOLIDS: Array[Rect2] = [
+	Rect2(2.8, -3.8, 0.8, 0.8),
 	Rect2(6.15, -4.0, 0.85, 2.0),
 	Rect2(1.3, -6.0, 1.3, 0.15),
 ]

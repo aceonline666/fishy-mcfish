@@ -354,3 +354,5 @@ Nothing else changes.
 Result: `shop_room_v7.png`, over the sixth exactly (floor corners within a pixel, the same
 travel desk outline); only the crop moved, to (56, 59). The peeling paint came out as small beige
 patches dotted over the walls.
+
+The pile of crates in the middle of the room is back: the one cut from the second painting (`shop_full_room.png`), scaled to 80 % (`assets/sprites/props/store_pile.png`; its outlines then about as thick as the seventh painting's), standing at (3.2, −3.4) with about 0.8 cells of open floor to the gear and the travel pads. A new pile in the seventh painting's style was asked for in the same chat but hit ChatGPT Free's daily image limit; that prompt is the last message there.
