@@ -95,7 +95,7 @@ kingklip,Kingklip,Genypterus capensis,uncommon,80000,150,0.2,80,800,1.5,fish,tem
 broadnose_sevengill_shark,Broadnose sevengill shark,Notorynchus cepedianus,epic,600000,300,0.2,400,5000,4,fish,temperate,1,,,#7a7468,"It has seven gill slits, two more than most sharks, and packs of them hunt seals in the kelp of False Bay."
 sloanes_viperfish,Sloane's viperfish,Chauliodus sloani,common,120000,35,0.2,6,120,0.5,fish,temperate,1,,,#2a3a4a,Its fangs are so long that they do not fit inside its mouth.
 pelican_eel,Pelican eel,Eurypharynx pelecanoides,uncommon,250000,75,0.15,12,200,0.5,shrimp,temperate,1,,,#1e1e28,"Its huge mouth opens like a pelican's pouch, and the tip of its tail glows pink."
-colossal_squid,Colossal squid,Mesonychoteuthis hamiltoni,legendary,8000000,1000,0.3,10000,50000,15,fish,temperate,1,,,#a0303a,"The heaviest invertebrate on Earth, with swivelling hooks on its tentacles."
+colossal_squid,Colossal squid,Mesonychoteuthis hamiltoni,legendary,8000000,1000,0.3,10000,50000,15,fish,polar,1,,,#a0303a,"The heaviest invertebrate on Earth, with swivelling hooks on its tentacles."
 great_barracuda,Great barracuda,Sphyraena barracuda,rare,3000,150,0.18,80,1200,2,fish,tropical,1,,,#a8b4bc,It hunts by sight in a lightning-fast dash and is drawn to anything that flashes silver.
 whale_shark,Whale shark,Rhincodon typus,legendary,300000,1200,0.25,12000,50000,20,plankton,tropical,1,,,#4a5a6e,The largest fish in the world; its pattern of white spots is as unique as a fingerprint.
 common_bottlenose_dolphin,Common bottlenose dolphin,Tursiops truncatus,epic,20000,300,0.28,800,5000,6,fish,temperate,3-5,,,#7a8a98,"Every dolphin has its own signature whistle, and the others call it by that name."

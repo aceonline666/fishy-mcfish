@@ -8,8 +8,8 @@ extends Control
 ## the wader to the finger. Its scene passes the input through handle() and calls steer() every
 ## frame before the wader moves.
 ## A lost release must never leave it held (the wader could then only turn on the spot): it lets
-## go on any release of its finger, wherever that lands, when the app loses focus or pauses, and
-## when it is hidden; a new press on it always takes it over; and inside the dead zone it only
+## go on any release of its finger, wherever that lands, on a new press with its finger's index,
+## when the app loses focus or pauses, and when it is hidden; a new press on it always takes it over; and inside the dead zone it only
 ## stops a walk it started itself.
 
 const RADIUS := 110.0
@@ -49,10 +49,12 @@ func _ready() -> void:
 
 
 ## Sees its finger lift even when the release goes to another control (a panel that opened under
-## the finger, a HUD button) or never reaches the scene.
+## the finger, a HUD button) or never reaches the scene. A new press with its finger's index means
+## that finger lifted without a release arriving at all: it lets go too, so the new touch's drags
+## (elsewhere on the screen) do not move its knob. A press on the stick takes it again (handle).
 func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
-	if touch != null and not touch.pressed and touch.index == _finger:
+	if touch != null and touch.index == _finger:
 		release()
 
 

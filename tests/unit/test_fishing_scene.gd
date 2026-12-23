@@ -184,6 +184,27 @@ func test_a_lost_release_of_the_stick_does_not_freeze_the_wader() -> void:
 	assert_false(stick.is_held())
 
 
+## A finger lifted off the stick without any release arriving: the next touch elsewhere gets the
+## same index, and its drags must walk the wader to the finger, not move the stick's knob.
+func test_a_new_touch_with_the_lost_fingers_index_lets_go_of_the_stick() -> void:
+	await _wade_in()
+	var stick: MoveStick = _scene.move_stick
+	_touch(stick.center(), true)
+	var start := _wader.ground_position
+	var target_screen: Vector2 = _scene.ground_to_scene(start) + Vector2(180.0, -120.0)
+	var press := InputEventScreenTouch.new()
+	press.position = target_screen
+	press.pressed = true
+	stick._input(press)
+	_scene._gui_input(press)
+	_drag(target_screen + Vector2(10.0, 0.0))
+	assert_false(stick.is_held(), "the stick let go")
+	assert_eq(stick.knob, Vector2.ZERO, "its knob stays in the middle")
+	await wait_seconds(0.6)
+	assert_gt(_wader.ground_position.distance_to(start), 100.0, "walks to the finger")
+	_touch(target_screen, false)
+
+
 func test_a_small_push_on_the_stick_does_not_move_the_wader() -> void:
 	await _wade_in()
 	var stick: MoveStick = _scene.move_stick

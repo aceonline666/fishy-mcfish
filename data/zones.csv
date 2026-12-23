@@ -29,7 +29,7 @@ sardine_run,south_africa,Sardine run,2,960,1920,2,10,south_african_sardine:60;ga
 shark_alley,south_africa,Shark alley,3,1920,2880,3,7,red_roman:30;galjoen:30;ragged_tooth_shark:10;copper_shark:10;giant_guitarfish:3,,
 agulhas_current,south_africa,Agulhas current,4,2880,4320,4,8,chokka_squid:30;portuguese_man_o_war:40;shortfin_mako:10;leatherback_turtle:4;southern_right_whale:1;swordfish:6,cape_hake:12,
 cape_canyon,south_africa,Cape canyon,5,4320,5760,5,6,cape_hake:40;kingklip:25;broadnose_sevengill_shark:4,,
-abyssal_plain,south_africa,Abyssal plain,6,5760,7680,6,5,sloanes_viperfish:40;pelican_eel:20;sperm_whale:2;colossal_squid:1,,
+abyssal_plain,south_africa,Abyssal plain,6,5760,7680,6,5,sloanes_viperfish:40;pelican_eel:20;sperm_whale:2,,
 antarctic_ice_shore,antarctica,Ice shore,1,0,960,1,10,antarctic_krill:60;crocodile_icefish:15;antarctic_silverfish:40;emerald_rockcod:30;adelie_penguin:10;sea_angel:20;antarctic_dragonfish:15,,
 krill_swarm,antarctica,Krill swarm,2,960,1920,2,10,antarctic_krill:50;crocodile_icefish:25;leopard_seal:2;antarctic_silverfish:30;bald_notothen:20;adelie_penguin:15;sea_angel:25;antarctic_minke_whale:1;antarctic_jellyfish:10,,
 pack_ice,antarctica,Pack ice,3,1920,2880,3,7,crocodile_icefish:30;leopard_seal:8;southern_elephant_seal:4;bald_notothen:25;mackerel_icefish:20;emperor_penguin:6;antarctic_minke_whale:2;antarctic_dragonfish:10;antarctic_jellyfish:10,,

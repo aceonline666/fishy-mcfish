@@ -127,3 +127,18 @@ func test_sleepers_are_rare_and_night_hunters_rush_at_night() -> void:
 	assert_eq(night["conger_eel"], 10.0 * ZoneDef.NIGHT_RUSH)
 	assert_eq(day["atlantic_cod"], 10.0)
 	assert_eq(night["atlantic_cod"], 10.0)
+
+
+## Every species a zone spawns can be kept at that location: its water matches the location's
+## and the biggest tank holds it (the colossal squid was temperate in Antarctica, so no tank there
+## could ever take it).
+func test_every_spawned_species_can_be_kept_where_it_spawns() -> void:
+	var envs := {}
+	for location: LocationDef in DataRegistry.locations:
+		envs[location.id] = location.env
+	var biggest: float = DataRegistry.tank_levels[-1].capacity
+	for zone: ZoneDef in DataRegistry.zones:
+		for id: String in zone.spawns.keys() + zone.night_spawns.keys():
+			var def: SpeciesDef = DataRegistry.species[id]
+			assert_eq(Aquarium.species_env(def), envs[zone.location], "%s in %s" % [id, zone.id])
+			assert_true(def.min_tank_l <= biggest and def.space_l <= biggest, "%s fits the biggest tank" % id)
