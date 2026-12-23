@@ -397,9 +397,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Headlamp fix for the coral reef blue hole didn't seem to work. The wader still has no headlamp sprite. Not reproduced on 2026-12-23: in the PC build the lamp and its beam show in the blue hole with gear 3 and gear 6, in the side and front views. Note where it is missing (phone or PC, which outfit, swimming which way).
 - More species for the existing locations:
-  - Night-glowing jellyfish (all of these glow, unlike the jellyfish in the game now):
-    - Comb jellies (e.g. Mnemiopsis leidyi) – rainbow cilia by day, blue glow at night
   - Black Marlin (fastest fish in the world should be fastest in the game)
   - Sailfish
 - Redo the shop sprite again. The several iterations have lead to very thick outlines that don't match the rest of the style. Also there are some AI-slop problems for example regarding the drone stack. And the removed sign is badly done. The wooden floor is not repeating nicely and there is some blur around where the sign was. Also the floor looks to clean for a "trashy" beach shop. It should show much more structure. Do not use the current sprite as a hint, because it keeps repeating itself. Instead try a layout plan and some other sprite that gives the AI a style guideline so we have something completely new. Maybe add sprites for the drones, suides and nets to give it context.
