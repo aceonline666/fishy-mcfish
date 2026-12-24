@@ -237,3 +237,19 @@ func test_main_opens_the_grotto_over_the_spot_and_brings_the_wader_back() -> voi
 	assert_eq(wader.carried.size(), 1)
 	assert_lt(wader.ground_position.distance_to(Grotto.hole(spot.SPOT_WIDTH)), Grotto.ARM_DISTANCE + 10.0, "up beside the sinkhole")
 	assert_eq(SeaDepth.in_cave(Vector2(3000.0, 2400.0)), 0.0)
+
+
+func test_swimming_down_the_sinkhole_by_day_puts_the_headlamp_on() -> void:
+	_go_to("coral_reef", 5)
+	var main: Control = MainSceneFile.instantiate()
+	add_child_autofree(main)
+	await wait_process_frames(2)
+	var spot: Control = main._spot
+	var wader: Wader = spot.wader
+	var hole := Grotto.hole(spot.SPOT_WIDTH)
+	wader.ground_position = hole + Vector2(-150.0, 0.0)
+	wader.walk_to(hole)
+	await wait_until(func() -> bool: return main._grotto != null, 5.0)
+	assert_not_null(main._grotto, "the sinkhole opened the grotto")
+	await wait_process_frames(2)
+	assert_true(wader.wears_night_lamp(), "the beach's update in that frame must not take the lamp off again")

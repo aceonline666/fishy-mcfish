@@ -628,6 +628,10 @@ func _process(delta: float) -> void:
 	_update_zone()
 	_update_gate()
 	_check_grotto_hole(delta)
+	if wader.get_parent() != _entities:
+		# The wader went down into the grotto (lend_wader()): the rest of this frame would set
+		# it up for the beach again, e.g. take off the headlamp the grotto put on by day.
+		return
 	_update_camera(delta)
 	_update_spotlight(delta)
 	_update_weather(delta)
