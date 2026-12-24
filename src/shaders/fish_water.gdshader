@@ -18,6 +18,9 @@ uniform float waterline = -100000.0;
 // 1 greys it out: a fish the tank cannot hold yet swims washed out, in light greys of low
 // contrast and a little see-through, so even a grey shark looks disabled.
 uniform float grey = 0.0;
+// Multiplied over the result: GlowingShore darkens its copy of the wader as the night darkens
+// the wader itself.
+uniform vec4 tint : source_color = vec4(1.0);
 const float GREY_FLOOR = 0.62;
 const float GREY_CONTRAST = 0.3;
 const float GREY_ALPHA = 0.75;
@@ -42,5 +45,5 @@ void fragment() {
 	color = mix(color, vec3(1.0), surface * 0.6);
 	float luma = dot(color, vec3(0.299, 0.587, 0.114));
 	color = mix(color, vec3(GREY_FLOOR + luma * GREY_CONTRAST), grey);
-	COLOR = vec4(color, base.a * mix(1.0, GREY_ALPHA, grey));
+	COLOR = vec4(color * tint.rgb, base.a * mix(1.0, GREY_ALPHA, grey));
 }

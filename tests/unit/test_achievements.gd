@@ -1,16 +1,21 @@
 extends GutTest
 ## Goals: progress, rewards and the panel.
 
+var _original_clock: Callable
 var _original_state: PlayerState
 
 
 func before_each() -> void:
 	_original_state = GameState.state
+	_original_clock = GameState.clock_hour
 	GameState.replace_state(PlayerState.new_game())
+	# At noon: a catch between midnight and 4 a.m. would reach the hidden "Night owl" goal too.
+	GameState.clock_hour = func() -> int: return 12
 
 
 func after_each() -> void:
 	GameState.replace_state(_original_state)
+	GameState.clock_hour = _original_clock
 
 
 func _def(id: String) -> AchievementDef:

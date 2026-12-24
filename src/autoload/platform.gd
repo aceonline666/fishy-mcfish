@@ -41,6 +41,9 @@ func _ready() -> void:
 	set_orientation(Settings.orientation)
 	if OS.has_feature("perf_log"):
 		_start_perf_log()
+	# Test exports with "perf_night" as well hold midnight, to measure the night.
+	if OS.has_feature("perf_night"):
+		DayCycle.override_hour = DayCycle.NIGHT_HOUR
 
 
 ## Whether this device is a slow phone or tablet (is_low_end()). Static, as Settings needs it

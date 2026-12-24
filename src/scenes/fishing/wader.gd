@@ -222,8 +222,10 @@ var _shocked := INF
 ## Loaded sprites by name.
 var _textures: Dictionary[String, Texture2D] = {}
 ## The see-through copy of the figure, shown above everything while it is covered. A group, so
-## the parts of the figure do not show through each other.
-var _see_through := CanvasGroup.new()
+## its parts do not show through each other; on slow devices (Platform.low_end) a
+## plain node faded part by part, as a group renders through a full-screen buffer, which cost an
+## Adreno 306 half its frame rate.
+var _see_through: Node2D = Node2D.new() if Platform.low_end else CanvasGroup.new()
 var _see_through_figure := Node2D.new()
 ## Draws what the water does not tint, above the figure.
 var _overlay := Node2D.new()
@@ -241,7 +243,10 @@ func _ready() -> void:
 	material = shader_material
 	Layers.put(self, Layers.WADER)
 	Layers.put(_see_through, Layers.WADER)
-	_see_through.self_modulate = Color(1.0, 1.0, 1.0, SEE_THROUGH)
+	if _see_through is CanvasGroup:
+		_see_through.self_modulate = Color(1.0, 1.0, 1.0, SEE_THROUGH)
+	else:
+		_see_through.modulate = Color(1.0, 1.0, 1.0, SEE_THROUGH)
 	_see_through.visible = false
 	_see_through_figure.draw.connect(_draw_figure.bind(_see_through_figure))
 	_see_through.add_child(_see_through_figure)
