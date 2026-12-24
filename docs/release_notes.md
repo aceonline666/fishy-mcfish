@@ -3,6 +3,53 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 1.1.0 (version code 19)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• 20 new species, now 158: seals, walrus, narwhal, sailfish, black marlin, glowing jellies and squid, new Jurassic giants and Antarctic deep-sea life.
+• Jellies and squid glow, puffers puff up as you come near.
+• Fish schools move on now and then, so new fish swim in.
+• A redesigned gear shop.
+• A leaner engine: the game now starts on older tablets that crashed before.
+• Fixes for the joystick and the Fishpedia.
+</en-US>
+<de-DE>
+• 20 neue Arten, jetzt 158: Robben, Walross, Narwal, Fächerfisch, Schwarzer Marlin, leuchtende Quallen und Kalmare, neue Jura-Riesen und Tiefseeleben der Antarktis.
+• Quallen und Kalmare leuchten, Kugelfische blähen sich auf, wenn du näherkommst.
+• Fischschwärme ziehen ab und zu weiter, dann schwimmen neue heran.
+• Ein neu gestalteter Ausrüstungsladen.
+• Schlankere Engine: Das Spiel startet jetzt auch auf älteren Tablets, die vorher abstürzten.
+• Fehlerkorrekturen für Joystick und Fischpedia.
+</de-DE>
+```
+
+### Changes
+
+- **20 new species** (138 -> 158). North Sea: harbour seal, walrus, narwhal, helmet jellyfish, sea
+  walnut. Coral Reef: crown jellyfish (trench), sailfish and black marlin (open ocean; the marlin
+  is the fastest fish in the game, both leap). Japan: firefly squid, crystal jelly. Jurassic Sea:
+  horseshoe crab, Plesioteuthis, Temnodontosaurus, Pliosaurus funkei. Antarctica: Antarctic minke
+  whale, sea angel, giant Antarctic isopod, Antarctic glass squid, Antarctic dragonfish, Antarctic
+  jellyfish. All with cute-comic sprites, German names and facts.
+- **Lights and reactions**: light organs for the new jellies and squid; the mauve stinger, helmet
+  and crown jellyfish glow when touched; touch-glowing jellies react from 1.8 times the flee
+  radius; tiger puffers inflate as the wader approaches; the sea walnut ripples like a comb jelly.
+- **Fish move on**: a school leaves its zone after about four minutes on average (40 seconds
+  outside its active time) and new fish swim in.
+- **Colossal squid** is polar now and can be kept in Antarctica's tanks (it left South Africa).
+- **Gear shop**: a new room painting with the pads in front of their displays.
+- **Selling**: sellers get booths of their own north of the player's, so selling by hand stays
+  possible next to them.
+- **Own Godot 4.7.2 Android templates**: 2D only, without unused modules, size-optimised (engine
+  library 71 -> 40 MB on arm64, 75 -> 43 MB on arm32), and patched not to compile the 3D scene
+  shader at start, which crashed the Adreno 3xx driver (Galaxy Tab A 9.7).
+- **Fixes**: the joystick lets go when a touch reuses a lost finger's index; Fishpedia pages no
+  longer keep the previous species' lines; the wader is no longer hidden behind pads, the gear
+  shop or the cashiers.
+
 ## 1.0.0 (version code 18)
 
 The first release on the production track. Its "What's new" introduces the game to new players
