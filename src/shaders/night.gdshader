@@ -41,19 +41,25 @@ void fragment() {
 	float deep = smoothstep(abyss_start, abyss_end, g.y);
 	vec3 shade = mix(vec3(1.0), tint.rgb, mix(1.0, ABYSS_KEEP, deep));
 	vec3 lit = shade;
+	// Slow devices (Platform.low_end) light no pools: the lamps' glows still shine (Night).
+#ifndef LOW_DETAIL
 	for (int i = 0; i < light_count; i++) {
 		vec4 l = lights[i];
 		float d = length(g - l.xy) / l.z;
 		float pool = (1.0 - smoothstep(0.15, 1.0, d)) * l.w * darkness;
 		lit = max(lit, mix(shade, light_colors[i].rgb, pool));
 	}
+#endif
 	float beam = spotlight(g) * darkness;
 	lit = max(lit, mix(shade, vec3(1.0), beam * 0.8));
+#ifndef LOW_DETAIL
+	// Slow devices (Platform.low_end) leave out the sun or the moon shining through.
 	vec2 screen = UV * rect_size;
 	vec2 in_hole = step(mirror_hole.xy, screen) * step(screen, mirror_hole.xy + mirror_hole.zw);
 	if (glint_color.a > 0.0 && g.y > shore_y + 60.0 && in_hole.x * in_hole.y == 0.0) {
 		float mirrored = mirrored_light((screen - world_origin) / zoom, g, TIME).x * (1.0 - deep);
 		lit = max(lit, mix(shade, vec3(1.0), mirrored));
 	}
+#endif
 	COLOR = vec4(lit, 1.0);
 }

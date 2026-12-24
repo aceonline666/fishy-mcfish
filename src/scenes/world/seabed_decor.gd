@@ -158,6 +158,8 @@ const JUNK: Array[String] = ["anchor", "barrels", "crate", "lobster_pot", "rowbo
 ## Props keep at least this far apart (ground units); a zone's own props, which grow in beds,
 ## closer.
 const PROP_SPACING := 150.0
+## Screen pixels around the camera's view in which props are still drawn.
+const VIEW_MARGIN := 64.0
 const ZONE_PROP_SPACING := 90.0
 ## Share of the sprite height below the prop's ground point (the sand patch it stands on).
 const PROP_BASE := 0.12
@@ -180,6 +182,10 @@ var light_on := 0.0
 ## Sunken ships (add_wreck()): sprite and ground point.
 var _wrecks: Array[Array] = []
 var _time := 0.0
+## What the camera shows now, in this node's coordinates (with a margin): props outside it are
+## neither moved nor drawn, as a location has hundreds of them and slow devices cannot afford
+## to redraw them all every frame.
+var _view := Rect2(-1e6, -1e6, 2e6, 2e6)
 ## Screen rectangles the giant kelp must not reach into: it stands among the fish, above the
 ## pier's layer, so it would hide the pier. Set before add_zone().
 var long_keep_clear: Array[Rect2] = []
@@ -450,10 +456,11 @@ func _sort_props() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_view = (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(VIEW_MARGIN)
 	_push_props(delta)
 	queue_redraw()
 	for prop in _props:
-		if prop.node != null:
+		if prop.node != null and _in_view(prop):
 			prop.node.queue_redraw()
 	_glows.queue_redraw()
 	_smoke.queue_redraw()
@@ -462,7 +469,7 @@ func _process(delta: float) -> void:
 ## Leans the swaying props away from the pushers near them, on screen to the left or right.
 func _push_props(delta: float) -> void:
 	for prop in _props:
-		if not prop.sways:
+		if not prop.sways or not _in_view(prop):
 			continue
 		var target := 0.0
 		for pusher in pushers:
@@ -480,6 +487,13 @@ func _push_props(delta: float) -> void:
 		prop.push += prop.push_speed * delta
 
 
+## Whether any of the prop (with its sway, its glow or its smoke) can be on screen.
+func _in_view(prop: Prop) -> bool:
+	var reach := maxf(prop.size.x, prop.size.y)
+	return absf(prop.at.x - _view.get_center().x) < _view.size.x * 0.5 + reach \
+			and prop.at.y > _view.position.y - prop.size.y * 0.5 and prop.at.y < _view.end.y + reach * 1.5
+
+
 ## Where a glowing prop's light sits on screen.
 func _light_point(prop: Prop) -> Vector2:
 	var share: Vector2 = GLOWS[prop.name][0]
@@ -490,7 +504,7 @@ func _light_point(prop: Prop) -> Vector2:
 ## the glow where they leave the vent.
 func _draw_smoke() -> void:
 	for prop in _props:
-		if not GLOWS.has(prop.name):
+		if not GLOWS.has(prop.name) or not _in_view(prop):
 			continue
 		var vent := _light_point(prop)
 		var width := prop.size.x
@@ -508,7 +522,7 @@ func _draw_smoke() -> void:
 func _draw_glows() -> void:
 	for prop in _props:
 		var glow: Array = GLOWS.get(prop.name, [])
-		if glow.is_empty():
+		if glow.is_empty() or not _in_view(prop):
 			continue
 		var at := _light_point(prop)
 		var flicker := 0.85 + 0.1 * sin(_time * 2.3 + prop.phase) + 0.05 * sin(_time * 7.1 + prop.phase * 3.0)
@@ -554,7 +568,7 @@ func solids() -> PackedVector3Array:
 
 func _draw() -> void:
 	for prop in _props:
-		if prop.node == null:
+		if prop.node == null and _in_view(prop):
 			_draw_prop(self, prop, Vector2.ZERO)
 
 

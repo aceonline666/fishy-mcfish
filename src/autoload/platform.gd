@@ -11,8 +11,23 @@ signal layout_changed(landscape: bool)
 
 ## True while the window is wider than high.
 var landscape := false
+## A slow device (is_low_end()): the game draws less detail and starts without weather.
+var low_end := false
 
 var _portrait_size := Vector2i(1080, 1920)
+## The LOW_DETAIL variants of shaders made by low_detail(), by the original.
+var _low_detail := {}
+
+## GPUs too slow to fill the screen with the water shader at a playable frame rate: Adreno 2xx to
+## 4xx, Mali-400/450 and Mali-T6xx/T7xx, PowerVR SGX. (A Galaxy Tab A 9.7 with an Adreno 306 drew
+## 5 frames a second.)
+const SLOW_GPUS := "(?i)adreno[^0-9]*[234][0-9][0-9]\\b|mali-4[0-9][0-9]|mali-t[67][0-9][0-9]|powervr sgx"
+## Devices with less memory than this count as slow too.
+const LOW_END_MEMORY := 3 * 1024 * 1024 * 1024
+
+
+func _init() -> void:
+	low_end = device_is_low_end()
 
 
 func _ready() -> void:
@@ -24,6 +39,35 @@ func _ready() -> void:
 	_update_layout()
 	# Settings is loaded by now (it comes first among the autoloads).
 	set_orientation(Settings.orientation)
+	if OS.has_feature("perf_log"):
+		_start_perf_log()
+
+
+## Whether this device is a slow phone or tablet (is_low_end()). Static, as Settings needs it
+## before this autoload exists.
+static func device_is_low_end() -> bool:
+	return OS.has_feature("mobile") and is_low_end(RenderingServer.get_video_adapter_name(), int(OS.get_memory_info().get("physical", -1)))
+
+
+## Whether a device with this GPU (as RenderingServer names it) and memory (bytes, below 0 if
+## unknown) is too slow for the full detail.
+static func is_low_end(gpu: String, memory: int) -> bool:
+	if memory > 0 and memory < LOW_END_MEMORY:
+		return true
+	var slow := RegEx.create_from_string(SLOW_GPUS)
+	return slow.search(gpu) != null
+
+
+## `shader`, or on a slow device its variant with LOW_DETAIL defined, where the shader leaves out
+## what costs much and shows little.
+func low_detail(shader: Shader) -> Shader:
+	if not low_end:
+		return shader
+	if not _low_detail.has(shader):
+		var variant := Shader.new()
+		variant.code = shader.code.replace("shader_type canvas_item;", "shader_type canvas_item;\n#define LOW_DETAIL")
+		_low_detail[shader] = variant
+	return _low_detail[shader]
 
 
 ## Whether a view of `view_size` is laid out in landscape.
@@ -81,3 +125,29 @@ func _update_layout() -> void:
 	if wide != landscape:
 		landscape = wide
 		layout_changed.emit(wide)
+
+
+## Test exports with the custom feature "perf_log" print the frame rate and memory every five
+## seconds (adb logcat -s godot).
+func _start_perf_log() -> void:
+	print("perf: %s, %s, %d MB RAM, screen %s, low end %s" % [
+		RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor(),
+		int(OS.get_memory_info().get("physical", 0)) >> 20, DisplayServer.window_get_size(), low_end])
+	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	var timer := Timer.new()
+	timer.wait_time = 5.0
+	timer.autostart = true
+	timer.timeout.connect(func() -> void:
+		var vp := get_viewport().get_viewport_rid()
+		print("perf: render %.1f ms CPU, %.1f ms GPU, %.1f ms physics" % [
+			RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu(),
+			RenderingServer.viewport_get_measured_render_time_gpu(vp),
+			Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0])
+		print("perf: %d fps, %.1f ms process, %d draw calls, %d MB static, %d MB video, %d nodes" % [
+			Engine.get_frames_per_second(),
+			Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			int(Performance.get_monitor(Performance.MEMORY_STATIC)) >> 20,
+			int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) >> 20,
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]))
+	add_child(timer)

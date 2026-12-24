@@ -7,6 +7,8 @@ extends Node
 signal audio_changed
 
 const SETTINGS_PATH := "user://settings.cfg"
+## The Platform autoload's script: it is set up after this one.
+const PLATFORM := preload("res://src/autoload/platform.gd")
 ## Languages the game is translated into. English is the source language of all texts.
 const LANGUAGES: Array[String] = ["en", "de"]
 ## Audio buses for sound effects and music, created at startup.
@@ -43,8 +45,9 @@ var music_on := true
 var music_volume := 0.7
 ## How the time of day runs (DayCycle): one of DAY_CYCLES.
 var day_cycle := DAY_CYCLE_FAST
-## The weather (WeatherCycle): one of WEATHERS.
-var weather := WEATHER_RANDOM
+## The weather (WeatherCycle): one of WEATHERS. Slow devices start with sunny weather, as rain,
+## storms and their clouds cost frames there (Platform.low_end); the player can turn it on.
+var weather := default_weather()
 ## How the screen turns: one of ORIENTATIONS. Platform applies it at startup.
 var orientation := ORIENTATION_AUTO
 
@@ -72,6 +75,11 @@ func use_sandbox(path: String) -> void:
 	weather = WEATHER_RANDOM
 	orientation = ORIENTATION_AUTO
 	_apply_audio()
+
+
+## The weather setting until the player picks one.
+static func default_weather() -> String:
+	return WEATHER_SUNNY if PLATFORM.device_is_low_end() else WEATHER_RANDOM
 
 
 ## The language shown now: one of LANGUAGES (English for untranslated device languages).
@@ -147,7 +155,7 @@ func _load() -> void:
 	day_cycle = str(file.get_value("general", "day_cycle", DAY_CYCLE_FAST))
 	if not DAY_CYCLES.has(day_cycle):
 		day_cycle = DAY_CYCLE_FAST
-	weather = str(file.get_value("general", "weather", WEATHER_RANDOM))
+	weather = str(file.get_value("general", "weather", default_weather()))
 	if not WEATHERS.has(weather):
 		weather = WEATHER_RANDOM
 	orientation = str(file.get_value("general", "orientation", ORIENTATION_AUTO))

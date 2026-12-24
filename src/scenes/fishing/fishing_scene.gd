@@ -478,6 +478,8 @@ var credits := CreditsPanel.new()
 
 func _ready() -> void:
 	rng.randomize()
+	var water := _water.material as ShaderMaterial
+	water.shader = Platform.low_detail(water.shader)
 	Layers.put(_water, Layers.BACKGROUND)
 	var swell_material := ShaderMaterial.new()
 	swell_material.shader = SWELL_SHADER

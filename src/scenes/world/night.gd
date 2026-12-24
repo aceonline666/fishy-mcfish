@@ -6,8 +6,12 @@ extends Node2D
 ## so it shines through the night. Both fade in as it gets dark.
 
 const SHADER := preload("res://src/shaders/night.gdshader")
-## As many pools as night.gdshader takes.
+## As many pools as night.gdshader takes. Its LOW_DETAIL variant (slow devices, Platform.low_end)
+## takes none: even four of them cost an Adreno 306 half its frame rate at night. The lamps' glows
+## (drawn by this node) still shine there.
 const MAX_LIGHTS := 16
+## An unused pool: far away, of no strength (a zero radius would divide by zero).
+const NO_POOL := Vector4(1.0e9, 1.0e9, 1.0, 0.0)
 ## How much of the night tint is left at the abyss's darkest (night.gdshader's ABYSS_KEEP).
 const ABYSS_KEEP := 0.25
 ## Warm lamplight and the tank's water lit from inside.
@@ -50,7 +54,7 @@ func _init() -> void:
 	material = Glow.material()
 	Layers.put(self, Layers.NIGHT_LIGHTS)
 	var shade_material := ShaderMaterial.new()
-	shade_material.shader = SHADER
+	shade_material.shader = Platform.low_detail(SHADER)
 	shade.material = shade_material
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -74,21 +78,38 @@ func show_time(tint: Color, dark: float, lamps: Array[Lamp], rect_size: Vector2,
 	params.set_shader_parameter("zoom", zoom)
 	params.set_shader_parameter("abyss_start", SeaDepth.ABYSS_START)
 	params.set_shader_parameter("abyss_end", SeaDepth.ABYSS_END)
+	# The shader loops over the pools for every pixel: only those reaching into the view, nearest
+	# first, and none by day, when they are dark anyway.
+	var view := visible_ground(rect_size, world_origin, zoom)
+	var shown: Array[Lamp] = []
+	if dark > 0.0 and not Platform.low_end:
+		for lamp: Lamp in lamps:
+			if lamp.radius > 0.0 and view.grow(lamp.radius).has_point(lamp.ground):
+				shown.append(lamp)
+	var middle := view.get_center()
+	shown.sort_custom(func(a: Lamp, b: Lamp) -> bool: return a.ground.distance_squared_to(middle) < b.ground.distance_squared_to(middle))
 	var pools: Array[Vector4] = []
 	var colors: Array[Color] = []
-	for lamp: Lamp in lamps:
-		if lamp.radius <= 0.0 or pools.size() == MAX_LIGHTS:
-			continue
+	for lamp: Lamp in shown.slice(0, MAX_LIGHTS):
 		pools.append(Vector4(lamp.ground.x, lamp.ground.y, lamp.radius, lamp.strength))
 		colors.append(lamp.color)
 	params.set_shader_parameter("light_count", pools.size())
 	# The arrays must have their full size.
 	while pools.size() < MAX_LIGHTS:
-		pools.append(Vector4.ZERO)
+		pools.append(NO_POOL)
 		colors.append(Color.BLACK)
 	params.set_shader_parameter("lights", pools)
 	params.set_shader_parameter("light_colors", colors)
 	queue_redraw()
+
+
+## The ground rect around what a view of `rect_size` shows of a world at `world_origin` (screen)
+## and `zoom`.
+static func visible_ground(rect_size: Vector2, world_origin: Vector2, zoom: float) -> Rect2:
+	var view := Rect2(Iso.to_ground(-world_origin / zoom), Vector2.ZERO)
+	for corner: Vector2 in [Vector2(rect_size.x, 0.0), Vector2(0.0, rect_size.y), rect_size]:
+		view = view.expand(Iso.to_ground((corner - world_origin) / zoom))
+	return view
 
 
 ## What the tint multiplies a ground point with, as night.gdshader works it out: the tint, faded
@@ -99,7 +120,8 @@ func light_at(ground: Vector2) -> Color:
 	var lit := shade
 	var pools := 0
 	for lamp: Lamp in _lamps:
-		if lamp.radius <= 0.0 or pools == MAX_LIGHTS:
+		# Slow devices light no pools (night.gdshader's LOW_DETAIL).
+		if lamp.radius <= 0.0 or pools == MAX_LIGHTS or Platform.low_end:
 			continue
 		pools += 1
 		var pool := (1.0 - smoothstep(0.15, 1.0, ground.distance_to(lamp.ground) / lamp.radius)) * lamp.strength * darkness

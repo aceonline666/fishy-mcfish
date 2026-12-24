@@ -112,7 +112,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var water_material := ShaderMaterial.new()
-	water_material.shader = WATER_SHADER
+	water_material.shader = Platform.low_detail(WATER_SHADER)
 	_water.material = water_material
 	_water.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_water.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

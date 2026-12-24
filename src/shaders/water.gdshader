@@ -104,8 +104,14 @@ void fragment() {
 	// Distance from the waterline into the water, with gently lapping waves.
 	float d = g.y - shore_y + shore_wave(g);
 
+#ifdef LOW_DETAIL
+	// Slow devices (Platform.low_end) draw the water without its finer details: no tile grid, no
+	// caustics or current streaks, and a plain cliff face.
+	float grid = 0.0;
+#else
 	vec2 cell = abs(fract(g / tile_size) - 0.5);
 	float grid = smoothstep(0.46, 0.5, max(cell.x, cell.y));
+#endif
 
 	vec3 color;
 	if (d < 0.0) {
@@ -125,6 +131,10 @@ void fragment() {
 		float face = smoothstep(-2.0, 3.0, below);
 		float drop = 0.0;
 		float face_shade = 1.0;
+#ifdef LOW_DETAIL
+		drop = smoothstep(0.0, CLIFF_HEIGHT, below);
+		face = 0.0;
+#endif
 		if (face > 0.0) {
 			// Ridges run down the face, ledges across it; its bottom is ragged.
 			float ridges = value_noise(vec2(u * 0.045, below * 0.008)) * 0.6 + value_noise(vec2(u * 0.13, below * 0.02)) * 0.4;
@@ -146,6 +156,7 @@ void fragment() {
 		vec3 seabed = texture(floor_texture, g / floor_tile).rgb;
 		color = mix(color, seabed * mix(vec3(1.0), shallow_color.rgb * 1.4, 0.25), floor_strength * pow(1.0 - depth, 1.4));
 		color *= 1.0 - grid * 0.12 * (1.0 - depth) * (1.0 - floor_strength);
+#ifndef LOW_DETAIL
 		// One layer of caustics: phones fill the whole screen with this shader every frame.
 		float caustics = caustic_lines(g / 130.0, TIME);
 		float current = smoothstep(current_band.x, current_band.x + CURRENT_FADE, g.y)
@@ -161,6 +172,7 @@ void fragment() {
 			color = mix(color, vec3(0.85, 1.0, 1.0), lane * dash * 0.3 * current * (1.0 - depth * 0.5));
 		}
 		color = mix(color, vec3(0.85, 1.0, 1.0), clamp(caustics * 0.22 * sun * (1.0 - depth * 0.6), 0.0, 1.0));
+#endif
 		// The deep sea's dark, or a cave's (SeaDepth).
 		float dark = max(smoothstep(abyss_start, abyss_end, d), cave_dark(g));
 		color = mix(color, abyss_color.rgb, dark * 0.92 * (1.0 - lit * 0.85));
