@@ -187,6 +187,12 @@ var water := "temperate"
 
 ## Painted props, nearest last.
 var _props: Array[Prop] = []
+## The props in view this frame (_collect_visible()), and the glowing ones among them.
+var _visible: Array[Prop] = []
+var _glowing: Array[Prop] = []
+## How many props lie flat (first in _props), and the largest prop's width or height.
+var _flat_count := 0
+var _max_reach := 0.0
 ## Draws the glowing props' smoke, then their light over the props, additively (Glow).
 var _smoke := Node2D.new()
 var _glows := Node2D.new()
@@ -486,15 +492,49 @@ func _make_prop(prop_name: String, ground: Vector2, width: float, phase: float, 
 func _sort_props() -> void:
 	# Holes lie flat on the floor, under everything standing on it.
 	_props.sort_custom(func(a: Prop, b: Prop) -> bool: return a.flat and not b.flat or a.flat == b.flat and a.at.y < b.at.y)
+	_flat_count = 0
+	_max_reach = 0.0
+	for prop in _props:
+		if prop.flat:
+			_flat_count += 1
+		_max_reach = maxf(_max_reach, maxf(prop.size.x, prop.size.y))
+
+
+## The props that can be on screen (_in_view), in drawing order: found by their screen y in the
+## sorted list (the holes first, then the rest), as a location has thousands.
+func _collect_visible() -> void:
+	_visible.clear()
+	_glowing.clear()
+	var low := _view.position.y - _max_reach
+	var high := _view.end.y + _max_reach * 1.5
+	for section: Vector2i in [Vector2i(0, _flat_count), Vector2i(_flat_count, _props.size())]:
+		# The first prop of the section at or below `low`.
+		var a := section.x
+		var b := section.y
+		while a < b:
+			var middle := (a + b) >> 1
+			if _props[middle].at.y < low:
+				a = middle + 1
+			else:
+				b = middle
+		for i in range(a, section.y):
+			var prop := _props[i]
+			if prop.at.y > high:
+				break
+			if _in_view(prop):
+				_visible.append(prop)
+				if GLOWS.has(prop.name):
+					_glowing.append(prop)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_view = (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(VIEW_MARGIN)
+	_collect_visible()
 	_push_props(delta)
 	queue_redraw()
-	for prop in _props:
-		if prop.node != null and _in_view(prop):
+	for prop in _visible:
+		if prop.node != null:
 			prop.node.queue_redraw()
 	_glows.queue_redraw()
 	_smoke.queue_redraw()
@@ -502,8 +542,8 @@ func _process(delta: float) -> void:
 
 ## Leans the swaying props away from the pushers near them, on screen to the left or right.
 func _push_props(delta: float) -> void:
-	for prop in _props:
-		if not prop.sways or not _in_view(prop):
+	for prop in _visible:
+		if not prop.sways:
 			continue
 		var target := 0.0
 		for pusher in pushers:
@@ -537,9 +577,7 @@ func _light_point(prop: Prop) -> Vector2:
 ## Smoke billowing up from the glowing props: soft puffs that rise, drift, grow and fade, lit by
 ## the glow where they leave the vent.
 func _draw_smoke() -> void:
-	for prop in _props:
-		if not GLOWS.has(prop.name) or not _in_view(prop):
-			continue
+	for prop in _glowing:
 		var vent := _light_point(prop)
 		var width := prop.size.x
 		for i in SMOKE_PUFFS:
@@ -554,10 +592,8 @@ func _draw_smoke() -> void:
 ## The light of the glowing props: a wide dim glow lighting the water and a bright core, both
 ## flickering a little.
 func _draw_glows() -> void:
-	for prop in _props:
-		var glow: Array = GLOWS.get(prop.name, [])
-		if glow.is_empty() or not _in_view(prop):
-			continue
+	for prop in _glowing:
+		var glow: Array = GLOWS[prop.name]
 		var at := _light_point(prop)
 		var flicker := 0.85 + 0.1 * sin(_time * 2.3 + prop.phase) + 0.05 * sin(_time * 7.1 + prop.phase * 3.0)
 		var color: Color = glow[1]
@@ -602,8 +638,8 @@ func solids() -> PackedVector3Array:
 
 func _draw() -> void:
 	_draw_cliff()
-	for prop in _props:
-		if prop.node == null and _in_view(prop):
+	for prop in _visible:
+		if prop.node == null:
 			_draw_prop(self, prop, Vector2.ZERO)
 
 
@@ -688,24 +724,44 @@ func _draw_bent(canvas: CanvasItem, prop: Prop, tint: Color, offset: Vector2) ->
 	var wave := LONG_WAVE if prop.long else WAVE
 	var speed := LONG_SWAY_SPEED if prop.long else SWAY_SPEED
 	var top := prop.at.y - prop.size.y * (1.0 - PROP_BASE)
-	var colors := PackedColorArray([tint, tint, tint, tint])
-	var below_left := Vector2.ZERO
-	var below_right := Vector2.ZERO
-	var below_v := 0.0
+	var points := PackedVector2Array()
+	points.resize((rows + 1) * 2)
 	for row in rows + 1:
 		var v := 1.0 - float(row) / rows
 		var y := top + v * prop.size.y
 		# How high up the prop the row is, from the ground point (0) to the top (1).
 		var up := clampf((prop.at.y - y) / (prop.size.y * (1.0 - PROP_BASE)), 0.0, 1.0)
 		var shift := (sin(_time * speed + prop.phase - up * wave) * swing * pow(up, 1.5) + prop.push * PUSH * up * up) * prop.size.y
-		var left := Vector2(prop.at.x + shift - prop.size.x * 0.5, y) + offset
-		var right := Vector2(prop.at.x + shift + prop.size.x * 0.5, y) + offset
-		if row > 0:
-			canvas.draw_primitive(PackedVector2Array([below_left, below_right, right, left]), colors,
-					PackedVector2Array([Vector2(0.0, below_v), Vector2(1.0, below_v), Vector2(1.0, v), Vector2(0.0, v)]), prop.texture)
-		below_left = left
-		below_right = right
-		below_v = v
+		points[row * 2] = Vector2(prop.at.x + shift - prop.size.x * 0.5, y) + offset
+		points[row * 2 + 1] = Vector2(prop.at.x + shift + prop.size.x * 0.5, y) + offset
+	RenderingServer.canvas_item_add_triangle_array(canvas.get_canvas_item(), _bend_indices(rows), points,
+			PackedColorArray([tint]), _bend_uvs(rows), PackedInt32Array(), PackedFloat32Array(), prop.texture.get_rid())
+
+
+## The triangles of a bent prop's strip of rows (_draw_bent()): two per row, left and right
+## points alternating from the base up. Made once per row count.
+static func _bend_indices(rows: int) -> PackedInt32Array:
+	if not _BEND_INDICES.has(rows):
+		var indices := PackedInt32Array()
+		for row in rows:
+			var i := row * 2
+			indices.append_array([i, i + 1, i + 3, i, i + 3, i + 2])
+		_BEND_INDICES[rows] = indices
+	return _BEND_INDICES[rows]
+
+
+static func _bend_uvs(rows: int) -> PackedVector2Array:
+	if not _BEND_UVS.has(rows):
+		var uvs := PackedVector2Array()
+		for row in rows + 1:
+			var v := 1.0 - float(row) / rows
+			uvs.append_array([Vector2(0.0, v), Vector2(1.0, v)])
+		_BEND_UVS[rows] = uvs
+	return _BEND_UVS[rows]
+
+
+static var _BEND_INDICES: Dictionary[int, PackedInt32Array] = {}
+static var _BEND_UVS: Dictionary[int, PackedVector2Array] = {}
 
 
 class Prop extends RefCounted:

@@ -31,6 +31,8 @@ var view_rect := Rect2()
 var _card: PanelContainer
 var _row: HBoxContainer
 var _card_id := ""
+## What the card's row shows now (_items_key), so a card asked for every frame is built once.
+var _row_key := ""
 var _card_wanted := false
 var _card_allowed := true
 var _target := Vector2.ZERO
@@ -57,7 +59,15 @@ func _process(delta: float) -> void:
 ## way. Pops the card in whenever the id changes; new items under the same id (a count going up)
 ## just replace the row.
 func show_card(id: String, items: Array) -> void:
-	_fill_row(items)
+	var key := _items_key(items)
+	if key != _row_key:
+		_row_key = key
+		_fill_row(items)
+	else:
+		# Pictures made for this call that the row already shows in its own copy.
+		for item: Variant in items:
+			if item is Control and (item as Control).get_parent() == null:
+				(item as Control).queue_free()
 	if _card_wanted and _card_id == id:
 		return
 	_card_wanted = true
@@ -205,9 +215,18 @@ func _build_card() -> void:
 func _fill_row(items: Array) -> void:
 	for child in _row.get_children():
 		_row.remove_child(child)
-		child.queue_free()
+		if not child in items:
+			child.queue_free()
 	for item: Variant in items:
 		_row.add_child(_item(item))
+
+
+## Tells apart what a row of items shows: textures and controls by identity, the rest by value.
+static func _items_key(items: Array) -> String:
+	var parts := PackedStringArray()
+	for item: Variant in items:
+		parts.append(str((item as Object).get_instance_id()) if item is Object else "%s:%s" % [typeof(item), item])
+	return "|".join(parts)
 
 
 func _item(item: Variant) -> Control:

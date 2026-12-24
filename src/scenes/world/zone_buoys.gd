@@ -44,6 +44,8 @@ var _time := 0.0
 ## How far the swell has rolled along the lines (radians), faster in a storm; summed up, so a
 ## change of speed never makes the waves jump.
 var _swell := 0.0
+## The view, grown by a buoy spacing (_process).
+var _view := Rect2()
 ## Per line: where each buoy meets the calm water, and the buoy nodes standing there.
 var _rests: Array[PackedVector2Array] = []
 var _buoys: Array[Array] = []
@@ -101,13 +103,16 @@ func setup(lines: Array[Vector2], width: float) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_swell += delta * lerpf(1.2, 1.7, roughness)
+	_view = (get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()).grow(SPACING)
+	# Only the buoys in view bob: a line has dozens, mostly off screen.
 	for line in _buoys.size():
 		var rests := _rests[line]
 		var buoys := _buoys[line]
 		for i in buoys.size():
-			var buoy := buoys[i] as Node2D
-			buoy.position = rests[i] + _bob(line, i)
-			buoy.rotation = _tilt(line, i)
+			if _view.has_point(rests[i]):
+				var buoy := buoys[i] as Node2D
+				buoy.position = rests[i] + _bob(line, i)
+				buoy.rotation = _tilt(line, i)
 	queue_redraw()
 	_surface.queue_redraw()
 
@@ -119,13 +124,19 @@ func _draw() -> void:
 ## The ropes and the foam rings on screen of the lines from `first` to before `end` (-1: all
 ## the rest), on `canvas`; the balls are the Buoy children, drawn over them.
 func _draw_lines(canvas: CanvasItem, first: int, end: int) -> void:
-	var view := get_global_transform_with_canvas().affine_inverse() * get_viewport_rect()
-	view = view.grow(SPACING)
+	var view := _view
 	for line in range(first, _rests.size() if end < 0 else mini(end, _rests.size())):
 		var rests := _rests[line]
+		# The rope in view, as one sagging line from buoy to buoy.
+		var rope := PackedVector2Array()
 		for i in rests.size() - 1:
 			if view.has_point(rests[i]) or view.has_point(rests[i + 1]):
-				_draw_rope(canvas, rests[i] + _bob(line, i), rests[i + 1] + _bob(line, i + 1))
+				_add_rope(rope, rests[i] + _bob(line, i), rests[i + 1] + _bob(line, i + 1))
+			elif not rope.is_empty():
+				_draw_rope(canvas, rope)
+				rope = PackedVector2Array()
+		if not rope.is_empty():
+			_draw_rope(canvas, rope)
 		for i in rests.size():
 			if not view.has_point(rests[i]):
 				continue
@@ -160,11 +171,14 @@ func _tilt(line: int, index: int) -> float:
 	return cos(_roll(line, index)) * STORM_TILT * roughness
 
 
-func _draw_rope(canvas: CanvasItem, from: Vector2, to: Vector2) -> void:
-	var points := PackedVector2Array()
-	for step in 9:
+## Adds the rope from one buoy to the next to `points`, sagging between them.
+static func _add_rope(points: PackedVector2Array, from: Vector2, to: Vector2) -> void:
+	for step in range(0 if points.is_empty() else 1, 9):
 		var t := step / 8.0
 		points.append(from.lerp(to, t) + Vector2(0.0, 4.0 * t * (1.0 - t) * SAG))
+
+
+static func _draw_rope(canvas: CanvasItem, points: PackedVector2Array) -> void:
 	canvas.draw_polyline(points, IsoDraw.OUTLINE, 5.0, true)
 	canvas.draw_polyline(points, ROPE, 2.5, true)
 

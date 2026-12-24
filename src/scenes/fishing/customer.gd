@@ -94,9 +94,11 @@ func _process(delta: float) -> void:
 			left.emit()
 			queue_free()
 			return
-		state = State.WAITING
-		_walk_phase = 0.0
-		queue_redraw()
+		if state != State.WAITING or _walk_phase != 0.0:
+			# Standing still from here on: drawn once, not every frame.
+			state = State.WAITING
+			_walk_phase = 0.0
+			queue_redraw()
 		return
 	var step := offset.normalized() * minf(SPEED * delta, offset.length())
 	ground_position += step

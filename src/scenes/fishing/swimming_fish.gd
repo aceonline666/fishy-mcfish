@@ -165,6 +165,8 @@ var body_length := 0.0
 var body_height := 0.0
 ## How brightly the submarine's spotlight lights the fish (Spotlight), set by the scene.
 var light := 0.0
+## Time not yet simulated: off screen the scene steps a fish only every few frames (OFF_SCREEN_STEP).
+var unsimulated := 0.0
 ## The current of its zone (ground units per second): it swims faster with it, slower against it.
 var current := Vector2.ZERO
 ## Set by the scene when the fish moves on: the side it swims out of its water by (-1 west, 1

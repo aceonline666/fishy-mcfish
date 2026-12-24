@@ -51,7 +51,8 @@ func show_light(glint: DayClock.Glint, at: Vector2, shore_y: float, view_size: V
 	var half := Vector2(1.0, lerpf(1.8, 1.0, glint.height) * 0.5) * r * 0.70710678 * GLINT_REACH * zoom
 	var centre := world_origin + Iso.to_screen(at) * zoom
 	var bounds := Rect2(centre - half, half * 2.0).intersection(Rect2(Vector2.ZERO, view_size))
-	visible = glint.color.a > 0.0 and bounds.has_area()
+	# Slow devices (Platform.low_end) go without it: it costs them a frame step in the GPU.
+	visible = glint.color.a > 0.0 and bounds.has_area() and not Platform.low_end
 	if not visible:
 		return
 	z_index = Layers.SURFACE if over_wader else Layers.PADS

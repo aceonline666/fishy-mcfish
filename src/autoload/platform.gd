@@ -134,6 +134,7 @@ func _start_perf_log() -> void:
 		RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_vendor(),
 		int(OS.get_memory_info().get("physical", 0)) >> 20, DisplayServer.window_get_size(), low_end])
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
+	_start_frame_budget()
 	var timer := Timer.new()
 	timer.wait_time = 5.0
 	timer.autostart = true
@@ -149,5 +150,58 @@ func _start_perf_log() -> void:
 			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
 			int(Performance.get_monitor(Performance.MEMORY_STATIC)) >> 20,
 			int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)) >> 20,
-			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)]))
+			Performance.get_monitor(Performance.OBJECT_NODE_COUNT)])
+		_print_frame_budget())
 	add_child(timer)
+
+
+# The frame budget (perf_log builds): where a frame's time goes, measured with the clock as GPU
+# timers are missing on old devices. Scripts: from the tree's process_frame signal to the last
+# node's _process. Deferred: from there until rendering starts (deferred calls, _draw callbacks,
+# Control layout). Render: RenderingServer's frame_pre_draw to frame_post_draw (submitting draw
+# calls; the GPU's own work only shows where the driver blocks). The rest of the frame is
+# input, physics and waiting for the screen (vsync).
+var _budget: PackedFloat64Array = [0.0, 0.0, 0.0, 0.0]
+var _budget_frames := 0
+var _frame_start := 0
+var _scripts_end := 0
+var _render_start := 0
+
+
+## Runs after every other node's _process (perf_log builds): marks the end of the scripts.
+class FrameEnd:
+	extends Node
+	var on_end: Callable
+
+	func _process(_delta: float) -> void:
+		on_end.call()
+
+
+func _start_frame_budget() -> void:
+	var end := FrameEnd.new()
+	end.process_priority = 1 << 30
+	end.on_end = func() -> void: _scripts_end = Time.get_ticks_usec()
+	add_child(end)
+	get_tree().process_frame.connect(func() -> void:
+		var now := Time.get_ticks_usec()
+		if _frame_start > 0 and _render_start > 0:
+			_budget[3] += now - _frame_start
+			_budget_frames += 1
+		_frame_start = now)
+	RenderingServer.frame_pre_draw.connect(func() -> void:
+		_render_start = Time.get_ticks_usec()
+		if _scripts_end > _frame_start:
+			_budget[0] += _scripts_end - _frame_start
+			_budget[1] += _render_start - _scripts_end)
+	RenderingServer.frame_post_draw.connect(func() -> void:
+		_budget[2] += Time.get_ticks_usec() - _render_start)
+
+
+## Prints the average frame budget since the last call, and starts over.
+func _print_frame_budget() -> void:
+	var n := maxf(_budget_frames, 1.0) * 1000.0
+	print("perf: frame %.1f ms = scripts %.1f + deferred %.1f + render %.1f + rest %.1f" % [
+		_budget[3] / n, _budget[0] / n, _budget[1] / n, _budget[2] / n,
+		(_budget[3] - _budget[0] - _budget[1] - _budget[2]) / n])
+	_budget = [0.0, 0.0, 0.0, 0.0]
+	_budget_frames = 0

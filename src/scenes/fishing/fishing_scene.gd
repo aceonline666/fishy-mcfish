@@ -42,6 +42,10 @@ const PLAY_MARGIN_TOP := 270.0
 const PLAY_MARGIN_BOTTOM := 40.0
 const LANDSCAPE_MARGIN_TOP := 160.0
 const LANDSCAPE_MARGIN_BOTTOM := 40.0
+## How far around the wader's figure _update_covers() looks for what may cover it (pixels).
+const COVER_MARGIN := 64.0
+## Off screen, a fish steps once every this many frames (_skips_step()).
+const OFF_SCREEN_STEP := 4
 ## The charting line at the top of the play area (_update_hud): its font size, and how far its
 ## top stays below the HUD.
 const CHART_FONT_SIZE := 52
@@ -644,17 +648,26 @@ func _process(delta: float) -> void:
 	beach_life.wader = wader.ground_position
 	var view := Rect2(-_world.position / zoom, size / zoom).grow(CULL_MARGIN)
 	var site := GameState.here()
-	for fish in _fish:
-		fish.locked = not Aquarium.can_ever_hold(site, fish.species)
+	var frame := Engine.get_process_frames()
+	for i in _fish.size():
+		var fish := _fish[i]
 		# Whales stick out far past their centre.
 		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
+		if _skips_step(fish, i, frame, delta):
+			continue
+		fish.locked = not Aquarium.can_ever_hold(site, fish.species)
 		fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
-		fish.simulate(delta, wader.ground_position, THREAT_RADIUS, _fish)
-	for fish in _outside_fish:
+		fish.simulate(fish.unsimulated, wader.ground_position, THREAT_RADIUS, _fish)
+		fish.unsimulated = 0.0
+	for i in _outside_fish.size():
+		var fish := _outside_fish[i]
 		fish.visible = view.grow(fish.body_length * 0.5).has_point(fish.position)
+		if _skips_step(fish, i, frame, delta):
+			continue
 		if fish.visible:
 			fish.light = Spotlight.amount(fish.ground_position, wader.ground_position, _light_dir, _light_on)
-		fish.simulate(delta, Vector2(1.0e9, 1.0e9), 0.0, _outside_fish)
+		fish.simulate(fish.unsimulated, Vector2(1.0e9, 1.0e9), 0.0, _outside_fish)
+		fish.unsimulated = 0.0
 	for fish: SwimmingFish in _fish.filter(func(f: SwimmingFish) -> bool: return f.swept_away()):
 		_fish.erase(fish)
 		fish.queue_free()
@@ -678,6 +691,16 @@ func _process(delta: float) -> void:
 			_spawn_timer = SPAWN_INTERVAL_S
 			_send_fish_away(SPAWN_INTERVAL_S)
 			_refill_zones()
+
+
+## Whether the fish (the `index`th of its list) skips this frame's step: off screen, fish step
+## only every OFF_SCREEN_STEP frames, each on its own turn, with the time saved up, as a location
+## holds many more fish than are in view. Fish in view, held or near the wader step every frame.
+func _skips_step(fish: SwimmingFish, index: int, frame: int, delta: float) -> bool:
+	fish.unsimulated += delta
+	if fish.visible or fish.is_held() or (frame + index) % OFF_SCREEN_STEP == 0:
+		return false
+	return fish.ground_position.distance_squared_to(wader.ground_position) > THREAT_RADIUS * THREAT_RADIUS * 4.0
 
 
 ## Touch to walk towards the finger, drag to steer; the wader stops when the finger lifts. A touch
@@ -917,7 +940,14 @@ func _rebuild_from_state() -> void:
 ## tank is behind the pier, where nothing can walk behind it. On a pad the wader stays on top of
 ## it (Wader.on_pad), also where a booth reaches over the pad.
 func _update_covers() -> void:
-	wader.covers = _decor_covers.duplicate()
+	# Only what is near the figure can cover it, and a location has hundreds of covers (all its
+	# giant kelp, for one). The margin allows for this frame's step.
+	var near := Rect2(wader.position - Vector2(Wader.FIGURE_HALF_WIDTH, Wader.FIGURE_HEIGHT),
+			Vector2(Wader.FIGURE_HALF_WIDTH * 2.0, Wader.FIGURE_HEIGHT)).grow(COVER_MARGIN)
+	wader.covers.clear()
+	for cover in _decor_covers:
+		if cover.bounds.intersects(near):
+			wader.covers.append(cover)
 	for booth in _booth_nodes:
 		wader.covers.append_array(booth.covers())
 	if _camp != null:
@@ -2406,6 +2436,10 @@ func _bump(control: Control) -> void:
 ## the coins into the gear shop. Back from the shop, the arrow shows the "Hire seller" pad once the
 ## player stands at the booth again. While Dad is to be found (Finale), a card shows his campfire
 ## to the west, with no arrow on the beach.
+## The fish on the tutorial's first card, made once (_update_tutorial asks for the card every frame).
+var _tutorial_fish: FishPicture
+
+
 func _update_tutorial() -> void:
 	var state := GameState.state
 	if state.tutorial_step == Tutorial.Step.CATCH and live_well.is_full():
@@ -2415,10 +2449,11 @@ func _update_tutorial() -> void:
 	tutorial.view_rect = Rect2(0.0, _margin_top, size.x, size.y - _margin_top - _margin_bottom)
 	match state.tutorial_step:
 		Tutorial.Step.CATCH:
-			var picture := FishPicture.new()
-			picture.art = FishArt.for_species(DataRegistry.species[TUTORIAL_FISH])
-			picture.fill = 1.6
-			tutorial.show_card("catch", [picture, Vector2.RIGHT, Wader.CATCH_BAG, "%d/%d" % [live_well.count(), live_well.capacity]])
+			if not is_instance_valid(_tutorial_fish):
+				_tutorial_fish = FishPicture.new()
+				_tutorial_fish.art = FishArt.for_species(DataRegistry.species[TUTORIAL_FISH])
+				_tutorial_fish.fill = 1.6
+			tutorial.show_card("catch", [_tutorial_fish, Vector2.RIGHT, Wader.CATCH_BAG, "%d/%d" % [live_well.count(), live_well.capacity]])
 			tutorial.clear_arrow()
 		Tutorial.Step.STORE:
 			tutorial.show_card("store", [Wader.CATCH_BAG, Vector2.RIGHT, _tank_picture()])
