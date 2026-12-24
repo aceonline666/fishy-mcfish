@@ -61,7 +61,9 @@ static func is_low_end(gpu: String, memory: int) -> bool:
 ## `shader`, or on a slow device its variant with LOW_DETAIL defined, where the shader leaves out
 ## what costs much and shows little.
 func low_detail(shader: Shader) -> Shader:
-	if not low_end:
+	# A material from a scene file is shared between loads of the scene, so on the next load it
+	# already holds the variant: defining LOW_DETAIL twice would not compile (white water).
+	if not low_end or _low_detail.values().has(shader):
 		return shader
 	if not _low_detail.has(shader):
 		var variant := Shader.new()

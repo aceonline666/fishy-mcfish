@@ -26,12 +26,9 @@ uniform vec4 abyss_color : source_color = vec4(0.01, 0.03, 0.09, 1.0);
 // The trench at the far end of the sea: at ground y trench_y (give or take TRENCH_WOBBLE, so the
 // edge is not ruler-straight) the floor ends at a cliff. SeabedDecor draws its painted face
 // hanging down the screen from the edge (keep TRENCH_WOBBLE and trench_edge() in step with it);
-// below the edge the water fades to black within CLIFF_HEIGHT (ground units), about where the
-// painted strip ends. The last TRENCH_LIP before the edge catch a little light.
+// the floor ends hard at the edge, where the strip's rock is solid, and below it all is black.
 uniform float trench_y = 1.0e9;
 const float TRENCH_WOBBLE = 22.0;
-const float TRENCH_LIP = 26.0;
-const float CLIFF_HEIGHT = 320.0;
 // A cave's open space (GrottoScene): two ground rects (x, y, width, height; zero width: none).
 // Past ROOM_MARGIN outside them the rock is solid: black, over ROOM_FADE, and the lamp stops.
 uniform vec4 room_a = vec4(0.0);
@@ -115,9 +112,8 @@ void fragment() {
 		float edge = trench_edge(along + trench_y);
 		edge = trench_edge(along + edge);
 		float below = g.y - edge;
-		// Behind the painted cliff (SeabedDecor) the water sinks into the black.
-		float drop = smoothstep(0.0, CLIFF_HEIGHT, below);
-		float lip = smoothstep(edge - TRENCH_LIP, edge - 4.0, g.y) * (1.0 - smoothstep(edge - 4.0, edge + 6.0, g.y));
+		// Behind the painted cliff (SeabedDecor) all is black.
+		float drop = step(0.0, below);
 		float solid = room_a.z > 0.0
 				? smoothstep(ROOM_MARGIN, ROOM_MARGIN + ROOM_FADE, min(outside_rect(g, room_a), outside_rect(g, room_b)))
 				: 0.0;
@@ -150,7 +146,6 @@ void fragment() {
 		color = mix(color, abyss_color.rgb, dark * 0.92 * (1.0 - lit * 0.85));
 		// The beam itself shows a little in the dark water.
 		color += vec3(0.05, 0.08, 0.08) * lit * dark;
-		color += vec3(0.1, 0.13, 0.14) * lip * (0.35 + lit);
 		color = mix(color, vec3(0.0), max(drop, solid));
 		color = mix(color, foam_color.rgb, (1.0 - smoothstep(0.0, 24.0, d)) * 0.85);
 	}

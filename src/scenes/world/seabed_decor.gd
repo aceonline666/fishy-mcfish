@@ -161,11 +161,13 @@ const PROP_SPACING := 150.0
 ## The trench's cliff at the far end of the sea (add_trench()): a painted strip per water
 ## (art_source/ground/trench_cliff_prompt.md), seen from the front and tiled along the edge, its
 ## top following the edge, its sides hanging straight down the screen. Height on screen (world
-## units), the share of the strip above its painted rim (the rim lies on the edge), and the
-## slices per tile that bend it along the wobbling edge. Below the strip water.gdshader is black.
+## units), the share of the strip above the edge, and the slices per tile that bend it along the
+## wobbling edge. water.gdshader cuts the floor off hard at the edge, so the edge lies a little
+## below the first row in which the painted rock is solid (the slices stray up to ~6 px from the
+## curved edge). Below the strip water.gdshader is black.
 const CLIFFS: Dictionary[String, Array] = {
-	"temperate": ["trench_cliff_temperate", 0.064],
-	"tropical": ["trench_cliff_tropical", 0.1],
+	"temperate": ["trench_cliff_temperate", 0.123],
+	"tropical": ["trench_cliff_tropical", 0.19],
 }
 const CLIFF_HEIGHT := 300.0
 const CLIFF_SLICES := 8
