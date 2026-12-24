@@ -158,6 +158,21 @@ const JUNK: Array[String] = ["anchor", "barrels", "crate", "lobster_pot", "rowbo
 ## Props keep at least this far apart (ground units); a zone's own props, which grow in beds,
 ## closer.
 const PROP_SPACING := 150.0
+## The trench's cliff at the far end of the sea (add_trench()): a painted strip per water
+## (art_source/ground/trench_cliff_prompt.md), seen from the front and tiled along the edge, its
+## top following the edge, its sides hanging straight down the screen. Height on screen (world
+## units), the share of the strip above its painted rim (the rim lies on the edge), and the
+## slices per tile that bend it along the wobbling edge. Below the strip water.gdshader is black.
+const CLIFFS: Dictionary[String, Array] = {
+	"temperate": ["trench_cliff_temperate", 0.064],
+	"tropical": ["trench_cliff_tropical", 0.1],
+}
+const CLIFF_HEIGHT := 300.0
+const CLIFF_SLICES := 8
+## Where down the strip (0..1) it starts fading out to the black below.
+const CLIFF_FADE := 0.3
+## As water.gdshader's TRENCH_WOBBLE: how far the edge wanders off trench_y (ground units).
+const TRENCH_WOBBLE := 22.0
 ## Screen pixels around the camera's view in which props are still drawn.
 const VIEW_MARGIN := 64.0
 const ZONE_PROP_SPACING := 90.0
@@ -179,6 +194,10 @@ var _glows := Node2D.new()
 var light_origin := Vector2.ZERO
 var light_dir := Vector2.RIGHT
 var light_on := 0.0
+## The trench's edge (ground y, give or take TRENCH_WOBBLE), and its strip; none while null.
+var _trench_y := INF
+var _cliff: Texture2D
+var _cliff_rim := 0.0
 ## Sunken ships (add_wreck()): sprite and ground point.
 var _wrecks: Array[Array] = []
 var _time := 0.0
@@ -240,6 +259,21 @@ func generate(area: PlayArea, seed_value: int = 1) -> void:
 			_props.append(_make_prop(entry[0], ground, float(entry[1]) * rng.randf_range(0.85, 1.15), rng.randf() * TAU))
 	_sort_props()
 	queue_redraw()
+
+
+## Puts the trench's cliff (CLIFFS) at ground y `trench_y`, as water.gdshader draws its edge.
+## Set `water` first. Polar water has the temperate rock.
+func add_trench(trench_y: float) -> void:
+	var cliff: Array = CLIFFS.get(water, CLIFFS["temperate"])
+	_cliff = load(PROPS_DIR + String(cliff[0]) + ".png")
+	_cliff_rim = cliff[1]
+	_trench_y = trench_y
+	queue_redraw()
+
+
+## The ground y of the trench's edge at ground x (water.gdshader's trench_edge(): keep in step).
+static func trench_edge(x: float, trench_y: float) -> float:
+	return trench_y + (sin(x * 0.011) * 0.7 + sin(x * 0.037 + 1.3) * 0.3) * TRENCH_WOBBLE
 
 
 ## Scatters the zone's own props (ZONE_PROPS) in its area, if it has any.
@@ -567,9 +601,62 @@ func solids() -> PackedVector3Array:
 
 
 func _draw() -> void:
+	_draw_cliff()
 	for prop in _props:
 		if prop.node == null and _in_view(prop):
 			_draw_prop(self, prop, Vector2.ZERO)
+
+
+## The cliff's strip, tile after tile along the part of the edge in view, each cut into slices
+## whose tops follow the edge. Tinted by depth like the props (seabed_props.gdshader).
+func _draw_cliff() -> void:
+	if _cliff == null:
+		return
+	var size := Vector2(CLIFF_HEIGHT * _cliff.get_width() / _cliff.get_height(), CLIFF_HEIGHT)
+	# A tile's width on screen, along the edge (ground +x), in ground units.
+	var tile := size.x / Iso.BASIS.x.x
+	var lift := Vector2(0.0, size.y * _cliff_rim)
+	# The edge's ground x at the view's left and right (screen x = (x - y) * BASIS.x.x).
+	var from := floorf((_view.position.x / Iso.BASIS.x.x + _trench_y) / tile) - 1.0
+	var to := ceilf((_view.end.x / Iso.BASIS.x.x + _trench_y) / tile) + 1.0
+	var down := Vector2(0.0, size.y)
+	var deep := Vector2.ONE * size.y / (Iso.BASIS.x.y * 2.0)
+	for k in range(int(from), int(to)):
+		for i in CLIFF_SLICES:
+			var u0 := float(i) / CLIFF_SLICES
+			var u1 := float(i + 1) / CLIFF_SLICES
+			var g0 := Vector2((k + u0) * tile, 0.0)
+			var g1 := Vector2((k + u1) * tile, 0.0)
+			g0.y = trench_edge(g0.x, _trench_y)
+			g1.y = trench_edge(g1.x, _trench_y)
+			var top0 := Iso.to_screen(g0) - lift
+			var top1 := Iso.to_screen(g1) - lift
+			if maxf(top0.y, top1.y) + size.y < _view.position.y or minf(top0.y, top1.y) > _view.end.y:
+				continue
+			# Solid down to CLIFF_FADE, then fading out into the black water behind (water.gdshader).
+			var mid := down * CLIFF_FADE
+			var a0 := _cliff_tint(g0)
+			var a1 := _cliff_tint(g1)
+			var m0 := _cliff_tint(g0 + deep * CLIFF_FADE)
+			var m1 := _cliff_tint(g1 + deep * CLIFF_FADE)
+			var b0 := _cliff_tint(g0 + deep)
+			var b1 := _cliff_tint(g1 + deep)
+			b0.a = 0.0
+			b1.a = 0.0
+			draw_primitive(PackedVector2Array([top0, top1, top1 + mid, top0 + mid]),
+					PackedColorArray([a0, a1, m1, m0]),
+					PackedVector2Array([Vector2(u0, 0.0), Vector2(u1, 0.0), Vector2(u1, CLIFF_FADE), Vector2(u0, CLIFF_FADE)]), _cliff)
+			draw_primitive(PackedVector2Array([top0 + mid, top1 + mid, top1 + down, top0 + down]),
+					PackedColorArray([m0, m1, b1, b0]),
+					PackedVector2Array([Vector2(u0, CLIFF_FADE), Vector2(u1, CLIFF_FADE), Vector2(u1, 1.0), Vector2(u0, 1.0)]), _cliff)
+
+
+## The depth tint at a ground point, as the props pass it (seabed_props.gdshader), lifted in
+## the spotlight as in _draw_prop().
+func _cliff_tint(ground: Vector2) -> Color:
+	var lit := Spotlight.amount(ground, light_origin, light_dir, light_on)
+	return Color(SeaDepth.depth(ground.y) * (1.0 - lit * Spotlight.DEPTH_LIFT),
+			SeaDepth.dark(ground) * (1.0 - lit * Spotlight.DARK_LIFT), 0.0)
 
 
 ## Draws a prop on `canvas`, shifted by `offset` (a node of its own stands at the prop's foot).

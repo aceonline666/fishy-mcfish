@@ -552,6 +552,7 @@ func _ready() -> void:
 	var sand_path := "res://assets/sprites/beach/%s.png" % location.id
 	_sand_texture = load(sand_path) if ResourceLoader.exists(sand_path) else null
 	_seabed.water = location.env
+	_seabed.add_trench(_spot_rect.end.y + TRENCH_EDGE)
 	if WRECKS.has(location.id):
 		_seabed.add_wreck(WRECKS[location.id][0], WRECKS[location.id][1])
 	_seabed.long_keep_clear = [_screen_bounds(_pier_area().grow_individual(0.0, 0.0, 0.0, PIER_INTO_WATER))]
