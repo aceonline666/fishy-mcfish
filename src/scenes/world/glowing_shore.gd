@@ -15,7 +15,10 @@ const SHADER := preload("res://src/shaders/glowing_shore.gdshader")
 ## The locations whose beach glows at night.
 const LOCATIONS: Array[String] = ["coral_reef"]
 ## How far the strip reaches up the beach and out into the water from the waterline (ground units).
+## Slow devices (Platform.low_end) draw no sparks on the wet sand (the shader's LOW_DETAIL), so
+## their strip reaches up the beach only as far as the waves run (LOW_DETAIL_BEACH_SIDE).
 const BEACH_SIDE := 110.0
+const LOW_DETAIL_BEACH_SIDE := 50.0
 const WATER_SIDE := 150.0
 
 var _strip := PackedVector2Array()
@@ -27,7 +30,7 @@ var _wader: Wader
 
 func _init() -> void:
 	var shader_material := ShaderMaterial.new()
-	shader_material.shader = SHADER
+	shader_material.shader = Platform.low_detail(SHADER)
 	material = shader_material
 	visible = false
 	Layers.put(self, Layers.NIGHT_LIGHTS)
@@ -58,7 +61,7 @@ func show_night(dark: float, view: Rect2, shore_y: float, pier: Rect2, wader: Wa
 		var x := Iso.to_ground(corner).x
 		low = minf(low, x)
 		high = maxf(high, x)
-	var top := shore_y - BEACH_SIDE
+	var top := shore_y - (LOW_DETAIL_BEACH_SIDE if Platform.low_end else BEACH_SIDE)
 	var bottom := shore_y + WATER_SIDE
 	_strip = PackedVector2Array([
 		Iso.to_screen(Vector2(low, top)), Iso.to_screen(Vector2(high, top)),

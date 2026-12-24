@@ -47,13 +47,17 @@ void fragment() {
 	float breaking = 0.25 + 0.75 * smoothstep(-4.0, 14.0, rush);
 	float front = smoothstep(-6.0, 2.0, d) * (1.0 - smoothstep(2.0, 46.0, d));
 	float surf = step(0.0, d) * (1.0 - smoothstep(0.0, 140.0, d)) * 0.12;
+	float sparks = 0.0;
+	// Slow devices (Platform.low_end) leave out the sparks.
+#ifndef LOW_DETAIL
 	vec2 cell = floor(g / SPARK_CELL);
 	float h = hash(cell);
 	vec2 spot = fract(g / SPARK_CELL) - 0.5 - (vec2(hash(cell + 3.1), hash(cell + 7.7)) - 0.5) * 0.6;
 	float dot_shape = 1.0 - smoothstep(0.07, 0.18, length(spot));
 	float twinkle = pow(max(sin(TIME * (1.5 + h * 3.0) + h * 40.0), 0.0), 6.0);
 	float wet = smoothstep(-80.0, -25.0, d) * (1.0 - smoothstep(10.0, 100.0, d));
-	float sparks = dot_shape * twinkle * wet * step(0.55, h);
+	sparks = dot_shape * twinkle * wet * step(0.55, h);
+#endif
 	float light = (front * breaking * 0.85 + surf + sparks) * strength;
 	// Hidden if g - (s, s) lies on the pier for some s in 0..POSTS: the overlap of those ranges.
 	vec2 pier_end = pier.xy + pier.zw;
