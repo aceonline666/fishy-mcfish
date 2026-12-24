@@ -283,10 +283,13 @@ const HOLD_DECAY := 2.0
 const COMBO_WINDOW_S := 1.3
 ## Seconds between fish stored on the store square.
 const UNLOAD_INTERVAL_S := 0.09
-## Seconds the player needs to sell one fish at their booth while standing on the "Sell fish" pad.
-## A hired seller is as quick (data/staff.csv: 30 fish a minute) at a booth of their own, and also
-## works while the game is closed; with big tanks it takes several of them to keep up.
+## Seconds the player needs to serve a buyer at their booth while standing on the "Sell fish" pad.
+## Each buyer the player serves takes up to HAND_SALE_FISH fish, so selling by hand is as quick as
+## three hired sellers. A seller sells one fish per SELL_INTERVAL_S (data/staff.csv: 30 fish a
+## minute) at a booth of their own, but also works while the game is closed; with big tanks it
+## takes several of them to keep up.
 const SELL_INTERVAL_S := 2.0
+const HAND_SALE_FISH := 3
 ## How often the pad looks again while no buyer is waiting at the counter.
 const BUYER_WAIT_S := 0.1
 ## Walking on sand is faster than wading.
@@ -1945,10 +1948,13 @@ func _sell_one(target: ActionSquare) -> bool:
 	var buyer: Customer = _booths[0] if not _booths.is_empty() else null
 	if buyer == null or not buyer.is_waiting():
 		return false
-	var sale := GameState.sell_from_tank()
-	_action_count += 1
-	_action_total += sale[1]
-	Juice.fly_coin(_popups, _world_to_scene(_tank_node.drop_point()), _wallet_position(), 12.0 * zoom)
+	for i in HAND_SALE_FISH:
+		if GameState.here().tank.fish.is_empty():
+			break
+		var sale := GameState.sell_from_tank()
+		_action_count += 1
+		_action_total += sale[1]
+		Juice.fly_coin(_popups, _world_to_scene(_tank_node.drop_point()), _wallet_position(), 12.0 * zoom)
 	Sfx.play(&"coin", 1.0 + minf(_action_count, 20) * 0.04, -4.0)
 	_tank_node.bounce()
 	_booth_nodes[0].bounce()

@@ -394,9 +394,9 @@ func test_selling_by_hand_takes_one_buyer_at_a_time() -> void:
 	await _buyers_waiting(5)
 	_stand_on("sell")
 	await wait_seconds(1.5)
-	assert_eq(tank.fish.size(), 8, "the first buyer walks to the player's booth and gets one fish")
+	assert_eq(tank.fish.size(), 6, "the first buyer walks to the player's booth and gets three fish")
 	await wait_seconds(Scene.SELL_INTERVAL_S)
-	assert_eq(tank.fish.size(), 7, "then the next buyer, after a while")
+	assert_eq(tank.fish.size(), 3, "then the next buyer, after a while")
 
 
 func test_the_player_still_sells_by_hand_next_to_a_seller() -> void:
