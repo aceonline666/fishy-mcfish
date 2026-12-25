@@ -991,6 +991,17 @@ func test_selling_from_an_empty_tank_shows_where_fish_go_in() -> void:
 	assert_false(guide.has_arrow(), "for a few seconds")
 
 
+func test_selling_the_tank_empty_shows_no_arrow() -> void:
+	GameState.state.tutorial_step = Tutorial.Step.DONE
+	GameState.here().tank.fish.append(TankFish.new("european_sprat"))
+	await _buyers_waiting(2)
+	_stand_on("sell")
+	await wait_until(func() -> bool: return GameState.here().tank.fish.is_empty(), 5.0)
+	# The pad looks again after the sale's interval, then finds the tank empty.
+	await wait_seconds(Scene.SELL_INTERVAL_S / Scene.HAND_SELL_SPEEDUP + 0.5)
+	assert_false(_scene.tutorial.has_arrow(), "the tank was sold empty: nothing to point out")
+
+
 func test_a_finished_tutorial_shows_nothing() -> void:
 	GameState.state.tutorial_step = Tutorial.Step.DONE
 	await wait_process_frames(2)

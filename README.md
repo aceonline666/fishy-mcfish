@@ -417,10 +417,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Bug: When you start the tutorial in a new game and then load an old game that already completed the tutorial you are still getting the tutorial arrows.
-- Greyed-out look of fish too big for the tank looks weird. They are too pale and look like ghosts. Tune the brightness a bit down.
-
-Later:
 - Older devices (Galaxy Tab A 9.7, SM-T550, Adreno 306): it runs on our own Godot build. Still to do:
   - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console; for now crash reports only show addresses.
   - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.

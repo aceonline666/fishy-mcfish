@@ -1979,13 +1979,14 @@ func _on_fish_reached_tank() -> void:
 ## sold.
 func _sell_one(target: ActionSquare) -> bool:
 	if GameState.here().tank.fish.is_empty():
-		_finish_square_action()
+		# Only when there was nothing to sell from the start (not after selling the tank empty),
+		# the tank shakes and the arrow shows where fish go into it.
 		if not _warned and _action_count == 0:
-			_warned = true
-			# The tank shakes and the arrow shows where fish go into it.
 			_tank_node.bounce()
 			Sfx.play(&"wood", 0.6, -6.0)
 			_empty_tank_hint = EMPTY_TANK_HINT_S
+		_warned = true
+		_finish_square_action()
 		return false
 	var buyer: Customer = _booths[0] if not _booths.is_empty() else null
 	if buyer == null or not buyer.is_waiting():

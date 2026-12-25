@@ -15,15 +15,15 @@ uniform float light = 0.0;
 // Share of the seabed's tint.
 uniform float strength = 0.5;
 uniform float waterline = -100000.0;
-// 1 greys it out: a fish the tank cannot hold yet swims washed out, in light greys of low
+// 1 greys it out: a fish the tank cannot hold yet swims washed out, in mid greys of low
 // contrast and a little see-through, so even a grey shark looks disabled.
 uniform float grey = 0.0;
 // Multiplied over the result: GlowingShore darkens its copy of the wader as the night darkens
 // the wader itself.
 uniform vec4 tint : source_color = vec4(1.0);
-const float GREY_FLOOR = 0.62;
+const float GREY_FLOOR = 0.45;
 const float GREY_CONTRAST = 0.3;
-const float GREY_ALPHA = 0.75;
+const float GREY_ALPHA = 0.85;
 
 varying vec2 local_position;
 

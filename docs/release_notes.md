@@ -40,10 +40,11 @@ Newest first. The "What's new" block of each version is pasted into Play Console
   and each still takes one fish.
 - **Trench cliffs**: painted rock strips (temperate and tropical) along the drop-offs, lit by the
   headlamp and fading to black; the seafloor ends hard where the rock begins.
-- **Greyed-out fish** (too big for the tank yet) swim in light, low-contrast greys and a little
+- **Greyed-out fish** (too big for the tank yet) swim in mid, low-contrast greys and a little
   see-through, so grey species such as sharks no longer look catchable.
 - **Fixes**: during the tutorial the tank, the booth and the gear shop open only at their step
-  (fish sold early could buy the bigger basket and leave the shop's tutorial waiting); the headlamp stays on when swimming down the sinkhole by day; the water no longer
+  (fish sold early could buy the bigger basket and leave the shop's tutorial waiting); selling the
+  tank empty no longer shows the "Put in tank" arrow (meant for an empty tank only); the headlamp stays on when swimming down the sinkhole by day; the water no longer
   turns white after travelling on slow devices; the splash title sits inside what every screen
   shows (it was cut off on 3:4 tablets).
 - **Release build**: shrunk with R8; upload `build/fishy-mcfish-mapping.txt` with the bundle
