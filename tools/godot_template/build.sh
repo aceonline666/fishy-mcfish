@@ -31,8 +31,12 @@ if [ ! -d "$SRC/thirdparty/swappy-frame-pacing/arm64-v8a" ]; then
 	(cd "$SRC" && python misc/scripts/install_swappy_android.py)
 fi
 
-# Start from the clean tag and apply our patches.
+# Start from the clean tag and apply our patches (removing the files they add first, which
+# checkout leaves behind).
 git -C "$SRC" checkout -q -- .
+for f in $(awk '/^--- \/dev\/null/{getline; sub(/^\+\+\+ b\//, ""); print}' "$REPO"/tools/godot_template/*.patch); do
+	rm -f "${SRC:?}/${f:?}"
+done
 for p in "$REPO"/tools/godot_template/*.patch; do
 	git -C "$SRC" apply "$p"
 done

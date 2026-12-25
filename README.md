@@ -265,8 +265,10 @@ armeabi-v7a) into `build/fishy-mcfish.aab`. The 32-bit library is for older devi
 Android on a 64-bit chip (e.g. the Galaxy Tab A 9.7, SM-T550, Android 7.1.1); Play gives each device only
 its own library, so the download does not grow. The minimum is Android 7.0 (Godot's `minSdk` 24). The **Android** preset stays the quick debug APK for the phone.
 `tools/build_android_release.sh` only builds and verifies the bundle; uploading it in Play
-Console is done by hand. The Play warning about a missing deobfuscation (R8/ProGuard) file can be
-ignored: the build does not shrink or obfuscate the Java code, so there is no mapping.
+Console is done by hand. The release build shrinks the Java/Kotlin code with R8, so the script
+also copies its mapping file to `build/fishy-mcfish-mapping.txt`: upload it with each release
+(Play Console: App bundle explorer, the version, Downloads, "ReTrace mapping file" /
+"Offenlegungsdatei"), or Play keeps warning and crash reports show shortened Java names.
 
 **Custom Godot build.** Both presets use our own Godot 4.7.2 Android templates instead of the
 official ones, from the git-ignored `build/godot_templates/` (the Android preset via
@@ -281,8 +283,10 @@ The script clones Godot 4.7.2 next to the repo (`../godot-4.7.2-src`), applies
 `tools/godot_template/*.patch` and builds 2D only, without unused modules (3D, physics,
 navigation, XR, networking, video, MP3, ...), `optimize=size`, `lto=full`, with Swappy frame
 pacing. `libgodot_android.so` shrinks from 71 to 40 MB (arm64) and from 75 to 43 MB (arm32). The
-patch stops Godot from compiling its 3D scene shader at start: on Adreno 3xx GPUs (e.g. the Galaxy
-Tab A 9.7) the driver crashed on it after a 40 s black screen. One-time setup: Python with SCons
+first patch stops Godot from compiling its 3D scene shader at start: on Adreno 3xx GPUs (e.g. the
+Galaxy Tab A 9.7) the driver crashed on it after a 40 s black screen. The second turns on R8 for
+release builds (`minifyEnabled`, keeping all of `org.godotengine` and the game's activity, which
+the engine calls by name) for the mapping file above. One-time setup: Python with SCons
 (`python -m pip install --user scons`), NDK 29.0.14206865 (`sdkmanager "ndk;29.0.14206865"`) and
 JDK 17. If the game needs an engine feature that is switched off (e.g. a physics node, MP3 audio),
 enable its module in `build.sh` and rebuild. The Android (APK) preset uses the release template for
@@ -413,25 +417,24 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Fix Warning during release: "Mit diesem App Bundle ist keine Offenlegungsdatei verknüpft. Wenn du verschleierten Code (R8/ProGuard) verwendest, erleichtert das Hochladen einer Offenlegungsdatei die Analyse und Fehlersuche bei Abstürzen und ANRs. Mithilfe von R8/ProGuard kann die App-Größe reduziert werden."
+- Since loading between locations now takes a bit of time we need a loading screen between them.
 - Bug when the joystick gets partially frozen still exists on the phone. Minimizing and maximizing the app helps. Could still be a problem with a stuck joystick state. Fixed on 2026-12-23: a touch that reused a lost finger's index let the stick take over its drags (the knob followed a finger elsewhere); the stick now lets go on such a press. If it still happens, note what it looks like (knob stuck off-centre, the wader walking only one way or not at all, HUD buttons dead too).
-- Older and low-RAM devices (next release). 0.12.2 and 1.0.0 freeze on start and then crash on a Galaxy Tab A 9.7 (SM-T550: 1.5 GB RAM, Android 7.1.1, 32-bit, Adreno 306). Measured on a Fairphone 3 (4 GB): about 238 MB in front, of which about 107 MB graphics, about 100 MB native heap (Godot's own `MEMORY_STATIC` about 66 MB) and about 60 MB engine code (`.so`). In order:
-  - The start crash (the Adreno 306 shader compiler) is fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`). Still to do:
-    - Play-test the custom build on the tablet (fishing, the water and night shaders, rain, all locations) and on a 64-bit phone (the arm64 library is untested so far).
-    - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console again; for now crash reports only show addresses.
-    - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.
-    - Then remove any Play Console device exclusions for Adreno 3xx.
-    - Add the ReTrace mapping file (Play Console: "ReTrace-Zuordnungsdatei", the deobfuscation file) to the build: `android/build/build.gradle` has no `minifyEnabled` today, so R8 neither shrinks nor obfuscates the Java/Kotlin code and there is no `mapping.txt`; Play Console only warns. Either turn on R8 for the release build (`minifyEnabled true`, with keep rules for the classes Godot calls by name through JNI, such as `org.godotengine.godot.**` and the plugins) and have `tools/build_android_release.sh` copy `android/build/build/outputs/mapping/release/mapping.txt` next to the bundle for upload, or stay unshrunk and note why the warning can be ignored. Do it together with the native debug symbols above, so one upload carries both.
-  - Frame rate on the tablet, now 18-20 fps by day and 15 at night (from 5 and 7; see "Measuring on a device"). Avoid `CanvasGroup` (and anything else that renders through a full-screen buffer): on the Coral Reef's glowing shore one cost the tablet 63 ms a frame. Still to do, in order: the GPU at night (67 ms, of which about 14 ms waiting for the GPU; hiding the night shade, the water or the glowing shore's strip each saves a vsync step); the remaining CPU: fish simulation and drawing (about 7 ms), `SeabedDecor._draw` 3.5 ms, `ZoneBuoys._draw` 2.2 ms (antialiased polylines and foam rings), the wader's draw 1.8 ms, and 17 ms of render submission for about 210 draw calls (fewer textures per frame: atlases for the props); then a lower render resolution for slow devices (needs the world in a SubViewport, as the UI is laid out in 1080-unit coordinates).
+- Older devices: the start crash on Adreno 3xx GPUs (Galaxy Tab A 9.7, SM-T550) is fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`). Still to do:
+  - Play-test the custom build on the tablet (fishing, the water and night shaders, rain, all locations) and on a 64-bit phone (the arm64 library is untested so far).
+  - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console again; for now crash reports only show addresses.
+  - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.
+  - Then remove any Play Console device exclusions for Adreno 3xx.
+- Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
+
+### Ideas
+- Performance and memory on slow devices, if they are needed again: the tablet (Galaxy Tab A 9.7, SM-T550, 1.5 GB) runs acceptably now. Memory measured on a Fairphone 3 (4 GB): about 238 MB in front, of which about 107 MB graphics, about 100 MB native heap (Godot's own `MEMORY_STATIC` about 66 MB) and about 60 MB engine code (`.so`).
+  - Frame rate: the tablet runs at 18-20 fps by day and 15 at night (from 5 and 7; see "Measuring on a device"). Avoid `CanvasGroup` (and anything else that renders through a full-screen buffer): on the Coral Reef's glowing shore one cost the tablet 63 ms a frame. Next, in order: the GPU at night (67 ms, of which about 14 ms waiting for the GPU; hiding the night shade, the water or the glowing shore's strip each saves a vsync step); the remaining CPU: fish simulation and drawing (about 7 ms), `SeabedDecor._draw` 3.5 ms, `ZoneBuoys._draw` 2.2 ms (antialiased polylines and foam rings), the wader's draw 1.8 ms, and 17 ms of render submission for about 210 draw calls (fewer textures per frame: atlases for the props); then a lower render resolution for slow devices (needs the world in a SubViewport, as the UI is laid out in 1080-unit coordinates).
   - Load big textures only where they are needed: `gear_shop.png`, `store_room.png`, `drone_dock.png`, the nine cashier frames, `catch_bag.png` and others are `preload`ed constants, so they stay in memory from the first scene on; load them with `load()` when the node that shows them is created. `FishingScene._art` keeps every species' FishArt ever shown; drop the ones no longer in use when the location or zone changes.
   - Shrink sprites far bigger than they ever show (gear_shop.png 1200x1198, store_room.png 1429x895, catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size, and turn mipmaps off on sprites that are never shown much smaller than their size (mipmaps add a third).
   - Find out what fills Godot's own ~66 MB (`Performance.MEMORY_STATIC`): print it after each loading step (data, autoloads, the fishing scene, the Fishpedia, the seabed decor), and count nodes and objects per scene. Candidates: the Fishpedia building every card up front, the seabed props as nodes, fonts and their glyph caches.
   - A low-memory mode: when `OS.get_memory_info()["physical"]` is small (e.g. under 3 GB), render at a lower resolution (smaller base viewport with `window/stretch/mode="viewport"`, or a scaled root viewport), simulate fewer fish and no fish beyond the side edges, place fewer seabed props and skip effects such as sea sparkle and rain rings. The framebuffers alone take tens of MB on a phone with a 1080x2400 screen; the tablet's screen is 1024x768.
   - Load the start in steps (a loading screen with `ResourceLoader.load_threaded_request`) so a slow device does not block the main thread for seconds, which Android reports as "not responding".
   - After each step: measure on the Fairphone 3 and the tablet, then check the Play Console's memory vitals.
-- Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
-
-### Ideas
 - Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:
   - Manatee / Dugong
   - Bullshark

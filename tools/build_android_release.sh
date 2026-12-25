@@ -64,7 +64,8 @@ ITEM_JSON=""
 SOURCE_ZIP="build/godot_templates/android_source.zip"
 [ -s "$SOURCE_ZIP" ] || die "$SOURCE_ZIP missing: build it with tools/godot_template/build.sh"
 
-rm -f "$OUT"
+# The mapping file of an earlier export must not be taken for this one's.
+rm -f "$OUT" android/build/build/outputs/mapping/standardRelease/mapping.txt
 echo "Exporting \"$PRESET\"..."
 "$GODOT" --headless --path . --install-android-build-template --export-release "$PRESET" 2>&1 | grep -viE "pass:|password" | tail -n "${LOG_LINES:-8}" || true
 unzip -l "$OUT" | grep -q "base/lib/armeabi-v7a/libgodot_android.so" || die "$OUT has no 32-bit engine library"
@@ -76,6 +77,15 @@ verify="$("$JAVA_HOME/bin/jarsigner.exe" -verify "$OUT" 2>&1 || true)"
 grep -q "jar verified" <<<"$verify" || die "$OUT is not validly signed"
 unzip -p "$OUT" base/manifest/AndroidManifest.xml | grep -aq "com.aceonline666.fishymcfish" || die "unexpected package name in $OUT"
 
+# The R8 mapping file ("Offenlegungsdatei" / deobfuscation file) for Play Console, which turns
+# the shrunk Java/Kotlin names in crash reports back into the real ones. The template's release
+# build runs R8 (tools/godot_template/0002-android-release-r8-mapping.patch).
+MAPPING_SRC="android/build/build/outputs/mapping/standardRelease/mapping.txt"
+MAPPING="build/fishy-mcfish-mapping.txt"
+rm -f "$MAPPING"
+[ -s "$MAPPING_SRC" ] || die "no R8 mapping file at $MAPPING_SRC: is the template's release build shrunk (patch 0002)?"
+cp "$MAPPING_SRC" "$MAPPING"
+
 # Native debug symbols for Play Console: Godot's published symbols only match the official
 # templates. Our own build (tools/godot_template/build.sh) has none yet, so crash reports show
 # addresses only (README TODO: build the templates with debug symbols).
@@ -84,5 +94,7 @@ code="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/code=/{sub(/.*=/,"");p
 name="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/name=/{sub(/.*=/,"");print;exit}' export_presets.cfg | tr -d '\r')"
 echo
 echo "Signed bundle ready: $OUT ($(du -h "$OUT" | cut -f1)), version code $code, name $name"
+echo "R8 mapping file: $MAPPING. Upload it with the release (App bundle explorer > the version >"
+echo "Downloads > ReTrace mapping file / Offenlegungsdatei), or Play Console keeps warning."
 echo "No native debug symbols to upload (custom Godot build without symbols)."
 echo "Not uploaded. To release: Play Console > Release > Testing > Internal testing > Create new release."

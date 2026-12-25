@@ -1,0 +1,31 @@
+diff --git a/platform/android/java/app/build.gradle b/platform/android/java/app/build.gradle
+index 7107c4b..8a1c1f9 100644
+--- a/platform/android/java/app/build.gradle
++++ b/platform/android/java/app/build.gradle
+@@ -222,6 +222,11 @@ android {
+         }
+ 
+         release {
++            // Fishy McFish: R8 shrinks the Java/Kotlin code and writes the mapping file
++            // (build/outputs/mapping/standardRelease/mapping.txt) that Play Console asks for
++            // to deobfuscate crash reports. Godot's own classes are kept (proguard-rules.pro).
++            minifyEnabled true
++            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+             // Signing and zip-aligning are skipped for prebuilt builds, but
+             // performed for Godot gradle builds.
+             zipAlignEnabled shouldZipAlign()
+diff --git a/platform/android/java/app/proguard-rules.pro b/platform/android/java/app/proguard-rules.pro
+new file mode 100644
+index 0000000..67d49d8
+--- /dev/null
++++ b/platform/android/java/app/proguard-rules.pro
+@@ -0,0 +1,9 @@
++# Fishy McFish: R8 rules for the release build (build.gradle). The engine calls its Java side
++# by name through JNI and loads plugins by reflection, and the godot-lib library brings no rules
++# of its own: keep all of Godot and the game's activity whole. R8 only shrinks the rest
++# (androidx and other libraries, which bring their own rules).
++-keep class org.godotengine.** { *; }
++-keep interface org.godotengine.** { *; }
++-keep class com.godot.game.** { *; }
++-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,SourceFile,LineNumberTable
++-dontwarn org.godotengine.**
