@@ -90,9 +90,37 @@ rm -f "$MAPPING"
 [ -s "$MAPPING_SRC" ] || die "no R8 mapping file at $MAPPING_SRC: is the template's release build shrunk (patch 0002)?"
 cp "$MAPPING_SRC" "$MAPPING"
 
-# Native debug symbols for Play Console: Godot's published symbols only match the official
-# templates. Our own build (tools/godot_template/build.sh) has none yet, so crash reports show
-# addresses only (README TODO: build the templates with debug symbols).
+# Native debug symbols for Play Console, which turn the addresses in native crash reports into
+# function names. Our own engine build writes them next to its templates
+# (tools/godot_template/build.sh, debug_symbols=yes separate_debug_symbols=yes). They only fit
+# the libraries of that very build, so each ABI's GNU build ID must match the bundle's.
+SYMBOLS="build/native-debug-symbols.zip"
+SYMBOLS_SRC="build/godot_templates/android-template-release-native-symbols.zip"
+READELF="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/windows-x86_64/bin/llvm-readelf.exe"
+rm -f "$SYMBOLS"
+SYMBOLS_NOTE="No native debug symbols: $SYMBOLS_SRC is missing (rebuild the templates with tools/godot_template/build.sh)."
+if [ -s "$SYMBOLS_SRC" ]; then
+    python - "$OUT" "$SYMBOLS_SRC" "$READELF" "$(cygpath -m "$WORK")" <<'PY' || die "the native debug symbols do not match the engine in $OUT: rebuild the templates and export again"
+import re, subprocess, sys, zipfile
+bundle, symbols, readelf, work = sys.argv[1:]
+def build_id(data: bytes, name: str) -> str:
+    path = f"{work}/{name}.so"
+    open(path, "wb").write(data)
+    found = re.search(r"Build ID:\s*([0-9a-f]+)", subprocess.run([readelf, "-n", path], capture_output=True, text=True).stdout)
+    return found.group(1) if found else ""
+with zipfile.ZipFile(bundle) as b, zipfile.ZipFile(symbols) as s:
+    abis = sorted(n.split("/")[2] for n in b.namelist() if n.endswith("/libgodot_android.so"))
+    for abi in abis:
+        shipped = build_id(b.read(f"base/lib/{abi}/libgodot_android.so"), f"shipped_{abi}")
+        symbol = build_id(s.read(f"{abi}/libgodot_android.so"), f"symbols_{abi}")
+        print(f"{abi}: build ID {shipped or '?'} (symbols {symbol or '?'})")
+        if not shipped or shipped != symbol:
+            sys.exit(1)
+PY
+    cp "$SYMBOLS_SRC" "$SYMBOLS"
+    SYMBOLS_NOTE="Native debug symbols: $SYMBOLS ($(du -h "$SYMBOLS" | cut -f1)). Upload it with the release (App bundle
+explorer > the version > Downloads > Native debug symbols)."
+fi
 
 code="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/code=/{sub(/.*=/,"");print;exit}' export_presets.cfg | tr -d '\r')"
 name="$(awk '/^\[preset\.1\.options\]/{f=1} f&&/^version\/name=/{sub(/.*=/,"");print;exit}' export_presets.cfg | tr -d '\r')"
@@ -100,5 +128,5 @@ echo
 echo "Signed bundle ready: $OUT ($(du -h "$OUT" | cut -f1)), version code $code, name $name"
 echo "R8 mapping file: $MAPPING. Upload it with the release (App bundle explorer > the version >"
 echo "Downloads > ReTrace mapping file / Offenlegungsdatei), or Play Console keeps warning."
-echo "No native debug symbols to upload (custom Godot build without symbols)."
+echo "$SYMBOLS_NOTE"
 echo "Not uploaded. To release: Play Console > Release > Testing > Internal testing > Create new release."

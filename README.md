@@ -268,7 +268,11 @@ its own library, so the download does not grow. The minimum is Android 7.0 (Godo
 Console is done by hand. The release build shrinks the Java/Kotlin code with R8, so the script
 also copies its mapping file to `build/fishy-mcfish-mapping.txt`: upload it with each release
 (Play Console: App bundle explorer, the version, Downloads, "ReTrace mapping file" /
-"Offenlegungsdatei"), or Play keeps warning and crash reports show shortened Java names.
+"Offenlegungsdatei"), or Play keeps warning and crash reports show shortened Java names. It also
+copies the engine's native debug symbols to `build/native-debug-symbols.zip` (same place,
+"Native debug symbols"), so native crash reports show function names. They come from our own
+engine build (below) and fit only its libraries: the script compares the GNU build IDs and stops
+if the templates were rebuilt after the export.
 
 **Custom Godot build.** Both presets use our own Godot 4.7.2 Android templates instead of the
 official ones, from the git-ignored `build/godot_templates/` (the Android preset via
@@ -425,7 +429,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Otter - do they live there? With special swim and lay on the the back sprites and animation
 - More languages for internationalization - select the device/playstore language by default.
 - Older devices (Galaxy Tab A 9.7, SM-T550, Adreno 306): it runs on our own Godot build. Still to do:
-  - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console; for now crash reports only show addresses.
   - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.
   - Then remove any Play Console device exclusions for Adreno 3xx.
 - Known bug to look out for: The joystick freezing on the phone (minimising and reopening the app helped) was fixed on 2026-12-23: a touch that reused a lost finger's index let the stick follow that finger. If it comes back, note what it looks like (knob stuck off-centre, the wader walking only one way or not at all, HUD buttons dead too).

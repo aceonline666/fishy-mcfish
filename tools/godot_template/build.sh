@@ -48,6 +48,11 @@ FLAGS=(
 	platform=android
 	optimize=size
 	lto=full
+	# Symbols for readable native crash reports in Play Console: the libraries in the templates
+	# stay stripped, the unstripped ones go into bin/android-template-<target>-native-symbols.zip
+	# (one folder per ABI), which tools/build_android_release.sh hands on with each release.
+	debug_symbols=yes
+	separate_debug_symbols=yes
 	disable_3d=yes
 	disable_physics_2d=yes
 	disable_physics_3d=yes
@@ -100,9 +105,10 @@ build() { # build <template_release|template_debug>
 }
 
 # Packs the libraries into android_<target>.apk and android_source.zip (SCons'
-# generate_android_binaries fails to find gradlew.bat on Windows, so run it here).
+# generate_android_binaries fails to find gradlew.bat on Windows, so run it here; Git Bash runs
+# the .bat itself, `cmd //c gradlew.bat` did not find it).
 package() {
-	(cd "$SRC/platform/android/java" && cmd //c "gradlew.bat generateGodotTemplates --quiet")
+	(cd "$SRC/platform/android/java" && ./gradlew.bat generateGodotTemplates --quiet)
 }
 
 case "$TARGETS" in
@@ -114,5 +120,6 @@ esac
 package
 
 mkdir -p "$OUT"
-cp -v "$SRC"/bin/android_*.apk "$SRC"/bin/android_source.zip "$SRC"/bin/godot-lib.template_*.aar "$OUT"/ 2>/dev/null || true
+cp -v "$SRC"/bin/android_*.apk "$SRC"/bin/android_source.zip "$SRC"/bin/godot-lib.template_*.aar \
+	"$SRC"/bin/android-template-*-native-symbols.zip "$OUT"/
 ls -la "$OUT"
