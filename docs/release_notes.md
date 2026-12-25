@@ -3,6 +3,52 @@
 Newest first. The "What's new" block of each version is pasted into Play Console as it stands
 (at most 500 characters per language).
 
+## 1.1.1 (version code 20)
+
+### What's new (Play Console)
+
+```
+<en-US>
+• Runs much smoother on older tablets and phones.
+• A loading screen when you travel to another location.
+• Selling by hand is twice as fast: buyers hurry while you sell.
+• Painted cliffs at the drop-offs.
+• Fish your tank can't hold yet are clearly greyed out.
+• Fixes: the tutorial no longer gets stuck at the basket, the headlamp in the grotto by day, the seafloor after travelling on older devices, the title on the splash screen on tablets.
+</en-US>
+<de-DE>
+• Läuft auf älteren Tablets und Handys deutlich flüssiger.
+• Ein Ladebildschirm, wenn du an einen anderen Ort reist.
+• Verkaufen von Hand geht doppelt so schnell: Die Kunden beeilen sich, während du verkaufst.
+• Gemalte Steilwände an den Abbruchkanten.
+• Fische, die dein Becken noch nicht halten kann, sind deutlich ausgegraut.
+• Fehlerkorrekturen: Tutorial hängt nicht mehr beim Korb, Stirnlampe in der Grotte, Meeresboden nach dem Reisen auf älteren Geräten, Titel auf dem Startbild.
+</de-DE>
+```
+
+### Changes
+
+- **Slow devices** (measured on a Galaxy Tab A 9.7, Adreno 306): day 5 -> 18-20 fps, night 7 ->
+  15 fps. The seabed decor draws only the props in view, slow devices (`Platform.low_end`) get
+  low-detail water, night and glowing-shore shaders, start with sunny weather until the player
+  picks another, and skip the CanvasGroup over the glowing shore; less per-frame work in the
+  decor, buoys, fish and covers everywhere.
+- **Loading cover**: travelling (map or the shop's travel pad) shows the location's name and a
+  ring until the new beach has been drawn (about 6 s on the tablet).
+- **Selling by hand** is twice as fast as a hired seller (one fish a second instead of every
+  2 s): while the player stands on the pad, buyers come twice as often and walk twice as fast,
+  and each still takes one fish.
+- **Trench cliffs**: painted rock strips (temperate and tropical) along the drop-offs, lit by the
+  headlamp and fading to black; the seafloor ends hard where the rock begins.
+- **Greyed-out fish** (too big for the tank yet) swim in light, low-contrast greys and a little
+  see-through, so grey species such as sharks no longer look catchable.
+- **Fixes**: during the tutorial the tank, the booth and the gear shop open only at their step
+  (fish sold early could buy the bigger basket and leave the shop's tutorial waiting); the headlamp stays on when swimming down the sinkhole by day; the water no longer
+  turns white after travelling on slow devices; the splash title sits inside what every screen
+  shows (it was cut off on 3:4 tablets).
+- **Release build**: shrunk with R8; upload `build/fishy-mcfish-mapping.txt` with the bundle
+  (Play Console's "ReTrace mapping file").
+
 ## 1.1.0 (version code 19)
 
 ### What's new (Play Console)
