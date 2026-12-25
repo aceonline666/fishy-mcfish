@@ -68,14 +68,18 @@ SOURCE_ZIP="build/godot_templates/android_source.zip"
 rm -f "$OUT" android/build/build/outputs/mapping/standardRelease/mapping.txt
 echo "Exporting \"$PRESET\"..."
 "$GODOT" --headless --path . --install-android-build-template --export-release "$PRESET" 2>&1 | grep -viE "pass:|password" | tail -n "${LOG_LINES:-8}" || true
-unzip -l "$OUT" | grep -q "base/lib/armeabi-v7a/libgodot_android.so" || die "$OUT has no 32-bit engine library"
-[ "$(unzip -l "$OUT" | awk '/base\/lib\/arm64-v8a\/libgodot_android.so/{print $1}')" -lt 60000000 ] \
+[ -s "$OUT" ] || die "export produced no $OUT"
+# Listed once and checked without a pipe: with pipefail, `unzip -l | grep -q` fails at random, as
+# grep quits at the first match and unzip, still listing, dies of the closed pipe.
+LISTING="$(unzip -l "$OUT")"
+grep -q "base/lib/armeabi-v7a/libgodot_android.so" <<<"$LISTING" || die "$OUT has no 32-bit engine library"
+[ "$(awk '/base\/lib\/arm64-v8a\/libgodot_android.so/{print $1}' <<<"$LISTING")" -lt 60000000 ] \
     || die "$OUT contains the official (large) engine library, not our own build"
 
-[ -s "$OUT" ] || die "export produced no $OUT"
 verify="$("$JAVA_HOME/bin/jarsigner.exe" -verify "$OUT" 2>&1 || true)"
 grep -q "jar verified" <<<"$verify" || die "$OUT is not validly signed"
-unzip -p "$OUT" base/manifest/AndroidManifest.xml | grep -aq "com.aceonline666.fishymcfish" || die "unexpected package name in $OUT"
+MANIFEST="$(unzip -p "$OUT" base/manifest/AndroidManifest.xml | tr -d '\0')"
+grep -q "com.aceonline666.fishymcfish" <<<"$MANIFEST" || die "unexpected package name in $OUT"
 
 # The R8 mapping file ("Offenlegungsdatei" / deobfuscation file) for Play Console, which turns
 # the shrunk Java/Kotlin names in crash reports back into the real ones. The template's release
