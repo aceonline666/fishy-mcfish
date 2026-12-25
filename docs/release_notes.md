@@ -14,7 +14,7 @@ Newest first. The "What's new" block of each version is pasted into Play Console
 • Selling by hand is twice as fast: buyers hurry while you sell.
 • Painted cliffs at the drop-offs.
 • Fish your tank can't hold yet are clearly greyed out.
-• Fixes: the tutorial no longer gets stuck at the basket, the headlamp in the grotto by day, the seafloor after travelling on older devices, the title on the splash screen on tablets.
+• Fixes: the tutorial no longer gets stuck at the basket, no stray arrow at the tank, the headlamp in the grotto by day, the seafloor after travelling on older devices, the title on the splash screen on tablets.
 </en-US>
 <de-DE>
 • Läuft auf älteren Tablets und Handys deutlich flüssiger.
@@ -22,7 +22,7 @@ Newest first. The "What's new" block of each version is pasted into Play Console
 • Verkaufen von Hand geht doppelt so schnell: Die Kunden beeilen sich, während du verkaufst.
 • Gemalte Steilwände an den Abbruchkanten.
 • Fische, die dein Becken noch nicht halten kann, sind deutlich ausgegraut.
-• Fehlerkorrekturen: Tutorial hängt nicht mehr beim Korb, Stirnlampe in der Grotte, Meeresboden nach dem Reisen auf älteren Geräten, Titel auf dem Startbild.
+• Fehlerkorrekturen: Tutorial hängt nicht mehr beim Korb, kein falscher Pfeil am Becken, Stirnlampe in der Grotte, Meeresboden nach dem Reisen, Titel auf dem Startbild.
 </de-DE>
 ```
 
@@ -44,9 +44,10 @@ Newest first. The "What's new" block of each version is pasted into Play Console
   see-through, so grey species such as sharks no longer look catchable.
 - **Fixes**: during the tutorial the tank, the booth and the gear shop open only at their step
   (fish sold early could buy the bigger basket and leave the shop's tutorial waiting); selling the
-  tank empty no longer shows the "Put in tank" arrow (meant for an empty tank only); the headlamp stays on when swimming down the sinkhole by day; the water no longer
-  turns white after travelling on slow devices; the splash title sits inside what every screen
-  shows (it was cut off on 3:4 tablets).
+  tank empty no longer shows the "Put in tank" arrow (meant for an empty tank only); the headlamp
+  stays on when swimming down the sinkhole by day; the water no longer turns white after
+  travelling on slow devices; the splash title sits inside what every screen shows (it was cut off
+  on 3:4 tablets).
 - **Release build**: shrunk with R8; upload `build/fishy-mcfish-mapping.txt` with the bundle
   (Play Console's "ReTrace mapping file").
 
