@@ -27,9 +27,11 @@ OUT = "assets/ui/"
 # Bottom of the title picture on the menu sheet, above the icons.
 PICTURE_BOTTOM = 712
 SPLASH_SIZE = (1080, 1920)
-# Width of the title on the splash and the height of its top.
-TITLE_WIDTH = 860
-TITLE_TOP = 70
+# Width of the title on the splash and the height of its top. The boot splash covers the screen
+# and Godot centres it, so a 3:4 tablet shows only y 240 to 1680 and a 20:9 phone only x 108 to
+# 972: the title stays inside both.
+TITLE_WIDTH = 760
+TITLE_TOP = 290
 # icon name: a point on it
 # Height of the saved icons: about 1.5 times their height on the HUD (54-80 px), the rest is
 # done by mipmaps on screen.

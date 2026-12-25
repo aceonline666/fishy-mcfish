@@ -419,7 +419,6 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
 ## TODOs
 Before the next release:
 - Play-test on a 64-bit phone: the arm64 library of our own Godot build ("Custom Godot build" above) and the R8-shrunk release build have only run on the tablet (32-bit) so far. Travel between locations once (the loading cover) and check fishing, rain and night.
-- The splash is cut off at the top on the tablet: it is 9:16 (1080x1920) and the boot splash covers the screen (`boot_splash/stretch_mode=4`), so a 3:4 screen shows only its middle (y 240 to 1680) and the title loses its top. Godot cannot align the boot splash to the top. Either widen the picture to 3:4 (1440x1920, the sides painted on, so phones still see today's middle), or move the title down into the band every screen shows.
 
 Later:
 - Older devices (Galaxy Tab A 9.7, SM-T550, Adreno 306): it runs on our own Godot build. Still to do:
