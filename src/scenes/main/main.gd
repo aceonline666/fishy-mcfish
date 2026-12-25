@@ -9,10 +9,19 @@ const FishingSceneFile := preload("res://src/scenes/fishing/fishing_scene.tscn")
 const SPLASH_PATH := "res://assets/ui/splash.png"
 const SPLASH_HOLD_S := 0.3
 const SPLASH_FADE_S := 0.6
+## Frames the loading cover is drawn alone before the spot is built. A device shows a frame one
+## or two frames after it was drawn (the tablet), and a button press arrives before the frame's
+## process step, so a single wait would resume in the same frame: without these the screen keeps
+## the old picture through the build and the new spot's first frame (seconds on the tablet).
+const COVER_FRAMES_BEFORE := 4
+## Frames the new spot draws under the loading cover before it fades (its first one uploads the
+## textures and compiles the shaders).
+const COVER_FRAMES_AFTER := 4
 
 var _spot: Control
 var _store: UpgradeStore
 var _grotto: GrottoScene
+var _rebuilding := false
 
 
 func _ready() -> void:
@@ -36,11 +45,28 @@ func _fade_from_splash() -> void:
 
 
 ## The player moved to another location or the game state was replaced: rebuild the spot.
+## Building it takes a while on slow devices, so a loading cover shows first and stays until the
+## new beach has been drawn (its first frames upload textures and compile shaders).
 func _on_rebuild_requested() -> void:
+	if _rebuilding:
+		return
+	_rebuilding = true
+	_spot.hide()
+	_spot.process_mode = Node.PROCESS_MODE_DISABLED
+	var cover := LoadingCover.new()
+	cover.setup(tr(GameState.here().location().name))
+	add_child(cover)
+	for i in COVER_FRAMES_BEFORE:
+		await get_tree().process_frame
 	_spot.queue_free()
 	_spot = FishingSceneFile.instantiate()
 	_connect_spot()
 	add_child(_spot)
+	move_child(cover, -1)
+	for i in COVER_FRAMES_AFTER + 1:
+		await get_tree().process_frame
+	cover.fade_out()
+	_rebuilding = false
 
 
 func _connect_spot() -> void:

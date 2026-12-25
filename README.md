@@ -417,13 +417,16 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
-- Since loading between locations now takes a bit of time we need a loading screen between them.
-- Bug when the joystick gets partially frozen still exists on the phone. Minimizing and maximizing the app helps. Could still be a problem with a stuck joystick state. Fixed on 2026-12-23: a touch that reused a lost finger's index let the stick take over its drags (the knob followed a finger elsewhere); the stick now lets go on such a press. If it still happens, note what it looks like (knob stuck off-centre, the wader walking only one way or not at all, HUD buttons dead too).
-- Older devices: the start crash on Adreno 3xx GPUs (Galaxy Tab A 9.7, SM-T550) is fixed by our own Godot build ("Custom Godot build" above, `tools/godot_template/`). Still to do:
-  - Play-test the custom build on the tablet (fishing, the water and night shaders, rain, all locations) and on a 64-bit phone (the arm64 library is untested so far).
-  - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console again; for now crash reports only show addresses.
+Before the next release:
+- Play-test on a 64-bit phone: the arm64 library of our own Godot build ("Custom Godot build" above) and the R8-shrunk release build have only run on the tablet (32-bit) so far. Travel between locations once (the loading cover) and check fishing, rain and night.
+- The splash is cut off at the top on the tablet: it is 9:16 (1080x1920) and the boot splash covers the screen (`boot_splash/stretch_mode=4`), so a 3:4 screen shows only its middle (y 240 to 1680) and the title loses its top. Godot cannot align the boot splash to the top. Either widen the picture to 3:4 (1440x1920, the sides painted on, so phones still see today's middle), or move the title down into the band every screen shows.
+
+Later:
+- Older devices (Galaxy Tab A 9.7, SM-T550, Adreno 306): it runs on our own Godot build. Still to do:
+  - Build the templates with debug symbols (`debug_symbols=yes separate_debug_symbols=yes`) and zip them for Play Console; for now crash reports only show addresses.
   - Strip unused classes with a build profile (`build_profile=`, made in the editor's Engine Compilation Configuration with "Detect from project"), and try `text_server_fb` instead of the advanced text server (the ICU data is large); measure the size after each.
   - Then remove any Play Console device exclusions for Adreno 3xx.
+- The joystick freezing on the phone (minimising and reopening the app helped) was fixed on 2026-12-23: a touch that reused a lost finger's index let the stick follow that finger. If it comes back, note what it looks like (knob stuck off-centre, the wader walking only one way or not at all, HUD buttons dead too).
 - Paint tall cave wall sprites for the Grotto: its back walls are the old limestone sprites scaled up 1.8 times (`SeabedDecor.CAVE_BACK_WALL_SCALE`), which only roughly reach the height wanted.
 
 ### Ideas
@@ -433,7 +436,7 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
   - Shrink sprites far bigger than they ever show (gear_shop.png 1200x1198, store_room.png 1429x895, catch_bag.png 1043x873, drone_dock.png 1309x671, the 1105x355 cashier frames) to about twice their largest on-screen size, and turn mipmaps off on sprites that are never shown much smaller than their size (mipmaps add a third).
   - Find out what fills Godot's own ~66 MB (`Performance.MEMORY_STATIC`): print it after each loading step (data, autoloads, the fishing scene, the Fishpedia, the seabed decor), and count nodes and objects per scene. Candidates: the Fishpedia building every card up front, the seabed props as nodes, fonts and their glyph caches.
   - A low-memory mode: when `OS.get_memory_info()["physical"]` is small (e.g. under 3 GB), render at a lower resolution (smaller base viewport with `window/stretch/mode="viewport"`, or a scaled root viewport), simulate fewer fish and no fish beyond the side edges, place fewer seabed props and skip effects such as sea sparkle and rain rings. The framebuffers alone take tens of MB on a phone with a 1080x2400 screen; the tablet's screen is 1024x768.
-  - Load the start in steps (a loading screen with `ResourceLoader.load_threaded_request`) so a slow device does not block the main thread for seconds, which Android reports as "not responding".
+  - Loading in steps: travelling shows a loading cover (`LoadingCover`), but on the tablet the build takes 0.8 s and the new beach's first frame about 5 s (textures uploaded, shaders compiled), and the cover's ring stands still meanwhile. Spread that work over frames under the cover (`ResourceLoader.load_threaded_request` for the textures, drawing the props' materials once off-screen), and do the same for the start, so a slow device never blocks the main thread for seconds (Android reports that as "not responding").
   - After each step: measure on the Fairphone 3 and the tablet, then check the Play Console's memory vitals.
 - Extension level could be Florida. Maybe we show mangroves instead of the open sea to have more species diversity. Dad is at a retirement home. Some species for this location could be:
   - Manatee / Dugong

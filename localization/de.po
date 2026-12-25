@@ -2003,3 +2003,6 @@ msgstr "Palau-Nautilus"
 
 msgid "The largest living nautilus, found only around Palau; by day it rests deep on the reef wall and rises at night."
 msgstr "Der größte lebende Nautilus, nur bei Palau zu finden; tagsüber ruht er tief an der Riffwand und steigt nachts auf."
+
+msgid "Loading..."
+msgstr "Wird geladen..."
