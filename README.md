@@ -417,6 +417,8 @@ are in [CONTRIBUTING.md](CONTRIBUTING.md).
     ([Freesound 522025](https://freesound.org/people/Nimlos/sounds/522025/)).
 
 ## TODOs
+- Bug: When you start the tutorial in a new game and then load an old game that already completed the tutorial you are still getting the tutorial arrows.
+- Greyed-out look of fish too big for the tank looks weird. They are too pale and look like ghosts. Tune the brightness a bit down.
 Before the next release:
 - Play-test on a 64-bit phone: the arm64 library of our own Godot build ("Custom Godot build" above) and the R8-shrunk release build have only run on the tablet (32-bit) so far. Travel between locations once (the loading cover) and check fishing, rain and night.
 

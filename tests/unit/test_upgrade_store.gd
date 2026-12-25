@@ -108,6 +108,8 @@ func test_the_door_leads_back_to_the_beach() -> void:
 
 func test_the_upgrades_show_on_the_beach_when_back() -> void:
 	_store.queue_free()
+	# Past the tutorial, which keeps the door shut until the first sale.
+	GameState.state.tutorial_step = Tutorial.Step.DONE
 	var beach: Control = FishingSceneFile.instantiate()
 	beach.auto_spawn = false
 	add_child_autofree(beach)

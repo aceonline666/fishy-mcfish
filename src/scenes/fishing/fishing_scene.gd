@@ -294,7 +294,7 @@ const SELL_INTERVAL_S := 2.0
 ## The player standing on the "Sell fish" pad sells this many times as fast as a seller, one fish
 ## per buyer: buyers then come this much more often and walk this much faster (Customer.hurry),
 ## so the next one is at the counter before the sale is due.
-const HAND_SELL_SPEEDUP := 3.0
+const HAND_SELL_SPEEDUP := 2.0
 ## How often the pad looks again while no buyer is waiting at the counter.
 const BUYER_WAIT_S := 0.1
 ## Walking on sand is faster than wading.
@@ -870,10 +870,14 @@ func fish_count() -> int:
 	return _fish.size()
 
 
-## The "Sell fish" pad is greyed out while the tank is empty: store fish first, then sell.
+## The "Sell fish" pad is greyed out while the tank is empty: store fish first, then sell. The
+## tutorial greys out the "Put in tank" pad too until the basket is full (_tutorial_locks).
 func refresh_sell_pad() -> void:
 	var count := GameState.here().tank.fish.size()
-	_sell_square.disabled = count == 0
+	_sell_square.disabled = count == 0 or _tutorial_locks(_sell_square)
+	var store_pad := square_by_id("store")
+	if store_pad != null:
+		store_pad.disabled = _tutorial_locks(store_pad)
 	_sell_square.subtitle = tr("Empty") if count == 0 else tr("%d in the tank") % count
 
 
@@ -1900,7 +1904,7 @@ func _update_squares(delta: float) -> void:
 		_action_total = 0.0
 		_warned = false
 		_purchase_done = false
-	if on == null or _purchase_done:
+	if on == null or _purchase_done or _tutorial_locks(on):
 		return
 	_action_timer -= delta
 	if _action_timer > 0.0:
@@ -2275,7 +2279,9 @@ func _update_gear_shop() -> void:
 	var at := wader.ground_position
 	if _in_store or not shop.has_point(at):
 		return
-	if absf(at.x - GEAR_SHOP_DOOR_X) <= GEAR_SHOP_DOOR_HALF_WIDTH and at.y > shop.end.y - GEAR_SHOP_MARGIN:
+	# The tutorial keeps the door shut until it sends the player in with the coins of the first sale.
+	if absf(at.x - GEAR_SHOP_DOOR_X) <= GEAR_SHOP_DOOR_HALF_WIDTH and at.y > shop.end.y - GEAR_SHOP_MARGIN \
+			and Tutorial.reached(GameState.state, Tutorial.Step.GEAR):
 		_in_store = true
 		wader.stop()
 		Tutorial.complete(GameState.state, Tutorial.Step.GEAR)
@@ -2485,6 +2491,19 @@ func _update_tutorial() -> void:
 				tutorial.show_card("camp", [Vector2.LEFT, _prop("fire_pit")])
 			else:
 				tutorial.hide_card()
+
+
+## True while the tutorial has not got to `pad` yet: fish go into the tank only once the basket is
+## full, and are sold only after that. Otherwise coins from a few fish could buy the bigger basket
+## before the gear shop's tutorial, which then waits for the next, far dearer one. (The gear shop's
+## door stays shut until Tutorial.Step.GEAR as well, see _update_gear_shop.)
+func _tutorial_locks(pad: ActionSquare) -> bool:
+	match pad.kind:
+		ActionSquare.Kind.STORE:
+			return not Tutorial.reached(GameState.state, Tutorial.Step.STORE)
+		ActionSquare.Kind.SELL:
+			return not Tutorial.reached(GameState.state, Tutorial.Step.SELL)
+	return false
 
 
 ## The tank as it is now, for the tutorial's cards.

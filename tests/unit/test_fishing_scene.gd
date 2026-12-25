@@ -387,7 +387,7 @@ func test_sell_square_then_sells_the_fish_from_the_tank_first_in_first_out() -> 
 	assert_almost_eq(GameState.state.money, 3.0 * 9.6, 0.001)
 
 
-func test_selling_by_hand_is_three_times_as_fast_as_a_seller() -> void:
+func test_selling_by_hand_is_faster_than_a_seller() -> void:
 	var tank := GameState.here().tank
 	for i in 9:
 		tank.fish.append(TankFish.new("european_sprat"))
@@ -398,7 +398,7 @@ func test_selling_by_hand_is_three_times_as_fast_as_a_seller() -> void:
 	var buyer: Customer = _scene._queue[0]
 	assert_eq(buyer.hurry, Scene.HAND_SELL_SPEEDUP, "the line hurries while the player sells")
 	await wait_seconds(Scene.SELL_INTERVAL_S * 1.1)
-	assert_eq(tank.fish.size(), 5, "three more in the time a seller sells one, one per buyer")
+	assert_eq(tank.fish.size(), 8 - int(Scene.HAND_SELL_SPEEDUP), "more in the time a seller sells one, one per buyer")
 
 
 func test_the_player_still_sells_by_hand_next_to_a_seller() -> void:
@@ -851,6 +851,27 @@ func test_the_tank_cannot_be_walked_on() -> void:
 
 
 #region Tutorial
+
+func test_the_tutorial_keeps_tank_booth_and_gear_shop_shut_until_the_basket_is_full() -> void:
+	var state := GameState.state
+	state.tutorial_step = Tutorial.Step.CATCH
+	_scene._refresh_squares()
+	_scene.live_well.species_ids.append("european_sprat")
+	_stand_on("store")
+	await wait_seconds(0.5)
+	assert_eq(GameState.here().tank.fish.size(), 0, "a half-full basket stays on the back")
+	assert_true(_scene.square("store").disabled, "the pad is greyed out")
+	GameState.here().tank.fish.append(TankFish.new("european_sprat"))
+	await _buyers_waiting(2)
+	_stand_on("sell")
+	await wait_seconds(Scene.SELL_INTERVAL_S)
+	assert_eq(GameState.here().tank.fish.size(), 1, "nothing is sold before the tank step")
+	var front: float = Grid.rect(Scene.GEAR_SHOP_CELL, Scene.GEAR_SHOP_SIZE).end.y
+	_wader.ground_position = Vector2(Scene.GEAR_SHOP_DOOR_X, front + 10.0)
+	await wait_process_frames(2)
+	assert_false(_scene._in_store, "the gear shop's door stays shut")
+	assert_eq(state.tutorial_step, Tutorial.Step.CATCH)
+
 
 func test_the_tutorial_leads_from_fishing_to_the_tank_the_booth_and_the_gear_shop() -> void:
 	var guide: TutorialGuide = _scene.tutorial
