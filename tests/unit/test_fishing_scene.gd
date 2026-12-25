@@ -387,16 +387,18 @@ func test_sell_square_then_sells_the_fish_from_the_tank_first_in_first_out() -> 
 	assert_almost_eq(GameState.state.money, 3.0 * 9.6, 0.001)
 
 
-func test_selling_by_hand_takes_one_buyer_at_a_time() -> void:
+func test_selling_by_hand_is_three_times_as_fast_as_a_seller() -> void:
 	var tank := GameState.here().tank
 	for i in 9:
 		tank.fish.append(TankFish.new("european_sprat"))
 	await _buyers_waiting(5)
 	_stand_on("sell")
-	await wait_seconds(1.5)
-	assert_eq(tank.fish.size(), 6, "the first buyer walks to the player's booth and gets three fish")
-	await wait_seconds(Scene.SELL_INTERVAL_S)
-	assert_eq(tank.fish.size(), 3, "then the next buyer, after a while")
+	await wait_until(func() -> bool: return tank.fish.size() == 8, 3.0)
+	assert_eq(tank.fish.size(), 8, "the first buyer walks to the player's booth and gets one fish")
+	var buyer: Customer = _scene._queue[0]
+	assert_eq(buyer.hurry, Scene.HAND_SELL_SPEEDUP, "the line hurries while the player sells")
+	await wait_seconds(Scene.SELL_INTERVAL_S * 1.1)
+	assert_eq(tank.fish.size(), 5, "three more in the time a seller sells one, one per buyer")
 
 
 func test_the_player_still_sells_by_hand_next_to_a_seller() -> void:

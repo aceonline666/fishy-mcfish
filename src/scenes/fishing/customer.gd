@@ -33,6 +33,9 @@ var state := State.ARRIVING
 var ground_position := Vector2.ZERO
 var target := Vector2.ZERO
 var has_fish := false
+## Walks this many times as fast (and steps as quickly): the line hurries while the player sells.
+## A served buyer keeps the pace they had.
+var hurry := 1.0
 
 var _front: Texture2D
 var _back: Texture2D
@@ -100,13 +103,13 @@ func _process(delta: float) -> void:
 			_walk_phase = 0.0
 			queue_redraw()
 		return
-	var step := offset.normalized() * minf(SPEED * delta, offset.length())
+	var step := offset.normalized() * minf(SPEED * hurry * delta, offset.length())
 	ground_position += step
 	position = Iso.to_screen(ground_position)
 	var screen_step := Iso.to_screen(step)
 	_walking_away = screen_step.y < 0.0
 	_mirrored = screen_step.x < 0.0
-	_walk_phase += delta * 9.0
+	_walk_phase += delta * 9.0 * hurry
 	queue_redraw()
 
 

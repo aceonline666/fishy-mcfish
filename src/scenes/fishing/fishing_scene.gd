@@ -287,13 +287,14 @@ const HOLD_DECAY := 2.0
 const COMBO_WINDOW_S := 1.3
 ## Seconds between fish stored on the store square.
 const UNLOAD_INTERVAL_S := 0.09
-## Seconds the player needs to serve a buyer at their booth while standing on the "Sell fish" pad.
-## Each buyer the player serves takes up to HAND_SALE_FISH fish, so selling by hand is as quick as
-## three hired sellers. A seller sells one fish per SELL_INTERVAL_S (data/staff.csv: 30 fish a
-## minute) at a booth of their own, but also works while the game is closed; with big tanks it
-## takes several of them to keep up.
+## Seconds a hired seller needs for one fish (data/staff.csv: 30 fish a minute) at a booth of
+## their own. Sellers also work while the game is closed; with big tanks it takes several of them
+## to keep up.
 const SELL_INTERVAL_S := 2.0
-const HAND_SALE_FISH := 3
+## The player standing on the "Sell fish" pad sells this many times as fast as a seller, one fish
+## per buyer: buyers then come this much more often and walk this much faster (Customer.hurry),
+## so the next one is at the counter before the sale is due.
+const HAND_SELL_SPEEDUP := 3.0
 ## How often the pad looks again while no buyer is waiting at the counter.
 const BUYER_WAIT_S := 0.1
 ## Walking on sand is faster than wading.
@@ -1909,7 +1910,7 @@ func _update_squares(delta: float) -> void:
 			_action_timer = UNLOAD_INTERVAL_S
 			_store_one()
 		ActionSquare.Kind.SELL:
-			_action_timer = SELL_INTERVAL_S if _sell_one(on) else BUYER_WAIT_S
+			_action_timer = SELL_INTERVAL_S / HAND_SELL_SPEEDUP if _sell_one(on) else BUYER_WAIT_S
 		ActionSquare.Kind.BUY:
 			_action_timer = PAY_INTERVAL_S
 			_pay_into(on)
@@ -1985,13 +1986,10 @@ func _sell_one(target: ActionSquare) -> bool:
 	var buyer: Customer = _booths[0] if not _booths.is_empty() else null
 	if buyer == null or not buyer.is_waiting():
 		return false
-	for i in HAND_SALE_FISH:
-		if GameState.here().tank.fish.is_empty():
-			break
-		var sale := GameState.sell_from_tank()
-		_action_count += 1
-		_action_total += sale[1]
-		Juice.fly_coin(_popups, _world_to_scene(_tank_node.drop_point()), _wallet_position(), 12.0 * zoom)
+	var sale := GameState.sell_from_tank()
+	_action_count += 1
+	_action_total += sale[1]
+	Juice.fly_coin(_popups, _world_to_scene(_tank_node.drop_point()), _wallet_position(), 12.0 * zoom)
 	Sfx.play(&"coin", 1.0 + minf(_action_count, 20) * 0.04, -4.0)
 	_tank_node.bounce()
 	_booth_nodes[0].bounce()
@@ -2111,10 +2109,16 @@ func _serve_at(booth: int) -> void:
 ## Buyers line up at the shop from the start at a steady pace, sellers or not, until the line
 ## reaches past the edge of the screen. The first in line goes to the next free booth.
 func _update_customers(delta: float) -> void:
-	_customer_timer -= delta
+	# While the player sells by hand, the line hurries to keep up.
+	var hurry := HAND_SELL_SPEEDUP if _current_square == _sell_square and _sell_square != null else 1.0
+	_customer_timer -= delta * hurry
 	if _customer_timer <= 0.0 and _queue.size() < _queue_capacity():
 		_customer_timer = CUSTOMER_INTERVAL_S
 		add_buyer()
+	for buyer in _queue:
+		buyer.hurry = hurry
+	if not _booths.is_empty() and _booths[0] != null:
+		_booths[0].hurry = hurry
 	for booth in _booths.size():
 		if _queue.is_empty() or not _queue[0].is_waiting():
 			return
